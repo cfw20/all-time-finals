@@ -188,7 +188,7 @@ function createFallbackCourt(canvas) {
         ctx.arc(w * 0.28, h * (0.25 + i * 0.12), 10, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#141820";
-        ctx.font = "22px sans-serif";
+        ctx.font = "bold 22px sans-serif";
         ctx.fillText(p.short, w * 0.28 + 16, h * (0.25 + i * 0.12) + 4);
       });
       away.players.forEach((p, i) => {
@@ -197,7 +197,7 @@ function createFallbackCourt(canvas) {
         ctx.arc(w * 0.68, h * (0.25 + i * 0.12), 10, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#141820";
-        ctx.font = "22px sans-serif";
+        ctx.font = "bold 22px sans-serif";
         ctx.fillText(p.short, w * 0.68 + 16, h * (0.25 + i * 0.12) + 4);
       });
     }
@@ -317,8 +317,10 @@ function renderLiveBox(game) {
     return `<tr><td>${p.short}</td><td>${line.pts}</td><td>${line.reb}</td><td>${line.ast}</td></tr>`;
   }).join("");
   document.getElementById("liveBox").innerHTML = `
-    <table class="mini-box"><thead><tr><th>${game.home.abbr}</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${rows("home")}</tbody></table>
-    <table class="mini-box" style="margin-top:8px"><thead><tr><th>${game.away.abbr}</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${rows("away")}</tbody></table>`;
+    <div class="live-box-grid">
+      <table class="mini-box"><thead><tr><th>${game.home.abbr}</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${rows("home")}</tbody></table>
+      <table class="mini-box"><thead><tr><th>${game.away.abbr}</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${rows("away")}</tbody></table>
+    </div>`;
 }
 
 function showHighlight(game, event) {
@@ -433,7 +435,7 @@ function renderHub() {
     const g = series.games[n - 1];
     const host = resolveHomeAway(n, higher(), lower()).home;
     if (g) {
-      cards.push(`<article class="game-card done"><div class="gn">Game ${n} · ${host.abbr} home</div><div class="gs">${g.home.abbr} ${g.scoreHome}–${g.scoreAway} ${g.away.abbr}</div><div>${teamById(g.winnerId).short} wins${g.overtime ? ` · ${g.overtime}OT` : ""}</div></article>`);
+      cards.push(`<article class="game-card done"><div class="gn">Game ${n} · ${host.abbr} home</div><div class="gs">${g.scoreHome}–${g.scoreAway}</div><div>${g.home.abbr} vs ${g.away.abbr}</div><div>${teamById(g.winnerId).short} wins${g.overtime ? ` · ${g.overtime}OT` : ""}</div></article>`);
     } else if (n === next && !series.championId) {
       cards.push(`<article class="game-card next"><div class="gn">Game ${n} · next</div><div class="gs">${host.short} home</div></article>`);
     } else {

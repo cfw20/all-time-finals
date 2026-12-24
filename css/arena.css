@@ -135,10 +135,10 @@ button, .btn {
 /* INTRO / PREGAME */
 .hero {
   min-height: calc(100dvh - 72px);
-  padding: 28px 20px 48px;
+  padding: 16px 20px 28px;
   display: grid;
   align-content: center;
-  gap: 22px;
+  gap: 14px;
 }
 .kicker {
   text-align: center;
@@ -461,7 +461,7 @@ button, .btn {
 
 .rail {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: minmax(0, 1fr) minmax(252px, 1.05fr);
   gap: 10px;
   min-height: 0;
 }
@@ -490,7 +490,9 @@ button, .btn {
   flex-direction: column;
   gap: 8px;
 }
-.rail .panel:first-child { min-height: 0; display: flex; flex-direction: column; }
+.rail .panel:first-child { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.rail .panel:last-child { min-height: 0; overflow: auto; padding: 10px 12px; }
+.rail .panel:last-child h4 { margin-bottom: 4px; }
 .rail { min-height: 0; }
 .pbp-line {
   padding: 8px 10px;
@@ -512,6 +514,11 @@ button, .btn {
   font-size: 14px;
   font-weight: 700;
 }
+.live-box-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
 .mini-box {
   width: 100%;
   border-collapse: collapse;
@@ -519,7 +526,7 @@ button, .btn {
   font-size: 20px;
   color: var(--ink);
 }
-.mini-box th, .mini-box td { padding: 5px 4px; text-align: right; }
+.mini-box th, .mini-box td { padding: 3px 4px; text-align: right; }
 .mini-box th:first-child, .mini-box td:first-child { text-align: left; font-weight: 700; color: var(--ink); }
 .mini-box th { color: var(--muted); font-weight: 700; letter-spacing: 0.06em; }
 
@@ -671,6 +678,11 @@ table.box th { color: var(--gold); letter-spacing: 0.06em; font-weight: 700; }
   padding: 0 16px 24px;
 }
 
+@media (min-width: 861px) {
+  .live-shell { overflow: hidden; }
+  .rail { overflow: hidden; }
+}
+
 @media (max-width: 860px) {
   .mast { padding: 10px 12px; flex-wrap: wrap; }
   .brand h1 { font-size: 26px; white-space: nowrap; }
@@ -681,10 +693,12 @@ table.box th { color: var(--gold); letter-spacing: 0.06em; font-weight: 700; }
   .side-card h2 { font-size: 42px; }
   .lineup li { font-size: 26px; }
   .stage { grid-template-columns: 1fr; }
+  .rail { grid-template-rows: auto auto; }
   .live-shell { height: auto; min-height: calc(100dvh - 64px); }
-  .court-wrap, #court { min-height: 250px; height: 36vh; }
+  .court-wrap, #court { min-height: 280px; height: 42vh; }
   .pbp { max-height: 28vh; height: auto; }
   .pbp-line { font-size: 20px; }
+  .live-box-grid { grid-template-columns: 1fr; }
   .controls { position: static; background: none; }
   .shot-clock { width: 48px; height: 48px; font-size: 24px; }
   .sb-score { font-size: 48px; }
@@ -698,9 +712,9 @@ table.box th { color: var(--gold); letter-spacing: 0.06em; font-weight: 700; }
   .hero { padding-top: 16px; }
   .hero-title { font-size: 64px; }
   .hero-title span { font-size: 0.42em; letter-spacing: 0.08em; }
-  .player-label { font-size: 16px; padding: 2px 8px; }
+  .player-label { font-size: 18px; padding: 2px 8px; }
   .highlight-banner strong { font-size: 34px; }
   .mvp-card { grid-template-columns: 1fr; text-align: center; justify-items: center; }
   .series-hero .sb-team h3 { font-size: 36px; }
-  .game-card .gs { font-size: 32px; }
+  .game-card .gs { font-size: 28px; }
 }

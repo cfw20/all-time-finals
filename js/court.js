@@ -135,6 +135,66 @@ function lineRect(w, d, color = 0xf4efe4) {
   return mesh;
 }
 
+function settleLabels(labelRoot) {
+  const root = labelRoot.getBoundingClientRect();
+  if (!root.width || !root.height) return;
+  const banner = labelRoot.parentElement?.querySelector(".highlight-banner.show");
+  const reservedBottom = banner ? Math.min(banner.getBoundingClientRect().height + 12, root.height * 0.32) : 0;
+  const pad = 4;
+  const items = [...labelRoot.querySelectorAll(".player-label")]
+    .filter((el) => el.style.display !== "none")
+    .map((el) => {
+      const match = el.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+      return {
+        el,
+        x: match ? Number(match[1]) : root.width / 2,
+        y: match ? Number(match[2]) : root.height / 2,
+        w: el.offsetWidth,
+        h: el.offsetHeight,
+      };
+    });
+
+  const clamp = (item) => {
+    item.x = Math.min(root.width - pad - item.w / 2, Math.max(pad + item.w / 2, item.x));
+    item.y = Math.min(root.height - reservedBottom - pad - item.h / 2, Math.max(pad + item.h / 2, item.y));
+  };
+  const overlaps = (a, b) =>
+    Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 3 &&
+    Math.abs(a.y - b.y) < (a.h + b.h) / 2 + 2;
+
+  for (const item of items) clamp(item);
+  for (let pass = 0; pass < 14; pass++) {
+    let moved = false;
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i];
+        const b = items[j];
+        if (!overlaps(a, b)) continue;
+        const gapX = (a.w + b.w) / 2 + 4 - Math.abs(a.x - b.x);
+        const gapY = (a.h + b.h) / 2 + 3 - Math.abs(a.y - b.y);
+        const dirY = a.y <= b.y ? -1 : 1;
+        a.y += dirY * (gapY / 2);
+        b.y -= dirY * (gapY / 2);
+        clamp(a);
+        clamp(b);
+        if (overlaps(a, b)) {
+          const dirX = a.x <= b.x ? -1 : 1;
+          a.x += dirX * (gapX / 2);
+          b.x -= dirX * (gapX / 2);
+          clamp(a);
+          clamp(b);
+        }
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+
+  for (const item of items) {
+    item.el.style.transform = `translate(-50%, -50%) translate(${item.x}px, ${item.y}px)`;
+  }
+}
+
 export function createCourt(canvas, labelRoot) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -394,6 +454,7 @@ export function createCourt(canvas, labelRoot) {
     applyCamera(dt);
     renderer.render(scene, camera);
     labelRenderer.render(scene, camera);
+    settleLabels(labelRoot);
   }
 
   function lerpBall(from, to, u, arc = 0) {

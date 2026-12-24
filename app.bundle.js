@@ -30002,6 +30002,59 @@ void main() {
     mesh.rotation.x = -Math.PI / 2;
     return mesh;
   }
+  function settleLabels(labelRoot) {
+    var _a2;
+    const root = labelRoot.getBoundingClientRect();
+    if (!root.width || !root.height) return;
+    const banner = (_a2 = labelRoot.parentElement) == null ? void 0 : _a2.querySelector(".highlight-banner.show");
+    const reservedBottom = banner ? Math.min(banner.getBoundingClientRect().height + 12, root.height * 0.32) : 0;
+    const pad = 4;
+    const items = [...labelRoot.querySelectorAll(".player-label")].filter((el) => el.style.display !== "none").map((el) => {
+      const match = el.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+      return {
+        el,
+        x: match ? Number(match[1]) : root.width / 2,
+        y: match ? Number(match[2]) : root.height / 2,
+        w: el.offsetWidth,
+        h: el.offsetHeight
+      };
+    });
+    const clamp3 = (item) => {
+      item.x = Math.min(root.width - pad - item.w / 2, Math.max(pad + item.w / 2, item.x));
+      item.y = Math.min(root.height - reservedBottom - pad - item.h / 2, Math.max(pad + item.h / 2, item.y));
+    };
+    const overlaps = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 3 && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + 2;
+    for (const item of items) clamp3(item);
+    for (let pass = 0; pass < 14; pass++) {
+      let moved = false;
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const a = items[i];
+          const b = items[j];
+          if (!overlaps(a, b)) continue;
+          const gapX = (a.w + b.w) / 2 + 4 - Math.abs(a.x - b.x);
+          const gapY = (a.h + b.h) / 2 + 3 - Math.abs(a.y - b.y);
+          const dirY = a.y <= b.y ? -1 : 1;
+          a.y += dirY * (gapY / 2);
+          b.y -= dirY * (gapY / 2);
+          clamp3(a);
+          clamp3(b);
+          if (overlaps(a, b)) {
+            const dirX = a.x <= b.x ? -1 : 1;
+            a.x += dirX * (gapX / 2);
+            b.x -= dirX * (gapX / 2);
+            clamp3(a);
+            clamp3(b);
+          }
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+    for (const item of items) {
+      item.el.style.transform = `translate(-50%, -50%) translate(${item.x}px, ${item.y}px)`;
+    }
+  }
   function createCourt(canvas, labelRoot) {
     const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -30239,6 +30292,7 @@ void main() {
       applyCamera(dt);
       renderer.render(scene, camera);
       labelRenderer.render(scene, camera);
+      settleLabels(labelRoot);
     }
     function lerpBall(from, to, u, arc = 0) {
       ball.position.lerpVectors(from, to, u);
@@ -30542,7 +30596,7 @@ void main() {
           ctx.arc(w * 0.28, h * (0.25 + i * 0.12), 10, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = "#141820";
-          ctx.font = "22px sans-serif";
+          ctx.font = "bold 22px sans-serif";
           ctx.fillText(p.short, w * 0.28 + 16, h * (0.25 + i * 0.12) + 4);
         });
         away.players.forEach((p, i) => {
@@ -30551,7 +30605,7 @@ void main() {
           ctx.arc(w * 0.68, h * (0.25 + i * 0.12), 10, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = "#141820";
-          ctx.font = "22px sans-serif";
+          ctx.font = "bold 22px sans-serif";
           ctx.fillText(p.short, w * 0.68 + 16, h * (0.25 + i * 0.12) + 4);
         });
       }
@@ -30674,8 +30728,10 @@ void main() {
       return `<tr><td>${p.short}</td><td>${line.pts}</td><td>${line.reb}</td><td>${line.ast}</td></tr>`;
     }).join("");
     document.getElementById("liveBox").innerHTML = `
-    <table class="mini-box"><thead><tr><th>${game.home.abbr}</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${rows("home")}</tbody></table>
-    <table class="mini-box" style="margin-top:8px"><thead><tr><th>${game.away.abbr}</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${rows("away")}</tbody></table>`;
+    <div class="live-box-grid">
+      <table class="mini-box"><thead><tr><th>${game.home.abbr}</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${rows("home")}</tbody></table>
+      <table class="mini-box"><thead><tr><th>${game.away.abbr}</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${rows("away")}</tbody></table>
+    </div>`;
   }
   function showHighlight(game, event) {
     const banner = document.getElementById("highlightBanner");
@@ -30785,7 +30841,7 @@ void main() {
       const g = series.games[n - 1];
       const host = resolveHomeAway(n, higher(), lower()).home;
       if (g) {
-        cards.push(`<article class="game-card done"><div class="gn">Game ${n} \xB7 ${host.abbr} home</div><div class="gs">${g.home.abbr} ${g.scoreHome}\u2013${g.scoreAway} ${g.away.abbr}</div><div>${teamById(g.winnerId).short} wins${g.overtime ? ` \xB7 ${g.overtime}OT` : ""}</div></article>`);
+        cards.push(`<article class="game-card done"><div class="gn">Game ${n} \xB7 ${host.abbr} home</div><div class="gs">${g.scoreHome}\u2013${g.scoreAway}</div><div>${g.home.abbr} vs ${g.away.abbr}</div><div>${teamById(g.winnerId).short} wins${g.overtime ? ` \xB7 ${g.overtime}OT` : ""}</div></article>`);
       } else if (n === next && !series.championId) {
         cards.push(`<article class="game-card next"><div class="gn">Game ${n} \xB7 next</div><div class="gs">${host.short} home</div></article>`);
       } else {
