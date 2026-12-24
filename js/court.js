@@ -10,7 +10,7 @@ function woodTexture() {
   c.width = 512;
   c.height = 512;
   const g = c.getContext("2d");
-  g.fillStyle = "#c99555";
+  g.fillStyle = "#e0b56e";
   g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 48; i++) {
     g.fillStyle = i % 2 ? "rgba(120, 70, 28, 0.10)" : "rgba(255, 220, 160, 0.08)";
@@ -141,31 +141,32 @@ export function createCourt(canvas, labelRoot) {
   renderer.shadowMap.enabled = true;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.38;
 
   const labelRenderer = new CSS2DRenderer({ element: labelRoot });
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x06080e);
-  scene.fog = new THREE.Fog(0x06080e, 70, 150);
+  scene.background = new THREE.Color(0x9eb4cc);
+  scene.fog = new THREE.Fog(0xb7c8da, 110, 220);
 
   const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 400);
   camera.position.set(0, 46, 78);
   camera.lookAt(0, 2, 0);
 
-  scene.add(new THREE.HemisphereLight(0xb9c7ff, 0x1a120c, 0.55));
-  const key = new THREE.SpotLight(0xfff1d0, 180, 160, 0.55, 0.4, 1.2);
-  key.position.set(0, 48, 10);
+  scene.add(new THREE.HemisphereLight(0xf4f7ff, 0xc4a574, 1.15));
+  const key = new THREE.SpotLight(0xfff6e4, 260, 190, 0.62, 0.35, 1.1);
+  key.position.set(0, 52, 10);
   key.castShadow = true;
   scene.add(key);
-  const rimL = new THREE.SpotLight(0xffd7a1, 80, 120, 0.7, 0.5, 1);
-  rimL.position.set(-30, 26, 20);
+  const rimL = new THREE.SpotLight(0xfff1d2, 140, 150, 0.75, 0.4, 1);
+  rimL.position.set(-30, 30, 20);
   scene.add(rimL);
   const rimR = rimL.clone();
-  rimR.position.set(30, 26, -20);
+  rimR.position.set(30, 30, -20);
   scene.add(rimR);
-  const fill = new THREE.PointLight(0x88a0ff, 20, 80);
-  fill.position.set(0, 18, 0);
+  const fill = new THREE.PointLight(0xffffff, 55, 120);
+  fill.position.set(0, 22, 0);
   scene.add(fill);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.42));
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(COURT_W + 16, COURT_L + 18),
@@ -177,7 +178,7 @@ export function createCourt(canvas, labelRoot) {
 
   const apron = new THREE.Mesh(
     new THREE.PlaneGeometry(COURT_W + 28, COURT_L + 30),
-    new THREE.MeshStandardMaterial({ color: 0x0c1018, roughness: 0.9 })
+    new THREE.MeshStandardMaterial({ color: 0x8aa0b8, roughness: 0.85 })
   );
   apron.rotation.x = -Math.PI / 2;
   apron.position.y = -0.02;
@@ -225,7 +226,7 @@ export function createCourt(canvas, labelRoot) {
   paintKey(-1, 0x145555);
 
   // Simple stands
-  const standMat = new THREE.MeshStandardMaterial({ color: 0x10141d, roughness: 0.85 });
+  const standMat = new THREE.MeshStandardMaterial({ color: 0x6d829c, roughness: 0.8 });
   for (const [x, z, w, d] of [
     [0, 62, 90, 10],
     [0, -62, 90, 10],
@@ -237,7 +238,7 @@ export function createCourt(canvas, labelRoot) {
     scene.add(stand);
   }
   const crowdGeo = new THREE.SphereGeometry(0.28, 6, 6);
-  const crowdMat = [0xc8102e, 0x1f8a8a, 0xe4c36a, 0xd9dde8, 0x333844].map(
+  const crowdMat = [0xc8102e, 0x1f8a8a, 0xe4c36a, 0xf4f1ea, 0x4d627c].map(
     (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.7 })
   );
   for (let i = 0; i < 220; i++) {

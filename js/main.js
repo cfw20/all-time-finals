@@ -172,9 +172,9 @@ function createFallbackCourt(canvas) {
     if (!ctx) return;
     const w = canvas.width;
     const h = canvas.height;
-    ctx.fillStyle = "#0a0d14";
+    ctx.fillStyle = "#9eb4cc";
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#c99555";
+    ctx.fillStyle = "#d7a86a";
     ctx.fillRect(w * 0.08, h * 0.12, w * 0.84, h * 0.76);
     ctx.strokeStyle = "#f4efe4";
     ctx.strokeRect(w * 0.08, h * 0.12, w * 0.84, h * 0.76);
@@ -187,7 +187,8 @@ function createFallbackCourt(canvas) {
         ctx.beginPath();
         ctx.arc(w * 0.28, h * (0.25 + i * 0.12), 10, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = "#141820";
+        ctx.font = "22px sans-serif";
         ctx.fillText(p.short, w * 0.28 + 16, h * (0.25 + i * 0.12) + 4);
       });
       away.players.forEach((p, i) => {
@@ -195,7 +196,8 @@ function createFallbackCourt(canvas) {
         ctx.beginPath();
         ctx.arc(w * 0.68, h * (0.25 + i * 0.12), 10, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = "#141820";
+        ctx.font = "22px sans-serif";
         ctx.fillText(p.short, w * 0.68 + 16, h * (0.25 + i * 0.12) + 4);
       });
     }

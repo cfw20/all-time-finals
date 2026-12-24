@@ -17197,6 +17197,19 @@
       return data;
     }
   };
+  var AmbientLight = class extends Light {
+    /**
+     * Constructs a new ambient light.
+     *
+     * @param {(number|Color|string)} [color=0xffffff] - The light's color.
+     * @param {number} [intensity=1] - The light's strength/intensity.
+     */
+    constructor(color, intensity) {
+      super(color, intensity);
+      this.isAmbientLight = true;
+      this.type = "AmbientLight";
+    }
+  };
   var fov = -90;
   var aspect = 1;
   var CubeCamera = class extends Object3D {
@@ -29879,7 +29892,7 @@ void main() {
     c.width = 512;
     c.height = 512;
     const g = c.getContext("2d");
-    g.fillStyle = "#c99555";
+    g.fillStyle = "#e0b56e";
     g.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 48; i++) {
       g.fillStyle = i % 2 ? "rgba(120, 70, 28, 0.10)" : "rgba(255, 220, 160, 0.08)";
@@ -29995,28 +30008,29 @@ void main() {
     renderer.shadowMap.enabled = true;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.38;
     const labelRenderer = new CSS2DRenderer({ element: labelRoot });
     const scene = new Scene();
-    scene.background = new Color(395278);
-    scene.fog = new Fog(395278, 70, 150);
+    scene.background = new Color(10400972);
+    scene.fog = new Fog(12044506, 110, 220);
     const camera = new PerspectiveCamera(46, 1, 0.1, 400);
     camera.position.set(0, 46, 78);
     camera.lookAt(0, 2, 0);
-    scene.add(new HemisphereLight(12175359, 1708556, 0.55));
-    const key = new SpotLight(16773584, 180, 160, 0.55, 0.4, 1.2);
-    key.position.set(0, 48, 10);
+    scene.add(new HemisphereLight(16054271, 12887412, 1.15));
+    const key = new SpotLight(16774884, 260, 190, 0.62, 0.35, 1.1);
+    key.position.set(0, 52, 10);
     key.castShadow = true;
     scene.add(key);
-    const rimL = new SpotLight(16766881, 80, 120, 0.7, 0.5, 1);
-    rimL.position.set(-30, 26, 20);
+    const rimL = new SpotLight(16773586, 140, 150, 0.75, 0.4, 1);
+    rimL.position.set(-30, 30, 20);
     scene.add(rimL);
     const rimR = rimL.clone();
-    rimR.position.set(30, 26, -20);
+    rimR.position.set(30, 30, -20);
     scene.add(rimR);
-    const fill = new PointLight(8954111, 20, 80);
-    fill.position.set(0, 18, 0);
+    const fill = new PointLight(16777215, 55, 120);
+    fill.position.set(0, 22, 0);
     scene.add(fill);
+    scene.add(new AmbientLight(16777215, 0.42));
     const floor = new Mesh(
       new PlaneGeometry(COURT_W + 16, COURT_L + 18),
       new MeshStandardMaterial({ map: woodTexture(), roughness: 0.62, metalness: 0.04 })
@@ -30026,7 +30040,7 @@ void main() {
     scene.add(floor);
     const apron = new Mesh(
       new PlaneGeometry(COURT_W + 28, COURT_L + 30),
-      new MeshStandardMaterial({ color: 790552, roughness: 0.9 })
+      new MeshStandardMaterial({ color: 9085112, roughness: 0.85 })
     );
     apron.rotation.x = -Math.PI / 2;
     apron.position.y = -0.02;
@@ -30068,7 +30082,7 @@ void main() {
     }
     paintKey(1, 7215912);
     paintKey(-1, 1332565);
-    const standMat = new MeshStandardMaterial({ color: 1053725, roughness: 0.85 });
+    const standMat = new MeshStandardMaterial({ color: 7176860, roughness: 0.8 });
     for (const [x, z, w, d] of [
       [0, 62, 90, 10],
       [0, -62, 90, 10],
@@ -30080,7 +30094,7 @@ void main() {
       scene.add(stand);
     }
     const crowdGeo = new SphereGeometry(0.28, 6, 6);
-    const crowdMat = [13111342, 2067082, 14992234, 14278120, 3356740].map(
+    const crowdMat = [13111342, 2067082, 14992234, 16052714, 5071484].map(
       (color) => new MeshStandardMaterial({ color, roughness: 0.7 })
     );
     for (let i = 0; i < 220; i++) {
@@ -30512,9 +30526,9 @@ void main() {
       if (!ctx) return;
       const w = canvas.width;
       const h = canvas.height;
-      ctx.fillStyle = "#0a0d14";
+      ctx.fillStyle = "#9eb4cc";
       ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#c99555";
+      ctx.fillStyle = "#d7a86a";
       ctx.fillRect(w * 0.08, h * 0.12, w * 0.84, h * 0.76);
       ctx.strokeStyle = "#f4efe4";
       ctx.strokeRect(w * 0.08, h * 0.12, w * 0.84, h * 0.76);
@@ -30527,7 +30541,8 @@ void main() {
           ctx.beginPath();
           ctx.arc(w * 0.28, h * (0.25 + i * 0.12), 10, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#fff";
+          ctx.fillStyle = "#141820";
+          ctx.font = "22px sans-serif";
           ctx.fillText(p.short, w * 0.28 + 16, h * (0.25 + i * 0.12) + 4);
         });
         away.players.forEach((p, i) => {
@@ -30535,7 +30550,8 @@ void main() {
           ctx.beginPath();
           ctx.arc(w * 0.68, h * (0.25 + i * 0.12), 10, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#fff";
+          ctx.fillStyle = "#141820";
+          ctx.font = "22px sans-serif";
           ctx.fillText(p.short, w * 0.68 + 16, h * (0.25 + i * 0.12) + 4);
         });
       }
