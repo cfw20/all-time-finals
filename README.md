@@ -13,7 +13,9 @@ python3 -m http.server 4173
 - Series intro, pregame open, live broadcast, between-games hub, and championship celebration
 - Three.js court with stylized players, camera cuts, scoreboard, play-by-play, and highlights
 - Four quarters, overtime until a winner, NBA Finals home pattern 2-2-1-1-1
-- Play, pause, 1x / 2x / 4x. There is no skip-to-result control
+- Before each game, watch the full game or skip the entire game
+- Play, pause, 1x / 2x / 4x while watching. There is no mid-game skip ahead
+- Courtside cameras: `?cam=a` is low and close at the sideline, `?cam=b` is raised a bit above the players. Both follow the ball
 
 The auction draft, bots, and multiplayer are not in this build.
 

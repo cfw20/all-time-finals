@@ -9,6 +9,7 @@ const screens = {
   intro: document.getElementById("screenIntro"),
   pregame: document.getElementById("screenPregame"),
   live: document.getElementById("screenLive"),
+  result: document.getElementById("screenResult"),
   hub: document.getElementById("screenHub"),
   finale: document.getElementById("screenFinale"),
 };
@@ -29,6 +30,8 @@ const state = {
   shotClock: 24,
   period: 1,
   review: null,
+  cameraOption: "a",
+  pendingGame: null,
 };
 
 function higher() { return teamById(DEMO_MATCHUP.higherSeedId); }
@@ -38,8 +41,13 @@ function show(name) {
   state.screen = name;
   for (const [key, el] of Object.entries(screens)) el.classList.toggle("active", key === name);
   document.getElementById("mastMeta").textContent =
-    name === "live" ? `Game ${state.gameIndex + 1} · Live` : "Best of seven · 2-2-1-1-1";
-  if (name === "live") requestAnimationFrame(() => state.court?.resize());
+    name === "live" ? `Game ${state.gameIndex + 1} · Live`
+      : name === "result" ? `Game ${state.gameIndex + 1} · Final`
+        : "Best of seven · 2-2-1-1-1";
+  window.scrollTo(0, 0);
+  if (name === "live") {
+    requestAnimationFrame(() => state.court?.resize());
+  }
 }
 
 function lineupHtml(team, right = false) {
@@ -133,24 +141,33 @@ function renderPregame() {
     <div class="hero">
       <div class="kicker">${LEAGUE.name} · Game ${n}</div>
       <h2 class="hero-title">Game ${n}<span>${home.name} home floor</span></h2>
+      <div class="choice-row">
+        <button class="choice-card" id="btnWatch" type="button">
+          <strong>Watch full game</strong>
+          <span>The whole game plays out possession by possession. Pause or change speed. There is no skip ahead.</span>
+        </button>
+        <button class="choice-card skip" id="btnSkipGame" type="button">
+          <strong>Skip entire game</strong>
+          <span>Simulate Game ${n} instantly, then show the final score and box score.</span>
+        </button>
+      </div>
+      <p class="pattern">Series ${higher().short} ${series.wins[higher().id]} · ${lower().short} ${series.wins[lower().id]} · ${home.short} hosts</p>
       <div class="match-card">
         ${sideCard(home)}
         <div class="versus"><div class="versus-badge">${series.wins[higher().id]}-${series.wins[lower().id]}</div></div>
         ${sideCard(away, true)}
       </div>
-      <p class="pattern">Series ${higher().short} ${series.wins[higher().id]} · ${lower().short} ${series.wins[lower().id]} · ${home.short} hosts</p>
-      <div class="cta-row">
-        <button class="btn-gold" id="btnTip" type="button">Tip off Game ${n}</button>
-      </div>
     </div>`;
   show("pregame");
-  document.getElementById("btnTip").onclick = () => beginLive();
+  document.getElementById("btnWatch").onclick = () => beginLive();
+  document.getElementById("btnSkipGame").onclick = () => skipEntireGame();
 }
 
 function ensureCourt() {
   if (state.court) return;
   try {
-    state.court = createCourt(document.getElementById("court"), document.getElementById("labels"));
+    state.court = createCourt(document.getElementById("court"), document.getElementById("labels"), { camera: state.cameraOption });
+    state.court.setPaused?.(() => state.paused);
   } catch (err) {
     console.warn("3D court unavailable, using the broadcast fallback.", err);
     state.court = createFallbackCourt(document.getElementById("court"));
@@ -212,14 +229,24 @@ function createFallbackCourt(canvas) {
     setMatchup(h, a) { home = h; away = a; draw(); },
     async playEvent(event) { draw(event); },
     setCamera() {},
+    setCameraOption() {},
+    setPaused() {},
     resize,
     dispose() {},
   };
 }
 
+function skipEntireGame() {
+  const game = prepareGame();
+  state.pendingGame = game;
+  renderResult(game, { skipped: true });
+}
+
 function beginLive() {
   const game = state.series.games[state.gameIndex] || prepareGame();
+  state.pendingGame = game;
   ensureCourt();
+  state.court.setCameraOption?.(state.cameraOption);
   state.court.setMatchup(game.home, game.away);
   state.paused = false;
   state.playing = true;
@@ -240,7 +267,7 @@ function renderScoreboard(game) {
         ${crestSvg(home, 52)}
         <div>
           <small>${home.era} · Home</small>
-          <h3>${home.name}</h3>
+          <h3><span class="full-name">${home.name}</span><span class="short-name">${home.short}</span></h3>
         </div>
         <div class="sb-score" id="scoreHome">${state.score.home}</div>
       </div>
@@ -254,7 +281,7 @@ function renderScoreboard(game) {
         <div class="sb-score" id="scoreAway">${state.score.away}</div>
         <div>
           <small>${away.era} · Away</small>
-          <h3>${away.name}</h3>
+          <h3><span class="full-name">${away.name}</span><span class="short-name">${away.short}</span></h3>
         </div>
         ${crestSvg(away, 52)}
       </div>
@@ -396,9 +423,15 @@ async function loopPlayback(game) {
     pushPbp(event);
     renderLiveBox(game);
     state.eventIndex += 1;
-    if (event.highlight) await hold(500);
+    if (event.highlight) {
+      await hold(500);
+      showHighlight(game, { highlight: null });
+    }
   }
-  if (state.screen === "live" && state.eventIndex >= game.events.length) finishGame(game);
+  if (state.screen === "live" && state.eventIndex >= game.events.length) {
+    state.pendingGame = game;
+    renderResult(game, { skipped: false });
+  }
 }
 
 function finishGame(game) {
@@ -422,8 +455,50 @@ function boxTable(game, side) {
     const l = box.players[p.id];
     return `<tr><td>${p.name}</td><td>${l.min}</td><td>${l.pts}</td><td>${l.reb}</td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.fgm}-${l.fga}</td><td>${l.tpm}-${l.tpa}</td><td>${l.ftm}-${l.fta}</td></tr>`;
   }).join("");
+  const cards = team.players.map((p) => {
+    const l = box.players[p.id];
+    return `<article class="box-card">
+      <h5>${p.name} <span>${p.num}</span></h5>
+      <dl>
+        <div><dt>MIN</dt><dd>${l.min}</dd></div>
+        <div><dt>PTS</dt><dd>${l.pts}</dd></div>
+        <div><dt>REB</dt><dd>${l.reb}</dd></div>
+        <div><dt>AST</dt><dd>${l.ast}</dd></div>
+        <div><dt>STL</dt><dd>${l.stl}</dd></div>
+        <div><dt>BLK</dt><dd>${l.blk}</dd></div>
+        <div><dt>FG</dt><dd>${l.fgm}-${l.fga}</dd></div>
+        <div><dt>3P</dt><dd>${l.tpm}-${l.tpa}</dd></div>
+        <div><dt>FT</dt><dd>${l.ftm}-${l.fta}</dd></div>
+      </dl>
+    </article>`;
+  }).join("");
   return `<div class="panel box-wrap"><h4>${team.name} · ${box.pts}</h4>
-    <table class="box"><thead><tr><th>Player</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG</th><th>3P</th><th>FT</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <div class="box-scroll"><table class="box"><thead><tr><th>Player</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG</th><th>3P</th><th>FT</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="box-cards">${cards}</div></div>`;
+}
+
+function renderResult(game, { skipped = false } = {}) {
+  const winner = teamById(game.winnerId);
+  const winsAfter = { ...state.series.wins, [game.winnerId]: state.series.wins[game.winnerId] + 1 };
+  const seriesOver = winsAfter.crown === 4 || winsAfter.solstice === 4;
+  screens.result.innerHTML = `
+    <div class="hub result-screen">
+      <div class="kicker">${skipped ? "Skipped game" : "Final"} · Game ${game.gameNumber}</div>
+      <h2 class="result-title">${game.home.short} ${game.scoreHome} · ${game.away.short} ${game.scoreAway}</h2>
+      <p class="pattern">${winner.name} wins${game.overtime ? ` · ${game.overtime}OT` : ""} · ${game.home.name} home</p>
+      <div class="series-hero">
+        <div class="sb-team">${crestSvg(game.home, 64)}<div><small>${game.home.era} · Home</small><h3>${game.home.name}</h3></div></div>
+        <div class="series-score">${game.scoreHome}–${game.scoreAway}</div>
+        <div class="sb-team away">${crestSvg(game.away, 64)}<div><small>${game.away.era} · Away</small><h3>${game.away.name}</h3></div></div>
+      </div>
+      ${boxTable(game, "home")}
+      ${boxTable(game, "away")}
+      <div class="cta-row">
+        <button class="btn-gold" id="btnResultContinue" type="button">${seriesOver ? "See the championship" : "Continue to series hub"}</button>
+      </div>
+    </div>`;
+  show("result");
+  document.getElementById("btnResultContinue").onclick = () => finishGame(game);
 }
 
 function renderHub() {
@@ -554,6 +629,7 @@ function jumpReview(mode) {
     show("live");
     ensureCourt();
     state.court.resize();
+    state.court.setCameraOption?.(state.cameraOption);
     state.court.setMatchup(game.home, game.away);
     renderScoreboard(game);
     // Advance the book to a mid-game or highlight moment for review stills.
@@ -570,8 +646,9 @@ function jumpReview(mode) {
     renderLiveBox(game);
     const ev = game.events[stop];
     showHighlight(game, mode === "highlight" ? { ...ev, highlight: ev.highlight || "poster", shooterName: ev.shooterName || game.home.players[1].short } : ev);
+    state.court.setCameraOption?.(state.cameraOption);
     state.court.playEvent(ev, 700).then(() => {
-      if (mode === "highlight") state.court.setCamera("tight", undefined);
+      state.court.setCamera(mode === "highlight" ? "tight" : "sideline", undefined);
     });
     state.paused = true;
     return;
@@ -604,11 +681,23 @@ function boot() {
   show("intro");
   const params = new URLSearchParams(location.search);
   if (params.get("seed")) state.seed = Number(params.get("seed")) || state.seed;
+  const cam = (params.get("cam") || "a").toLowerCase();
+  state.cameraOption = cam === "b" ? "b" : "a";
   const review = params.get("review");
   if (review) jumpReview(review);
   window.FinalsReview = {
     state,
     jumpReview,
+    setCameraOption(option) {
+      state.cameraOption = option === "b" ? "b" : "a";
+      state.court?.setCameraOption?.(state.cameraOption);
+    },
+    ballInFrame() {
+      return state.court?.ballInFrame?.() || null;
+    },
+    debugCamera() {
+      return state.court?.debugCamera?.() || null;
+    },
     HOME_PATTERN,
   };
 }

@@ -135,11 +135,15 @@ button, .btn {
 /* INTRO / PREGAME */
 .hero {
   min-height: calc(100dvh - 72px);
-  padding: 16px 20px 28px;
+  padding: 12px 20px 24px;
   display: grid;
-  align-content: center;
-  gap: 14px;
+  align-content: start;
+  gap: 12px;
 }
+#screenPregame .hero-title { font-size: clamp(52px, 7vw, 84px); }
+#screenPregame .side-card { padding: 14px 16px 12px; }
+#screenPregame .lineup { margin-top: 10px; gap: 6px; }
+#screenPregame .lineup li { padding: 7px 12px; }
 .kicker {
   text-align: center;
   color: var(--gold);
@@ -259,6 +263,45 @@ button, .btn {
   font-weight: 700;
 }
 .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.choice-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: min(920px, 100%);
+  margin: 8px auto 0;
+}
+.choice-card {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(122, 84, 16, 0.35);
+  background: linear-gradient(180deg, #fff8e8, #f3e2b0);
+  color: #241806;
+  box-shadow: var(--shadow);
+}
+.choice-card.skip {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: rgba(28, 42, 64, 0.16);
+}
+.choice-card strong {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: clamp(32px, 4vw, 44px);
+  letter-spacing: 0.03em;
+  font-weight: 400;
+  line-height: 0.95;
+}
+.choice-card span {
+  font-family: Barlow, sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.35;
+  color: inherit;
+}
 .btn-gold {
   background: linear-gradient(180deg, #f3d98a, #c4962e);
   color: #241806;
@@ -282,6 +325,9 @@ button, .btn {
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: calc(100dvh - 76px);
   min-height: 640px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 .scoreboard {
   margin: 12px 14px 0;
@@ -314,6 +360,7 @@ button, .btn {
   line-height: 0.9;
   color: inherit;
 }
+.sb-team .short-name { display: none; }
 .sb-team small {
   display: block;
   color: #d5e4f5;
@@ -408,32 +455,16 @@ button, .btn {
   display: block;
   min-height: 280px;
 }
-#labels {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.player-label {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(255, 252, 245, 0.94);
-  border: 1px solid rgba(20, 24, 32, 0.28);
-  color: #141820;
-  font-family: "Barlow Condensed", sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  transform: translate(-50%, -130%);
-  box-shadow: 0 4px 12px rgba(20, 24, 32, 0.18);
-}
+#labels { display: none; }
 .highlight-banner {
   position: absolute;
   left: 16px;
-  right: 16px;
-  bottom: 16px;
+  right: auto;
+  top: 14px;
+  bottom: auto;
+  width: min(420px, calc(100% - 32px));
   display: none;
-  padding: 14px 18px;
+  padding: 10px 14px;
   border-radius: 14px;
   background: linear-gradient(90deg, #c8102e, #8d1a28);
   border: 1px solid rgba(255, 236, 180, 0.7);
@@ -453,7 +484,7 @@ button, .btn {
 .highlight-banner strong {
   display: block;
   font-family: "Bebas Neue", sans-serif;
-  font-size: clamp(36px, 4vw, 52px);
+  font-size: clamp(28px, 3.2vw, 40px);
   letter-spacing: 0.03em;
   line-height: 0.95;
   color: #fff;
@@ -616,7 +647,13 @@ button, .btn {
   margin-top: 4px;
   color: var(--ink);
 }
-.box-wrap { overflow: auto; }
+.box-wrap { overflow: hidden; }
+.box-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+.box-cards { display: none; }
 table.box {
   width: 100%;
   min-width: 680px;
@@ -624,6 +661,53 @@ table.box {
   font-family: "Barlow Condensed", sans-serif;
   font-size: 22px;
   color: var(--ink);
+}
+.result-title {
+  margin: 0;
+  text-align: center;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: clamp(48px, 7vw, 84px);
+  letter-spacing: 0.03em;
+  line-height: 0.9;
+  color: var(--ink);
+}
+.box-card {
+  padding: 12px;
+  border-radius: 14px;
+  background: #ebe4d6;
+  color: var(--ink);
+}
+.box-card h5 {
+  margin: 0 0 8px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.box-card h5 span {
+  color: var(--gold-2);
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 30px;
+  margin-left: 6px;
+}
+.box-card dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 10px;
+  margin: 0;
+}
+.box-card dt {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 700;
+}
+.box-card dd {
+  margin: 0;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 24px;
+  font-weight: 700;
 }
 table.box th, table.box td { padding: 8px 8px; border-bottom: 1px solid rgba(28, 42, 64, 0.1); text-align: right; }
 table.box th:first-child, table.box td:first-child { text-align: left; font-weight: 700; }
@@ -679,7 +763,13 @@ table.box th { color: var(--gold); letter-spacing: 0.06em; font-weight: 700; }
 }
 
 @media (min-width: 861px) {
-  .live-shell { overflow: hidden; }
+  body:has(#screenLive.active) { overflow: hidden; }
+  body:has(#screenLive.active) .note { display: none; }
+  .live-shell {
+    height: calc(100dvh - 84px);
+    min-height: 0;
+    overflow: hidden;
+  }
   .rail { overflow: hidden; }
 }
 
@@ -695,7 +785,10 @@ table.box th { color: var(--gold); letter-spacing: 0.06em; font-weight: 700; }
   .stage { grid-template-columns: 1fr; }
   .rail { grid-template-rows: auto auto; }
   .live-shell { height: auto; min-height: calc(100dvh - 64px); }
-  .court-wrap, #court { min-height: 280px; height: 42vh; }
+  .court-wrap, #court { min-height: 360px; height: 54vh; }
+  .scoreboard { margin: 6px 8px 0; }
+  .sb-top { padding: 8px 8px 6px; }
+  .sb-bottom { padding: 6px 10px 8px; }
   .pbp { max-height: 28vh; height: auto; }
   .pbp-line { font-size: 20px; }
   .live-box-grid { grid-template-columns: 1fr; }
@@ -709,10 +802,87 @@ table.box th { color: var(--gold); letter-spacing: 0.06em; font-weight: 700; }
   .sb-team, .sb-team.away { justify-content: center; text-align: center; }
   .sb-mid { order: -1; }
   .sb-bottom { flex-wrap: wrap; justify-content: center; text-align: center; gap: 6px 12px; }
-  .hero { padding-top: 16px; }
+  body:has(#screenLive.active) { overflow: hidden; }
+  body:has(#screenLive.active) .note { display: none; }
+  body:has(#screenLive.active) .mast { padding: 6px 10px; }
+  body:has(#screenLive.active) .brand-mark { width: 36px; height: 36px; font-size: 16px; }
+  body:has(#screenLive.active) .brand h1 { font-size: 22px; }
+  body:has(#screenLive.active) .brand p { font-size: 12px; }
+  body:has(#screenLive.active) .mast-meta { display: none; }
+  body:has(#screenLive.active) .live-shell {
+    height: calc(100dvh - 52px);
+    min-height: 0;
+    overflow: hidden;
+  }
+  body:has(#screenLive.active) .scoreboard { margin: 6px 8px 0; }
+  body:has(#screenLive.active) .sb-top {
+    grid-template-columns: 1fr auto 1fr;
+    padding: 8px 8px 6px;
+  }
+  body:has(#screenLive.active) .sb-team,
+  body:has(#screenLive.active) .sb-team.away {
+    justify-content: flex-start;
+    text-align: left;
+    gap: 6px;
+  }
+  body:has(#screenLive.active) .sb-team.away { justify-content: flex-end; text-align: right; }
+  body:has(#screenLive.active) .sb-mid { order: 0; }
+  body:has(#screenLive.active) .sb-team .crest { width: 28px; height: 28px; }
+  body:has(#screenLive.active) .sb-team small { font-size: 11px; }
+  body:has(#screenLive.active) .sb-team .full-name { display: none; }
+  body:has(#screenLive.active) .sb-team .short-name { display: inline; }
+  body:has(#screenLive.active) .sb-team h3 { font-size: 28px; line-height: 0.9; }
+  body:has(#screenLive.active) .sb-score { font-size: 36px; }
+  body:has(#screenLive.active) .game-clock { font-size: 28px; }
+  body:has(#screenLive.active) .shot-clock { width: 36px; height: 36px; font-size: 18px; }
+  body:has(#screenLive.active) .sb-bottom { display: none; }
+  body:has(#screenLive.active) .live-shell,
+  body:has(#screenLive.active) .stage,
+  body:has(#screenLive.active) .court-wrap,
+  body:has(#screenLive.active) .rail,
+  body:has(#screenLive.active) .controls {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  body:has(#screenLive.active) .controls { flex-wrap: nowrap; gap: 6px; padding-left: 8px; padding-right: 8px; }
+  body:has(#screenLive.active) .controls button {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 8px 6px;
+    font-size: 16px;
+    letter-spacing: 0.06em;
+  }
+  body:has(#screenLive.active) .stage {
+    padding: 6px 8px;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) 104px;
+  }
+  body:has(#screenLive.active) .court-wrap,
+  body:has(#screenLive.active) #court { height: 100%; min-height: 0; }
+  body:has(#screenLive.active) .rail {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+  body:has(#screenLive.active) .rail .panel:last-child { display: none; }
+  body:has(#screenLive.active) .rail .panel { padding: 6px 8px; }
+  body:has(#screenLive.active) .rail h4 { display: none; }
+  body:has(#screenLive.active) .pbp { max-height: 92px; height: 92px; overflow: hidden; }
+  body:has(#screenLive.active) .pbp-line { font-size: 18px; line-height: 1.2; }
+  body:has(#screenLive.active) .pbp-line:not(:first-child) { display: none; }
+  body:has(#screenLive.active) .controls { padding: 6px 8px 8px; }
+  body:has(#screenLive.active) .highlight-banner { left: 8px; right: 8px; top: 8px; bottom: auto; width: auto; padding: 8px 12px; }
+  body:has(#screenLive.active) .highlight-banner strong { font-size: 28px; }
+  .hero { padding-top: 10px; gap: 8px; }
   .hero-title { font-size: 64px; }
+  #screenPregame .hero-title { font-size: 52px; }
+  #screenPregame .choice-card { padding: 14px 14px 12px; }
   .hero-title span { font-size: 0.42em; letter-spacing: 0.08em; }
-  .player-label { font-size: 18px; padding: 2px 8px; }
+  .choice-row { grid-template-columns: 1fr; }
+  .choice-card span { font-size: 18px; }
+  .box-scroll { display: none; }
+  .box-cards { display: grid; gap: 8px; }
   .highlight-banner strong { font-size: 34px; }
   .mvp-card { grid-template-columns: 1fr; text-align: center; justify-items: center; }
   .series-hero .sb-team h3 { font-size: 36px; }

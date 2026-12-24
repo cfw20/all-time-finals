@@ -67,13 +67,24 @@ test("many series finish at four wins with no ties and the correct hosts", () =>
   assert.ok(lengths[4] + lengths[5] + lengths[6] + lengths[7] === 120);
 });
 
-test("the broadcast page has fast-forward and no skip-to-result control", () => {
+test("the broadcast page has fast-forward and no mid-game skip-to-result control", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   assert.match(html, /data-speed="1"/);
   assert.match(html, /data-speed="2"/);
   assert.match(html, /data-speed="4"/);
   assert.match(html, /Pause/);
+  assert.match(html, /id="btnPlay"/);
   assert.doesNotMatch(html, /skip to (the )?result/i);
   assert.doesNotMatch(html, /sim to end/i);
   assert.doesNotMatch(html, /id="btnSkip"/);
+  assert.match(main, /Watch full game/);
+  assert.match(main, /Skip entire game/);
+  assert.match(main, /id="btnSkipGame"/);
+  assert.match(main, /params.get\("cam"\)/);
+  assert.doesNotMatch(html, /id="btnSkipGame"/);
+  const court = readFileSync(new URL("../js/court.js", import.meta.url), "utf8");
+  assert.doesNotMatch(court, /CSS2D/);
+  assert.doesNotMatch(court, /player-label/);
+  assert.match(court, /cameraOption === "b"/);
 });
