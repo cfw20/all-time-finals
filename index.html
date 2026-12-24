@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>All-Time Finals · The Crown Series</title>
+  <meta name="description" content="A broadcast-style best-of-seven Finals between a Jordan-era all-time five and a LeBron-era all-time five." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23e4c36a'/><text x='16' y='21' text-anchor='middle' font-size='11' font-family='sans-serif' fill='%23241806'>ATF</text></svg>" />
+  <link rel="stylesheet" href="css/arena.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="mast">
+      <div class="brand">
+        <div class="brand-mark">ATF</div>
+        <div>
+          <h1>All-Time Finals</h1>
+          <p>The Crown Series</p>
+        </div>
+      </div>
+      <div class="mast-meta" id="mastMeta">Best of seven · 2-2-1-1-1</div>
+    </header>
+
+    <section class="screen active" id="screenIntro"></section>
+    <section class="screen" id="screenPregame"></section>
+    <section class="screen" id="screenLive">
+      <div class="live-shell">
+        <div class="scoreboard" id="scoreboard"></div>
+        <div class="stage">
+          <div class="court-wrap">
+            <canvas id="court"></canvas>
+            <div id="labels"></div>
+            <div class="highlight-banner" id="highlightBanner">
+              <div class="tag" id="highlightTag">Highlight</div>
+              <strong id="highlightText">Poster dunk</strong>
+            </div>
+          </div>
+          <aside class="rail">
+            <div class="panel">
+              <h4>Play-by-play</h4>
+              <div class="pbp" id="pbp"></div>
+            </div>
+            <div class="panel">
+              <h4>Live box</h4>
+              <div id="liveBox"></div>
+            </div>
+          </aside>
+        </div>
+        <div class="controls" id="controls">
+          <button class="primary" id="btnPlay" type="button">Play</button>
+          <button id="btnPause" type="button">Pause</button>
+          <button class="speed active" data-speed="1" type="button">1x</button>
+          <button class="speed" data-speed="2" type="button">2x</button>
+          <button class="speed" data-speed="4" type="button">4x</button>
+        </div>
+      </div>
+    </section>
+    <section class="screen" id="screenHub"></section>
+    <section class="screen" id="screenFinale"></section>
+    <p class="note">Review presentation. Outcomes come from player ratings, home court, and nightly form. Fast-forward keeps the key moments on screen.</p>
+  </div>
+  <script src="app.bundle.js"></script>
+</body>
+</html>

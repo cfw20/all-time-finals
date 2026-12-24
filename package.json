@@ -1,0 +1,27 @@
+{
+  "name": "all-time-finals",
+  "version": "1.0.0",
+  "description": "Broadcast-style best-of-seven all-time basketball Finals simulation",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test tests/finals.test.mjs",
+    "build": "esbuild js/main.js --bundle --outfile=app.bundle.js --format=iife --target=es2018",
+    "serve": "python3 -m http.server 4173 --bind 127.0.0.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cfw20/all-time-finals.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/cfw20/all-time-finals/issues"
+  },
+  "homepage": "https://github.com/cfw20/all-time-finals#readme",
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "three": "^0.188.0"
+  }
+}
