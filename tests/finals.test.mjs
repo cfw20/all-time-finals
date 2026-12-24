@@ -81,10 +81,12 @@ test("the broadcast page has fast-forward and no mid-game skip-to-result control
   assert.match(main, /Watch full game/);
   assert.match(main, /Skip entire game/);
   assert.match(main, /id="btnSkipGame"/);
-  assert.match(main, /params.get\("cam"\)/);
+  assert.match(main, /cameraOption: "b"/);
+  assert.doesNotMatch(main, /params.get\("cam"\)/);
   assert.doesNotMatch(html, /id="btnSkipGame"/);
   const court = readFileSync(new URL("../js/court.js", import.meta.url), "utf8");
   assert.doesNotMatch(court, /CSS2D/);
   assert.doesNotMatch(court, /player-label/);
+  assert.match(court, /let cameraOption = "b"/);
   assert.match(court, /cameraOption === "b"/);
 });

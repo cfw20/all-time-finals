@@ -30,7 +30,7 @@ const state = {
   shotClock: 24,
   period: 1,
   review: null,
-  cameraOption: "a",
+  cameraOption: "b",
   pendingGame: null,
 };
 
@@ -681,16 +681,16 @@ function boot() {
   show("intro");
   const params = new URLSearchParams(location.search);
   if (params.get("seed")) state.seed = Number(params.get("seed")) || state.seed;
-  const cam = (params.get("cam") || "a").toLowerCase();
-  state.cameraOption = cam === "b" ? "b" : "a";
+  // Camera B is the raised courtside view for every watched game and highlight.
+  state.cameraOption = "b";
   const review = params.get("review");
   if (review) jumpReview(review);
   window.FinalsReview = {
     state,
     jumpReview,
-    setCameraOption(option) {
-      state.cameraOption = option === "b" ? "b" : "a";
-      state.court?.setCameraOption?.(state.cameraOption);
+    setCameraOption() {
+      state.cameraOption = "b";
+      state.court?.setCameraOption?.("b");
     },
     ballInFrame() {
       return state.court?.ballInFrame?.() || null;

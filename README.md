@@ -15,7 +15,7 @@ python3 -m http.server 4173
 - Four quarters, overtime until a winner, NBA Finals home pattern 2-2-1-1-1
 - Before each game, watch the full game or skip the entire game
 - Play, pause, 1x / 2x / 4x while watching. There is no mid-game skip ahead
-- Courtside cameras: `?cam=a` is low and close at the sideline, `?cam=b` is raised a bit above the players. Both follow the ball
+- Watched games and highlights use the raised courtside camera, a bit above the players, zoomed in and following the ball
 
 The auction draft, bots, and multiplayer are not in this build.
 

@@ -827,7 +827,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
   let hoopNeg = null;
   let raf = 0;
   let running = true;
-  let cameraOption = options.camera === "b" ? "b" : "a";
+  let cameraOption = "b";
   let cameraMode = "sideline";
   let focus = new THREE.Vector3(0, 4, 0);
   let shotAnchor = null;
@@ -920,8 +920,8 @@ export function createCourt(canvas, labelRoot, options = {}) {
     cameraMode = mode || "sideline";
   }
 
-  function setCameraOption(option) {
-    cameraOption = option === "b" ? "b" : "a";
+  function setCameraOption() {
+    cameraOption = "b";
   }
 
   function setPaused(fn) {
@@ -1094,6 +1094,10 @@ export function createCourt(canvas, labelRoot, options = {}) {
       const ballWeight = atRim ? 0.72 : gap > 10 ? 0.48 : 0.4;
       lookX = ball.position.x * ballWeight + shooterX * (1 - ballWeight);
       lookZ = ball.position.z * ballWeight + shooterZ * (1 - ballWeight);
+      // Keep the rim in the same raised sideline frame as the shot, instead of letting it sit on the edge.
+      // Portrait is narrower, so the look leans further toward the basket.
+      lookZ = lookZ * (narrow ? 0.4 : 0.52) + attackDir * HOOP_Z * (narrow ? 0.6 : 0.48);
+      lookX = lookX * (narrow ? 0.55 : 0.72);
       const shooterChest = (focusFig ? focusFig.position.y : 0) + 4.3;
       lookY = atRim
         ? THREE.MathUtils.clamp(ball.position.y * 0.35 + 4.2, 5.2, 7.4)
@@ -1108,7 +1112,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
     const dist = Math.max(8, Math.hypot(sidelineX - lookX, camY - lookY, camZ - lookZ));
     const wantHeight = opening ? 13.2 : shooting ? (narrow ? 11.4 : 10.6) : (narrow ? 10.4 : 9.4);
     const minFov = opening ? 24 : shooting ? (narrow ? 24 : 22) : (narrow ? 23 : 21);
-    const maxFov = opening ? 32 : shooting ? (narrow ? 34 : 33) : (narrow ? 29 : 27);
+    const maxFov = opening ? 32 : shooting ? (narrow ? 52 : 36) : (narrow ? 29 : 27);
     camera.fov = THREE.MathUtils.clamp(
       THREE.MathUtils.radToDeg(2 * Math.atan((wantHeight * 0.5) / dist)),
       minFov,
@@ -1140,8 +1144,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
     const shooterNearBall = focusFig
       ? Math.hypot(ball.position.x - focusFig.position.x, ball.position.z - focusFig.position.z) < 14
       : false;
+    const rimPoint = new THREE.Vector3(0, 10.05, attackDir * HOOP_Z);
+    const boardPoint = new THREE.Vector3(0, 13.15, attackDir * (HOOP_Z + 1.15));
+    const rimPad = narrow ? 0.74 : 0.84;
     const subjectsFit = () => shooting
-      ? inFrame(ball.position, 0.86) && (!shooterNearBall || (inFrame(chest, 0.9) && inFrame(head, 0.92) && inFrame(feet, 0.96)))
+      ? inFrame(ball.position, 0.86) && inFrame(rimPoint, rimPad) && inFrame(boardPoint, narrow ? 0.82 : 0.9) && (!shooterNearBall || (inFrame(chest, 0.9) && inFrame(head, 0.92) && inFrame(feet, 0.96)))
       : inFrame(ball.position, 0.8) && inFrame(chest, 0.88) && inFrame(feet, 0.94) && inFrame(head, 0.92);
     for (let i = 0; i < 8 && !subjectsFit(); i++) {
       camera.fov = Math.min(maxFov, camera.fov + 1.25);

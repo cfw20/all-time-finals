@@ -30871,7 +30871,7 @@ void main() {
     let hoopNeg = null;
     let raf = 0;
     let running = true;
-    let cameraOption = options.camera === "b" ? "b" : "a";
+    let cameraOption = "b";
     let cameraMode = "sideline";
     let focus = new Vector3(0, 4, 0);
     let shotAnchor = null;
@@ -30955,8 +30955,8 @@ void main() {
     function setCamera(mode) {
       cameraMode = mode || "sideline";
     }
-    function setCameraOption(option) {
-      cameraOption = option === "b" ? "b" : "a";
+    function setCameraOption() {
+      cameraOption = "b";
     }
     function setPaused(fn) {
       pausedFn = typeof fn === "function" ? fn : () => false;
@@ -31100,6 +31100,8 @@ void main() {
         const ballWeight = atRim ? 0.72 : gap > 10 ? 0.48 : 0.4;
         lookX = ball.position.x * ballWeight + shooterX * (1 - ballWeight);
         lookZ = ball.position.z * ballWeight + shooterZ * (1 - ballWeight);
+        lookZ = lookZ * (narrow ? 0.4 : 0.52) + attackDir * HOOP_Z * (narrow ? 0.6 : 0.48);
+        lookX = lookX * (narrow ? 0.55 : 0.72);
         const shooterChest = (focusFig ? focusFig.position.y : 0) + 4.3;
         lookY = atRim ? MathUtils.clamp(ball.position.y * 0.35 + 4.2, 5.2, 7.4) : MathUtils.clamp(shooterChest * 0.62 + ball.position.y * 0.28, 3.8, 6.2);
         if (ball.position.y > 8) lookY = Math.max(lookY, Math.min(ball.position.y * 0.62, raised ? 8.6 : 7.6));
@@ -31110,7 +31112,7 @@ void main() {
       const dist = Math.max(8, Math.hypot(sidelineX - lookX, camY - lookY, camZ - lookZ));
       const wantHeight = opening ? 13.2 : shooting ? narrow ? 11.4 : 10.6 : narrow ? 10.4 : 9.4;
       const minFov = opening ? 24 : shooting ? narrow ? 24 : 22 : narrow ? 23 : 21;
-      const maxFov = opening ? 32 : shooting ? narrow ? 34 : 33 : narrow ? 29 : 27;
+      const maxFov = opening ? 32 : shooting ? narrow ? 52 : 36 : narrow ? 29 : 27;
       camera.fov = MathUtils.clamp(
         MathUtils.radToDeg(2 * Math.atan(wantHeight * 0.5 / dist)),
         minFov,
@@ -31132,7 +31134,10 @@ void main() {
       const feet = focusFig ? new Vector3(focusFig.position.x, focusFig.position.y + 0.4, focusFig.position.z) : ball.position;
       const head = focusFig ? new Vector3(focusFig.position.x, focusFig.position.y + (focusFig.userData.heightFt || 6.6), focusFig.position.z) : ball.position;
       const shooterNearBall = focusFig ? Math.hypot(ball.position.x - focusFig.position.x, ball.position.z - focusFig.position.z) < 14 : false;
-      const subjectsFit = () => shooting ? inFrame(ball.position, 0.86) && (!shooterNearBall || inFrame(chest, 0.9) && inFrame(head, 0.92) && inFrame(feet, 0.96)) : inFrame(ball.position, 0.8) && inFrame(chest, 0.88) && inFrame(feet, 0.94) && inFrame(head, 0.92);
+      const rimPoint = new Vector3(0, 10.05, attackDir * HOOP_Z);
+      const boardPoint = new Vector3(0, 13.15, attackDir * (HOOP_Z + 1.15));
+      const rimPad = narrow ? 0.74 : 0.84;
+      const subjectsFit = () => shooting ? inFrame(ball.position, 0.86) && inFrame(rimPoint, rimPad) && inFrame(boardPoint, narrow ? 0.82 : 0.9) && (!shooterNearBall || inFrame(chest, 0.9) && inFrame(head, 0.92) && inFrame(feet, 0.96)) : inFrame(ball.position, 0.8) && inFrame(chest, 0.88) && inFrame(feet, 0.94) && inFrame(head, 0.92);
       for (let i = 0; i < 8 && !subjectsFit(); i++) {
         camera.fov = Math.min(maxFov, camera.fov + 1.25);
         camera.updateProjectionMatrix();
@@ -31579,7 +31584,7 @@ void main() {
     shotClock: 24,
     period: 1,
     review: null,
-    cameraOption: "a",
+    cameraOption: "b",
     pendingGame: null
   };
   function higher() {
@@ -32223,17 +32228,16 @@ void main() {
     show("intro");
     const params = new URLSearchParams(location.search);
     if (params.get("seed")) state.seed = Number(params.get("seed")) || state.seed;
-    const cam = (params.get("cam") || "a").toLowerCase();
-    state.cameraOption = cam === "b" ? "b" : "a";
+    state.cameraOption = "b";
     const review = params.get("review");
     if (review) jumpReview(review);
     window.FinalsReview = {
       state,
       jumpReview,
-      setCameraOption(option) {
+      setCameraOption() {
         var _a, _b;
-        state.cameraOption = option === "b" ? "b" : "a";
-        (_b = (_a = state.court) == null ? void 0 : _a.setCameraOption) == null ? void 0 : _b.call(_a, state.cameraOption);
+        state.cameraOption = "b";
+        (_b = (_a = state.court) == null ? void 0 : _a.setCameraOption) == null ? void 0 : _b.call(_a, "b");
       },
       ballInFrame() {
         var _a, _b;
