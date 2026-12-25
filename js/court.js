@@ -267,7 +267,9 @@ function makePlayer(team, player) {
     elbow.add(forearm, hand);
     shoulder.add(cap, sleeve, upper, elbow);
     shoulder.rotation.z = side * 0.06;
-    shoulder.rotation.x = 0.08;
+    // Face, nose, and toes point toward +Z. Positive rotation.x swings a hanging
+    // limb toward -Z, so the rest pose stays near zero and the elbow bends the other way.
+    shoulder.rotation.x = -0.04;
     shoulder.userData.elbow = elbow;
     return shoulder;
   }
@@ -1237,19 +1239,23 @@ export function createCourt(canvas, labelRoot, options = {}) {
     data.legL.userData.knee.rotation.x = ease(data.legL.userData.knee.rotation.x, kneeBend + Math.max(0, -swing) * 0.95, dt, rate);
     data.legR.userData.knee.rotation.x = ease(data.legR.userData.knee.rotation.x, kneeBend + Math.max(0, swing) * 0.95, dt, rate);
 
-    let armL = 0.18 - swing * 0.62;
-    let armR = 0.18 + swing * 0.62;
-    let elbowL = 0.48;
-    let elbowR = 0.48;
+    // Positive shoulder and elbow angles swing the arms behind the hips. Keep the
+    // upper arms beside the body and bend the elbows forward, including at rest.
+    const armRest = moving ? -0.08 : -0.03;
+    const elbowBend = moving ? -1.18 : -0.78;
+    let armL = armRest - swing * 0.62;
+    let armR = armRest + swing * 0.62;
+    let elbowL = elbowBend;
+    let elbowR = elbowBend;
     if (pose === "shoot" || pose === "dunk") {
       armL = -2.42;
       armR = -2.62;
       elbowL = -0.28;
       elbowR = -0.12;
     } else if (pose === "dribble") {
-      armL = 0.16 - swing * 0.24;
+      armL = -0.04 - swing * 0.24;
       armR = -0.42 + Math.sin(t * 11.2) * 0.55;
-      elbowL = 0.28;
+      elbowL = -0.72;
       elbowR = -0.78 + Math.sin(t * 11.2) * 0.28;
     } else if (pose === "pass") {
       armL = -1.22;

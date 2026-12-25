@@ -97,6 +97,8 @@ test("the broadcast page has fast-forward and no mid-game skip-to-result control
   assert.match(court, /moveSpeed/);
   assert.match(court, /const moving = speed > 0\.38/);
   assert.doesNotMatch(court, /const moving = speed > 0\.12/);
+  assert.match(court, /elbowBend = moving \? -1\.18 : -0\.78/);
+  assert.doesNotMatch(court, /elbowL = 0\.48/);
   assert.doesNotMatch(main, /Math\.min\(state\.speed, 2\)/);
 });
 
