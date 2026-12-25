@@ -1,5 +1,6 @@
 import { LEAGUE, TEAMS, DEMO_MATCHUP, teamById } from "./data.js";
 import { simulateGame, formatClock, periodLabel } from "./engine.js";
+import { watchSeconds } from "./playback.js";
 import { resolveHomeAway, seriesMvp, HOME_PATTERN } from "./series.js";
 import { hashSeed } from "./rng.js";
 import { crestSvg, trophySvg } from "./logos.js";
@@ -168,6 +169,7 @@ function ensureCourt() {
   try {
     state.court = createCourt(document.getElementById("court"), document.getElementById("labels"), { camera: state.cameraOption });
     state.court.setPaused?.(() => state.paused);
+    state.court.setSpeed?.(() => state.speed);
   } catch (err) {
     console.warn("3D court unavailable, using the broadcast fallback.", err);
     state.court = createFallbackCourt(document.getElementById("court"));
@@ -231,6 +233,7 @@ function createFallbackCourt(canvas) {
     setCamera() {},
     setCameraOption() {},
     setPaused() {},
+    setSpeed() {},
     resize,
     dispose() {},
   };
@@ -388,6 +391,18 @@ async function hold(ms) {
   }
 }
 
+async function playTimed(durationMs, onTick) {
+  let elapsed = 0;
+  let last = performance.now();
+  while (elapsed < durationMs && state.screen === "live") {
+    await waitFrame();
+    const now = performance.now();
+    if (!state.paused) elapsed += (now - last) * state.speed;
+    last = now;
+    onTick?.(Math.min(durationMs, elapsed));
+  }
+}
+
 async function loopPlayback(game) {
   while (state.eventIndex < game.events.length && state.screen === "live") {
     if (state.paused) {
@@ -395,38 +410,38 @@ async function loopPlayback(game) {
       continue;
     }
     const event = game.events[state.eventIndex];
-    const key = event.key || event.highlight;
-    const base = (event.duration || 1.8) * 1000;
-    const duration = key ? Math.max(900, base / Math.min(state.speed, 2)) : Math.max(180, base / state.speed);
-    showHighlight(game, event);
+    const nextEvent = game.events[state.eventIndex + 1] || null;
+    const plan = watchSeconds(event, nextEvent);
+    const duration = Math.max(400, plan.total * 1000);
+    const liveMs = plan.live * 1000;
     const startClock = event.startClock ?? event.clock;
-    const clockPromise = hold(duration);
-    const anim = state.court.playEvent(event, duration);
-    const tickClock = (async () => {
-      const t0 = performance.now();
-      while (performance.now() - t0 < duration && state.screen === "live") {
-        if (!state.paused) {
-          const u = Math.min(1, (performance.now() - t0) / duration);
-          state.clock = startClock + (event.clock - startClock) * u;
-          if (event.startClock != null) {
-            const elapsed = Math.max(0, startClock - state.clock);
-            state.shotClock = Math.max(0, (event.shotClockStart ?? 24) - elapsed);
-          }
-          updateScoreboard();
-        }
-        await waitFrame();
+    const startShot = event.shotClockStart ?? event.shotClock ?? state.shotClock;
+    // Keep the highlight banner off the long live dribble. Show it as the shot goes up.
+    const bannerAt = event.highlight ? Math.max(0, liveMs - 2400) : Infinity;
+    showHighlight(game, { highlight: null });
+    state.clock = startClock;
+    if (event.startClock != null) state.shotClock = startShot;
+    updateScoreboard();
+    const anim = state.court.playEvent(event, duration, { liveMs });
+    const tickClock = playTimed(duration, (elapsed) => {
+      if (liveMs > 0) {
+        const liveElapsed = Math.min(liveMs, elapsed) / 1000;
+        state.clock = Math.max(event.clock, startClock - liveElapsed);
+        state.shotClock = Math.max(0, startShot - liveElapsed);
+      } else {
+        state.clock = event.clock;
+        if (event.type === "freethrow") state.shotClock = 0;
       }
-    })();
-    await Promise.all([anim, clockPromise, tickClock]);
+      if (event.highlight && elapsed >= bannerAt) showHighlight(game, event);
+      updateScoreboard();
+    });
+    await Promise.all([anim, tickClock]);
     applyEventStats(game, event);
     updateScoreboard();
     pushPbp(event);
     renderLiveBox(game);
     state.eventIndex += 1;
-    if (event.highlight) {
-      await hold(500);
-      showHighlight(game, { highlight: null });
-    }
+    if (event.highlight) showHighlight(game, { highlight: null });
   }
   if (state.screen === "live" && state.eventIndex >= game.events.length) {
     state.pendingGame = game;

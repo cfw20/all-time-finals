@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { simulateGame, validateGame } from "../js/engine.js";
+import { gameWatchSeconds, watchSeconds } from "../js/playback.js";
 import { TEAMS } from "../js/data.js";
 import { homeSideForGame, resolveHomeAway, simulateSeries, validateSeries } from "../js/series.js";
 
@@ -89,4 +90,47 @@ test("the broadcast page has fast-forward and no mid-game skip-to-result control
   assert.doesNotMatch(court, /player-label/);
   assert.match(court, /let cameraOption = "b"/);
   assert.match(court, /cameraOption === "b"/);
+  assert.match(main, /watchSeconds/);
+  assert.match(main, /elapsed \+= \(now - last\) \* state\.speed/);
+  assert.match(court, /rawDt \* playbackRate\(\)/);
+  assert.match(court, /17 \* dt/);
+  assert.doesNotMatch(main, /Math\.min\(state\.speed, 2\)/);
+});
+
+test("a live possession lasts as long as the game clock it uses", () => {
+  const plan = watchSeconds({
+    type: "shot",
+    made: false,
+    startClock: 700,
+    clock: 686,
+  });
+  assert.equal(plan.live, 14);
+  assert.equal(plan.stop, 0);
+  assert.equal(plan.total, 14);
+});
+
+test("free throws and period breaks are clock stoppages", () => {
+  const ft = watchSeconds({ type: "freethrow", clock: 640, startClock: null });
+  assert.equal(ft.live, 0);
+  assert.ok(ft.stop >= 5);
+  const half = watchSeconds({ type: "period_end", period: 2 }, { type: "period", period: 3 });
+  const quarter = watchSeconds({ type: "period_end", period: 1 }, { type: "period", period: 2 });
+  assert.ok(half.stop > quarter.stop);
+  assert.ok(quarter.stop >= 60);
+});
+
+test("a watched regulation game is 48 minutes of clock plus stoppages", () => {
+  const game = simulateGame({ home: TEAMS.crown, away: TEAMS.solstice, seed: 20261224, gameNumber: 1 });
+  const watch = gameWatchSeconds(game);
+  assert.equal(game.overtime, 0);
+  assert.ok(Math.abs(watch.live - 48 * 60) < 0.05, `live clock ${watch.live}`);
+  assert.ok(watch.stop > 8 * 60, `stoppages ${watch.stop}`);
+  assert.ok(watch.total > 56 * 60 && watch.total < 80 * 60, `watch ${watch.total}`);
+  const freeThrows = game.events.filter((event) => event.type === "freethrow");
+  assert.ok(freeThrows.length > 0);
+  for (const event of freeThrows) {
+    const foul = game.events[event.index - 1];
+    const anchor = foul.type === "freethrow" ? foul.clock : foul.clock;
+    assert.equal(event.clock, anchor);
+  }
 });

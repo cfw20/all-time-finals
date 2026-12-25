@@ -517,7 +517,6 @@
         addStat(game.box[rebKey], rebounder.id, "reb");
         addStat(game.box[rebKey], rebounder.id, offensiveRebound ? "orb" : "drb");
       }
-      lastClock = Math.max(0, lastClock - rng.float(0.4, 1.1));
       pushEvent(game, {
         type: "freethrow",
         period,
@@ -877,6 +876,47 @@
       formatClock,
       periodLabel
     };
+  }
+
+  // js/playback.js
+  var STOPPAGE = {
+    tip: 4.5,
+    period: 4,
+    freethrow: 6,
+    madeBasket: 3.5,
+    deadTurnover: 2,
+    quarterBreak: 90,
+    halftime: 150,
+    horn: 5,
+    gameEnd: 4,
+    suddenDeath: 4,
+    highlightHold: 0.8
+  };
+  function clockConsumed(event) {
+    if (!event || event.startClock == null) return 0;
+    return Math.max(0, event.startClock - event.clock);
+  }
+  function periodBreakSeconds(event, nextEvent) {
+    if (!nextEvent || nextEvent.type === "game_end" || nextEvent.type === "shot" && nextEvent.suddenDeath) {
+      return STOPPAGE.horn;
+    }
+    if (event.period === 2) return STOPPAGE.halftime;
+    return STOPPAGE.quarterBreak;
+  }
+  function watchSeconds(event, nextEvent = null) {
+    const live = clockConsumed(event);
+    let stop = 0;
+    if (!event) return { live: 0, stop: 0, total: 0 };
+    if (event.suddenDeath) stop = STOPPAGE.suddenDeath;
+    else if (event.type === "tip") stop = STOPPAGE.tip;
+    else if (event.type === "period") stop = STOPPAGE.period;
+    else if (event.type === "freethrow") stop = STOPPAGE.freethrow;
+    else if (event.type === "period_end") stop = periodBreakSeconds(event, nextEvent);
+    else if (event.type === "game_end") stop = STOPPAGE.gameEnd;
+    else if ((event.type === "shot" || event.type === "block") && event.made) stop = STOPPAGE.madeBasket;
+    else if (event.type === "turnover" && !event.steal) stop = STOPPAGE.deadTurnover;
+    if (event.highlight) stop += STOPPAGE.highlightHold;
+    return { live, stop, total: live + stop };
   }
 
   // js/series.js
@@ -30878,10 +30918,12 @@ void main() {
     const camAnchor = new Vector3(0, 4, 0);
     let camZ = -3;
     let camSide = 1;
+    let camSideHold = 0;
     let ballMode = "free";
     let dribbleOwner = null;
     let attackDir = 1;
     let pausedFn = () => false;
+    let speedFn = () => 1;
     const clock = new Clock();
     let animTime = 0;
     const look = new Vector3();
@@ -30944,7 +30986,9 @@ void main() {
         if (instant) fig.position.set(s.x, 0, s.z);
         fig.userData.tx = s.x;
         fig.userData.tz = s.z;
-        fig.userData.pose = "idle";
+        fig.userData.homeX = s.x;
+        fig.userData.homeZ = s.z;
+        fig.userData.pose = instant ? "idle" : "run";
         fig.userData.jump = 0;
         fig.userData.faceYaw = Math.atan2(-s.x * 0.15, attackDir * HOOP_Z - s.z);
       }
@@ -30960,6 +31004,13 @@ void main() {
     }
     function setPaused(fn) {
       pausedFn = typeof fn === "function" ? fn : () => false;
+    }
+    function setSpeed(fn) {
+      speedFn = typeof fn === "function" ? fn : () => 1;
+    }
+    function playbackRate() {
+      const rate = Number(speedFn());
+      return Number.isFinite(rate) && rate > 0 ? rate : 1;
     }
     function blockScore(cx, cz, bx, bz) {
       let score = 0;
@@ -31040,7 +31091,16 @@ void main() {
       const chestY = (focusFig ? focusFig.position.y : 0) + 4.15;
       const camY = raised ? narrow ? 5.65 : 6.15 : narrow ? 2.15 : 2.05;
       const subjectX = focusFig ? focusFig.position.x : ball.position.x;
-      if (Math.abs(ball.position.x) > 3) camSide = Math.sign(ball.position.x) || camSide;
+      if (ball.position.x > 7 || ball.position.x < -7) {
+        const want = ball.position.x > 0 ? 1 : -1;
+        if (want !== camSide) {
+          camSideHold += Math.max(dt, 0);
+          if (dt <= 0 || camSideHold > 0.4) {
+            camSide = want;
+            camSideHold = 0;
+          }
+        } else camSideHold = 0;
+      } else camSideHold = 0;
       const nearSide = Math.abs(subjectX) > 10 && Math.sign(subjectX) === camSide;
       let outside = opening ? 6.2 : nearSide ? 6.4 : shooting ? narrow ? 3.8 : 3 : narrow ? 5 : 4.2;
       const sideX = (side) => side * (COURT_W / 2 + outside);
@@ -31052,7 +31112,6 @@ void main() {
         const bodyHit = focusFig ? sightBlocked(x, camY, z, focusFig.position.x, chestY, focusFig.position.z, focusFig) : false;
         return ballHit || bodyHit;
       };
-      if (Math.abs(ball.position.x) > 2) camSide = ball.position.x > 0 ? 1 : -1;
       let targetZ = anchorZ;
       let sidelineX = sideX(camSide);
       for (let step = 0; step < 6; step++) {
@@ -31084,8 +31143,8 @@ void main() {
       }
       sidelineX = sideX(camSide);
       const blockedNow = blockedFrom(camSide, camera.position.z, outside);
-      const zGap = Math.abs(targetZ - camZ);
-      camZ += (targetZ - camZ) * (dt <= 0 || shooting || blockedNow || zGap > 3 ? 1 : 1 - Math.exp(-dt * 10));
+      const zFollow = dt <= 0 ? 1 : 1 - Math.exp(-dt * (blockedNow || shooting ? 7 : 4.5));
+      camZ += (targetZ - camZ) * zFollow;
       let lookX = ball.position.x;
       let lookZ = ball.position.z;
       let lookY = shooting ? 4.2 : 3.55;
@@ -31122,6 +31181,7 @@ void main() {
       look.set(lookX, lookY, lookZ);
       const heldPos = camera.position.clone();
       const heldQuat = camera.quaternion.clone();
+      const fovBefore = camera.fov;
       camera.position.copy(desired);
       camera.lookAt(look);
       camera.updateProjectionMatrix();
@@ -31154,12 +31214,11 @@ void main() {
       const fittedFov = camera.fov;
       camera.position.copy(heldPos);
       camera.quaternion.copy(heldQuat);
-      camera.fov = fittedFov;
+      camera.fov = dt <= 0 ? fittedFov : fovBefore + (fittedFov - fovBefore) * (1 - Math.exp(-dt * 4.5));
       camera.updateProjectionMatrix();
-      const jump = blockedNow || shooting || camera.position.distanceTo(desired) > 4 || focus.distanceTo(look) > 2.2;
-      const follow = dt <= 0 || jump ? 1 : 1 - Math.exp(-dt * 9);
+      const follow = dt <= 0 ? 1 : 1 - Math.exp(-dt * 5.5);
       camera.position.lerp(desired, follow);
-      focus.lerp(look, dt <= 0 || jump ? 1 : 1 - Math.exp(-dt * 14));
+      focus.lerp(look, dt <= 0 ? 1 : 1 - Math.exp(-dt * 7));
       camera.lookAt(focus);
     }
     function resize() {
@@ -31234,7 +31293,7 @@ void main() {
       if (!running) return;
       raf = requestAnimationFrame(tick);
       const rawDt = Math.min(0.5, clock.getDelta());
-      const dt = pausedFn() ? 0 : rawDt;
+      const dt = pausedFn() ? 0 : rawDt * playbackRate();
       const parent = canvas.parentElement;
       if (parent && (parent.clientWidth !== renderer.domElement.clientWidth || parent.clientHeight !== renderer.domElement.clientHeight)) {
         resize();
@@ -31245,8 +31304,14 @@ void main() {
         for (const fig of figures.values()) {
           const tx = (_a = fig.userData.tx) != null ? _a : fig.position.x;
           const tz = (_b = fig.userData.tz) != null ? _b : fig.position.z;
-          fig.position.x += (tx - fig.position.x) * Math.min(1, dt * 5.2);
-          fig.position.z += (tz - fig.position.z) * Math.min(1, dt * 5.2);
+          const dx = tx - fig.position.x;
+          const dz = tz - fig.position.z;
+          const dist = Math.hypot(dx, dz);
+          const step = Math.min(dist, 17 * dt);
+          if (dist > 1e-3) {
+            fig.position.x += dx / dist * step;
+            fig.position.z += dz / dist * step;
+          }
           animateLimbs(fig, dt, t);
         }
         if (ballMode === "dribble" && dribbleOwner) {
@@ -31277,12 +31342,11 @@ void main() {
       let last = performance.now();
       return new Promise((resolve) => {
         const step = (now) => {
-          if (!pausedFn()) elapsed += now - last;
+          if (!pausedFn()) elapsed += (now - last) * playbackRate();
           last = now;
           const u = Math.min(1, elapsed / Math.max(16, duration));
-          fn(u);
-          applyCamera(pausedFn() ? 0 : 0.016);
-          renderer.render(scene, camera);
+          fn(u, elapsed);
+          applyCamera(pausedFn() ? 0 : 0.016 * playbackRate());
           if (u < 1) requestAnimationFrame(step);
           else resolve();
         };
@@ -31297,20 +31361,51 @@ void main() {
         fig.position.z + Math.cos(fig.rotation.y) * 0.7
       );
     }
-    async function playEvent(event, durationMs) {
-      var _a, _b;
+    function holdBall(fig) {
+      if (!fig) return;
+      ballMode = "dribble";
+      dribbleOwner = fig.userData.player.id;
+      fig.userData.pose = "dribble";
+      shotAnchor = null;
+    }
+    function sendUnit(team, onOffense, sign, t = 0) {
+      for (const spot of spots(team, onOffense, sign)) {
+        const fig = figures.get(spot.id);
+        if (!fig) continue;
+        fig.userData.homeX = spot.x;
+        fig.userData.homeZ = spot.z;
+        fig.userData.tx = spot.x + Math.sin(t * 0.85 + spot.x) * 1.05;
+        fig.userData.tz = spot.z + Math.cos(t * 0.7 + spot.z) * 0.75;
+        fig.userData.pose = "run";
+        fig.userData.faceYaw = Math.atan2(-spot.x * 0.2, sign * HOOP_Z - spot.z);
+      }
+    }
+    function startBreakMotion(t) {
+      var _a, _b, _c, _d;
+      for (const fig of figures.values()) {
+        const hx = (_b = (_a = fig.userData.homeX) != null ? _a : fig.userData.tx) != null ? _b : fig.position.x;
+        const hz = (_d = (_c = fig.userData.homeZ) != null ? _c : fig.userData.tz) != null ? _d : fig.position.z;
+        fig.userData.tx = hx + Math.sin(t * 0.55 + hx) * 1.4;
+        fig.userData.tz = hz + Math.cos(t * 0.45 + hz) * 1.1;
+        fig.userData.pose = "run";
+      }
+    }
+    function shotFlightSeconds(event) {
+      if (event.shotType === "dunk") return 0.55;
+      if (event.shotType === "layup") return 0.7;
+      if (event.shotType === "three") return 1.05;
+      return 0.85;
+    }
+    async function playEvent(event, durationMs, timing = {}) {
       if (!home || !event) return;
       const offense = event.offenseId === home.id ? home : away;
       const defense = offense === home ? away : home;
       const sign = event.type === "tip" || event.type === "period" || event.type === "period_end" || event.type === "game_end" ? 1 : attackSign(event);
       attackDir = sign;
-      ballMode = "free";
-      dribbleOwner = null;
+      const totalSec = Math.max(0.4, durationMs / 1e3);
+      const liveSec = timing.liveMs != null ? Math.max(0, timing.liveMs / 1e3) : totalSec;
       shotAnchor = null;
-      for (const fig of figures.values()) {
-        fig.userData.pose = "idle";
-        fig.userData.jump = 0;
-      }
+      for (const fig of figures.values()) fig.userData.jump = 0;
       if (event.type === "tip" || event.type === "period") {
         setCamera("sideline");
         parkPlayers();
@@ -31320,34 +31415,42 @@ void main() {
           homeC.userData.tx = -1.7;
           homeC.userData.tz = 0.2;
           homeC.userData.faceYaw = Math.PI / 2;
-          homeC.userData.pose = "idle";
+          homeC.userData.pose = "run";
         }
         if (awayC) {
           awayC.userData.tx = 1.7;
           awayC.userData.tz = -0.2;
           awayC.userData.faceYaw = -Math.PI / 2;
-          awayC.userData.pose = "idle";
+          awayC.userData.pose = "run";
         }
         ball.position.set(0, 4, 0);
-        await animate(durationMs, (u) => {
-          ball.position.y = 4 + Math.sin(u * Math.PI) * 7;
-          if (u > 0.35 && u < 0.72) {
-            if (homeC) homeC.userData.jump = Math.sin((u - 0.35) / 0.37 * Math.PI) * 1.15;
-            if (awayC) awayC.userData.jump = Math.sin((u - 0.35) / 0.37 * Math.PI) * 1.05;
+        const jumpAt = Math.min(1.5, totalSec * 0.32);
+        const jumpLen = Math.min(1.05, totalSec * 0.28);
+        await animate(durationMs, (_u, elapsed) => {
+          const t = elapsed / 1e3;
+          const jumpU = (t - jumpAt) / jumpLen;
+          if (jumpU > 0 && jumpU < 1) {
+            ball.position.y = 4 + Math.sin(jumpU * Math.PI) * 7;
+            if (homeC) homeC.userData.jump = Math.sin(jumpU * Math.PI) * 1.15;
+            if (awayC) awayC.userData.jump = Math.sin(jumpU * Math.PI) * 1.05;
           } else {
+            ball.position.y = t < jumpAt ? 4 : 3.2;
             if (homeC) homeC.userData.jump = 0;
             if (awayC) awayC.userData.jump = 0;
           }
         });
         if (homeC) homeC.userData.jump = 0;
         if (awayC) awayC.userData.jump = 0;
+        const tipTeam = event.offenseId === home.id ? home : away;
+        holdBall(figures.get(tipTeam.players[0].id));
         return;
       }
       if (event.type === "period_end" || event.type === "game_end") {
         setCamera("sideline");
         parkPlayers();
-        await animate(durationMs, () => {
-        });
+        const keeper = figures.get((event.offenseId === home.id ? home : away).players[0].id);
+        holdBall(keeper);
+        await animate(durationMs, (_u, elapsed) => startBreakMotion(elapsed / 1e3));
         return;
       }
       const offSpots = spots(offense, true, sign);
@@ -31366,11 +31469,14 @@ void main() {
       const defender = figures.get(event.defenderId);
       const thief = figures.get(event.stealerId) || (defense ? figures.get(defense.players[0].id) : null);
       const rebounder = figures.get(event.rebounderId);
+      const shotSpot = { x: 0, z: sign * 28 };
       if (shooter) {
         const three = event.shotType === "three";
-        shooter.userData.tx = (event.shotType === "dunk" || event.shotType === "layup" ? 1.5 : three ? 11 : 4) * (shooter.position.x >= 0 ? 1 : -1);
-        if (Math.abs(shooter.userData.tx) < 0.2) shooter.userData.tx = three ? 10 : 3;
-        shooter.userData.tz = sign * (three ? 23.5 : event.shotType === "mid" ? 28 : 35.5);
+        shotSpot.x = (event.shotType === "dunk" || event.shotType === "layup" ? 1.5 : three ? 11 : 4) * (shooter.position.x >= 0 ? 1 : -1);
+        if (Math.abs(shotSpot.x) < 0.2) shotSpot.x = three ? 10 : 3;
+        shotSpot.z = sign * (three ? 23.5 : event.shotType === "mid" ? 28 : 35.5);
+        shooter.userData.tx = shotSpot.x;
+        shooter.userData.tz = shotSpot.z;
       }
       if (defender && shooter) {
         defender.userData.tx = shooter.userData.tx * 0.7;
@@ -31380,15 +31486,16 @@ void main() {
         if (shooter) {
           shooter.userData.tx = 0;
           shooter.userData.tz = sign * (BASELINE - 20);
+          shotSpot.x = 0;
+          shotSpot.z = shooter.userData.tz;
         }
       }
-      setCamera(event.highlight ? "tight" : "sideline");
+      setCamera("sideline");
+      const bringFrom = passer ? { x: passer.position.x, z: passer.position.z } : { x: 0, z: 0 };
       if (passer) {
         setPose(passer, "dribble");
         dribbleOwner = passer.userData.player.id;
         ballMode = "dribble";
-        passer.userData.tx = (_a = passer.userData.tx) != null ? _a : passer.position.x;
-        passer.userData.tz = ((_b = passer.userData.tz) != null ? _b : passer.position.z) + sign * 2;
       }
       const rim = new Vector3(0, 10.05, sign * HOOP_Z);
       const miss = rim.clone().add(new Vector3(event.made ? 0 : 1.5, event.made ? 0 : -0.5, event.made ? 0 : sign * 0.7));
@@ -31396,6 +31503,19 @@ void main() {
       let phase = "";
       let phaseFrom = ball.position.clone();
       const needsPass = Boolean(passer && shooter && passer !== shooter && event.type !== "turnover");
+      const flightSec = shotFlightSeconds(event);
+      const finishSec = 0.85;
+      const gatherSec = 0.4;
+      const passSec = needsPass ? 0.48 : 0;
+      let actionSec = passSec + gatherSec + flightSec + finishSec;
+      const liveWindow = Math.max(0.45, liveSec || totalSec);
+      if (actionSec > liveWindow * 0.9) actionSec = liveWindow * 0.9;
+      const scale = actionSec / (passSec + gatherSec + flightSec + finishSec);
+      const passLen = passSec * scale;
+      const gatherLen = gatherSec * scale;
+      const flightLen = flightSec * scale;
+      const finishLen = finishSec * scale;
+      const actionStart = Math.max(0, liveWindow - (passLen + gatherLen + flightLen + finishLen));
       const enter = (name) => {
         if (phase === name) return;
         phase = name;
@@ -31436,76 +31556,131 @@ void main() {
           phaseFrom = ball.position.clone();
         }
       };
-      await animate(durationMs, (u) => {
+      const bringUp = (t) => {
+        if (!passer || event.type === "freethrow") return;
+        const span = Math.max(1.1, actionStart * 0.72);
+        const u = Math.min(1, t / span);
+        const sway = t < actionStart ? Math.sin(t * 1.35) * 0.7 : 0;
+        passer.userData.tx = bringFrom.x + (shotSpot.x - bringFrom.x) * u + sway;
+        passer.userData.tz = bringFrom.z + ((passer === shooter ? shotSpot.z : shotSpot.z - sign * 4) - bringFrom.z) * u;
+        passer.userData.pose = "dribble";
+      };
+      await animate(durationMs, (_u, elapsed) => {
+        const t = elapsed / 1e3;
+        if (event.highlight && t >= actionStart) setCamera("tight");
+        if (t < actionStart) {
+          enter("dribble");
+          bringUp(t);
+          for (const spot of [...offSpots, ...defSpots]) {
+            const fig = figures.get(spot.id);
+            if (!fig || fig === passer) continue;
+            fig.userData.tx = spot.x + Math.sin(t * 0.9 + spot.x) * 1.15;
+            fig.userData.tz = spot.z + Math.cos(t * 0.75 + spot.z) * 0.8;
+            fig.userData.pose = "run";
+          }
+          return;
+        }
         if (event.type === "turnover") {
-          if (u < 0.42) {
-            enter("dribble");
-          } else if (u < 0.9) {
+          const stealAt = actionStart;
+          const stealLen = Math.min(1.15, Math.max(0.45, liveWindow - actionStart));
+          if (t < stealAt + stealLen) {
             enter("steal");
             const end = thief ? handPoint(thief, 3.2) : new Vector3(2, 2, sign * 20);
-            lerpBall(phaseFrom, end, (u - 0.42) / 0.48, 0.8);
+            lerpBall(phaseFrom, end, Math.min(1, (t - stealAt) / stealLen), 0.8);
           } else {
-            ballMode = "dribble";
-            dribbleOwner = (thief == null ? void 0 : thief.userData.player.id) || null;
-            setPose(thief, "dribble");
+            holdBall(thief);
+            if (thief) {
+              thief.userData.tx = thief.position.x * 0.4;
+              thief.userData.tz = -sign * 8;
+            }
           }
           return;
         }
         if (event.type === "foul" || event.type === "freethrow") {
-          if (u < 0.34) {
+          const gatherAt2 = event.type === "freethrow" ? Math.min(2.4, totalSec * 0.38) : actionStart;
+          const flightAt2 = gatherAt2 + 0.7;
+          const flightDone = flightAt2 + 1.05;
+          if (t < gatherAt2) {
             enter("dribble");
-          } else if (u < 0.58) {
+            bringUp(t);
+          } else if (t < flightAt2) {
             enter("ftgather");
-            lerpBall(phaseFrom, line, (u - 0.34) / 0.24, 0.3);
-          } else if (event.type === "freethrow" && u < 0.88) {
+            lerpBall(phaseFrom, line, Math.min(1, (t - gatherAt2) / 0.7), 0.3);
+          } else if (event.type === "freethrow" && t < flightDone) {
             enter("ftflight");
             const target = event.made ? rim : rim.clone().add(new Vector3(1.3, -0.6, -sign * 0.4));
-            lerpBall(phaseFrom, target, (u - 0.58) / 0.3, 3.4);
-          } else if (event.type === "freethrow" && event.made) {
-            const drop = Math.min(1, (u - 0.88) / 0.12);
+            lerpBall(phaseFrom, target, Math.min(1, (t - flightAt2) / 1.05), 3.4);
+          } else if (event.type === "freethrow" && event.made && t < flightDone + 0.55) {
+            const drop = Math.min(1, (t - flightDone) / 0.45);
             ball.position.set(0, 10 - drop * 6.2, sign * HOOP_Z);
+          } else if (event.type === "freethrow") {
+            const last = event.attempt === event.fta;
+            if (event.made && last) {
+              sendUnit(defense, true, -sign, t);
+              sendUnit(offense, false, -sign, t);
+              holdBall(figures.get(defense.players[0].id));
+            } else if (!event.made && last) {
+              holdBall(rebounder || shooter);
+            } else {
+              holdBall(shooter);
+            }
+          } else {
+            holdBall(shooter);
           }
           return;
         }
-        const passEnd = needsPass ? 0.46 : 0.32;
-        if (u < 0.32) {
-          enter("dribble");
-        } else if (needsPass && u < passEnd) {
+        const passAt = actionStart;
+        const gatherAt = passAt + passLen;
+        const flightAt = gatherAt + gatherLen;
+        const finishAt = flightAt + flightLen;
+        if (needsPass && t < gatherAt) {
           enter("pass");
-          lerpBall(phaseFrom, handPoint(shooter, 4.2), (u - 0.32) / 0.14, 1.4);
-        } else if (u < 0.58) {
+          lerpBall(phaseFrom, handPoint(shooter, 4.2), Math.min(1, (t - passAt) / Math.max(0.08, passLen)), 1.4);
+        } else if (t < flightAt) {
           enter("gather");
-          const hold2 = handPoint(shooter, event.shotType === "dunk" ? 6.2 : 5.6);
-          lerpBall(phaseFrom, hold2, Math.min(1, (u - passEnd) / Math.max(0.08, 0.58 - passEnd)), 0.25);
-        } else if (u < 0.86) {
+          const hold = handPoint(shooter, event.shotType === "dunk" ? 6.2 : 5.6);
+          lerpBall(phaseFrom, hold, Math.min(1, (t - gatherAt) / Math.max(0.08, gatherLen)), 0.25);
+        } else if (t < finishAt) {
           enter("flight");
-          const shotU = (u - 0.58) / 0.28;
+          const shotU = Math.min(1, (t - flightAt) / Math.max(0.08, flightLen));
           lerpBall(phaseFrom, event.made ? rim : miss, shotU, event.shotType === "three" ? 6.4 : event.shotType === "dunk" ? 1.2 : 4.2);
           if (shooter && (event.shotType === "dunk" || event.shotType === "layup")) {
             shooter.userData.jump = Math.sin(shotU * Math.PI) * (event.shotType === "dunk" ? 1.7 : 0.8);
           }
-        } else {
+        } else if (t < finishAt + finishLen) {
           enter("finish");
           if (shooter) shooter.userData.jump = 0;
-          const endU = Math.min(1, (u - 0.86) / 0.14);
+          const endU = Math.min(1, (t - finishAt) / Math.max(0.08, finishLen));
           if (event.made) {
             ball.position.set(0, 10.05 - endU * 6.4, sign * HOOP_Z);
           } else {
             const end = rebounder ? handPoint(rebounder, 3.4) : new Vector3(2, 2.2, sign * 32);
             lerpBall(phaseFrom, end, endU, 1.6);
           }
+        } else {
+          setCamera("sideline");
+          if (event.made || !event.offensiveRebound && rebounder) {
+            const nextSign = event.made || !event.offensiveRebound ? -sign : sign;
+            const nextOffense = event.made || !event.offensiveRebound ? defense : offense;
+            const nextDefense = nextOffense === offense ? defense : offense;
+            sendUnit(nextOffense, true, nextSign, t);
+            sendUnit(nextDefense, false, nextSign, t);
+            const carrier = event.made ? figures.get(defense.players[0].id) : rebounder;
+            holdBall(carrier);
+          } else {
+            holdBall(rebounder || shooter);
+            sendUnit(offense, true, sign, t);
+            sendUnit(defense, false, sign, t);
+          }
         }
       });
-      ballMode = "free";
-      dribbleOwner = null;
-      for (const fig of figures.values()) {
-        fig.userData.pose = "idle";
-        fig.userData.jump = 0;
+      for (const fig of figures.values()) fig.userData.jump = 0;
+      if (!dribbleOwner) {
+        const carrier = rebounder || thief || passer || shooter;
+        holdBall(carrier);
       }
-      if (!event.highlight) {
-        shotAnchor = null;
-        setCamera("sideline");
-      }
+      shotAnchor = null;
+      setCamera("sideline");
     }
     resize();
     tick();
@@ -31515,6 +31690,7 @@ void main() {
       setCamera,
       setCameraOption,
       setPaused,
+      setSpeed,
       resize,
       ballInFrame() {
         const projected = ball.position.clone().project(camera);
@@ -31710,11 +31886,12 @@ void main() {
     document.getElementById("btnSkipGame").onclick = () => skipEntireGame();
   }
   function ensureCourt() {
-    var _a, _b;
+    var _a, _b, _c, _d;
     if (state.court) return;
     try {
       state.court = createCourt(document.getElementById("court"), document.getElementById("labels"), { camera: state.cameraOption });
       (_b = (_a = state.court).setPaused) == null ? void 0 : _b.call(_a, () => state.paused);
+      (_d = (_c = state.court).setSpeed) == null ? void 0 : _d.call(_c, () => state.speed);
     } catch (err) {
       console.warn("3D court unavailable, using the broadcast fallback.", err);
       state.court = createFallbackCourt(document.getElementById("court"));
@@ -31788,6 +31965,8 @@ void main() {
       setCameraOption() {
       },
       setPaused() {
+      },
+      setSpeed() {
       },
       resize,
       dispose() {
@@ -31926,59 +32105,56 @@ void main() {
   function waitFrame() {
     return new Promise((resolve) => requestAnimationFrame(resolve));
   }
-  async function hold(ms) {
-    const start = performance.now();
+  async function playTimed(durationMs, onTick) {
     let elapsed = 0;
-    let last = start;
-    while (elapsed < ms) {
+    let last = performance.now();
+    while (elapsed < durationMs && state.screen === "live") {
       await waitFrame();
       const now = performance.now();
       if (!state.paused) elapsed += (now - last) * state.speed;
       last = now;
-      if (state.screen !== "live") return;
+      onTick == null ? void 0 : onTick(Math.min(durationMs, elapsed));
     }
   }
   async function loopPlayback(game) {
-    var _a;
+    var _a, _b, _c;
     while (state.eventIndex < game.events.length && state.screen === "live") {
       if (state.paused) {
         await waitFrame();
         continue;
       }
       const event = game.events[state.eventIndex];
-      const key = event.key || event.highlight;
-      const base = (event.duration || 1.8) * 1e3;
-      const duration = key ? Math.max(900, base / Math.min(state.speed, 2)) : Math.max(180, base / state.speed);
-      showHighlight(game, event);
+      const nextEvent = game.events[state.eventIndex + 1] || null;
+      const plan = watchSeconds(event, nextEvent);
+      const duration = Math.max(400, plan.total * 1e3);
+      const liveMs = plan.live * 1e3;
       const startClock = (_a = event.startClock) != null ? _a : event.clock;
-      const clockPromise = hold(duration);
-      const anim = state.court.playEvent(event, duration);
-      const tickClock = (async () => {
-        var _a2;
-        const t0 = performance.now();
-        while (performance.now() - t0 < duration && state.screen === "live") {
-          if (!state.paused) {
-            const u = Math.min(1, (performance.now() - t0) / duration);
-            state.clock = startClock + (event.clock - startClock) * u;
-            if (event.startClock != null) {
-              const elapsed = Math.max(0, startClock - state.clock);
-              state.shotClock = Math.max(0, ((_a2 = event.shotClockStart) != null ? _a2 : 24) - elapsed);
-            }
-            updateScoreboard();
-          }
-          await waitFrame();
+      const startShot = (_c = (_b = event.shotClockStart) != null ? _b : event.shotClock) != null ? _c : state.shotClock;
+      const bannerAt = event.highlight ? Math.max(0, liveMs - 2400) : Infinity;
+      showHighlight(game, { highlight: null });
+      state.clock = startClock;
+      if (event.startClock != null) state.shotClock = startShot;
+      updateScoreboard();
+      const anim = state.court.playEvent(event, duration, { liveMs });
+      const tickClock = playTimed(duration, (elapsed) => {
+        if (liveMs > 0) {
+          const liveElapsed = Math.min(liveMs, elapsed) / 1e3;
+          state.clock = Math.max(event.clock, startClock - liveElapsed);
+          state.shotClock = Math.max(0, startShot - liveElapsed);
+        } else {
+          state.clock = event.clock;
+          if (event.type === "freethrow") state.shotClock = 0;
         }
-      })();
-      await Promise.all([anim, clockPromise, tickClock]);
+        if (event.highlight && elapsed >= bannerAt) showHighlight(game, event);
+        updateScoreboard();
+      });
+      await Promise.all([anim, tickClock]);
       applyEventStats(game, event);
       updateScoreboard();
       pushPbp(event);
       renderLiveBox(game);
       state.eventIndex += 1;
-      if (event.highlight) {
-        await hold(500);
-        showHighlight(game, { highlight: null });
-      }
+      if (event.highlight) showHighlight(game, { highlight: null });
     }
     if (state.screen === "live" && state.eventIndex >= game.events.length) {
       state.pendingGame = game;

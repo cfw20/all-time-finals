@@ -212,7 +212,7 @@ function shootFreeThrows(game, rng, offenseKey, shooter, fta, clock, period, fou
       addStat(game.box[rebKey], rebounder.id, "reb");
       addStat(game.box[rebKey], rebounder.id, offensiveRebound ? "orb" : "drb");
     }
-    lastClock = Math.max(0, lastClock - rng.float(0.4, 1.1));
+    // Free throws are dead-ball stoppages. The game clock stays where the foul left it.
     pushEvent(game, {
       type: "freethrow",
       period,
