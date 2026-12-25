@@ -30471,6 +30471,9 @@ void main() {
       legR,
       pose: "idle",
       gait: Math.random() * Math.PI * 2,
+      moveSpeed: 0,
+      moveX: 0,
+      moveZ: 0,
       tx: 0,
       tz: 0,
       jump: 0
@@ -31233,23 +31236,23 @@ void main() {
       return current + (target - current) * (1 - Math.exp(-dt * rate));
     }
     function animateLimbs(fig, dt, t) {
-      var _a, _b, _c;
+      var _a;
       const data = fig.userData;
-      const dx = ((_a = data.tx) != null ? _a : fig.position.x) - fig.position.x;
-      const dz = ((_b = data.tz) != null ? _b : fig.position.z) - fig.position.z;
-      const speed = Math.hypot(dx, dz);
-      const moving = speed > 0.12;
-      data.gait += dt * (moving ? 9.4 : 1.8);
-      const swing = Math.sin(data.gait) * (moving ? 0.62 : 0.05);
+      const speed = data.moveSpeed || 0;
+      const moving = speed > 0.38;
+      const cadence = moving ? Math.min(13.4, Math.max(5.6, 4.6 + speed * 0.5)) : 1.6;
+      const stride = moving ? Math.min(0.7, Math.max(0.36, 0.28 + speed * 0.024)) : 0.045;
+      data.gait += dt * cadence;
+      const swing = Math.sin(data.gait) * stride;
       const pose = data.pose;
       const rate = 14;
-      const kneeBend = moving ? 0.18 : pose === "dribble" ? 0.12 : 0.04;
+      const kneeBend = moving ? 0.16 + Math.min(0.14, speed * 8e-3) : pose === "dribble" ? 0.12 : 0.04;
       data.legL.rotation.x = ease(data.legL.rotation.x, swing, dt, rate);
       data.legR.rotation.x = ease(data.legR.rotation.x, -swing, dt, rate);
       data.legL.userData.knee.rotation.x = ease(data.legL.userData.knee.rotation.x, kneeBend + Math.max(0, -swing) * 0.95, dt, rate);
       data.legR.userData.knee.rotation.x = ease(data.legR.userData.knee.rotation.x, kneeBend + Math.max(0, swing) * 0.95, dt, rate);
-      let armL = 0.18 - swing * 0.38;
-      let armR = 0.18 + swing * 0.38;
+      let armL = 0.18 - swing * 0.62;
+      let armR = 0.18 + swing * 0.62;
       let elbowL = 0.48;
       let elbowR = 0.48;
       if (pose === "shoot" || pose === "dunk") {
@@ -31276,9 +31279,10 @@ void main() {
       fig.position.y = bob + (data.jump || 0);
       const lean = moving ? 0.1 : pose === "dribble" ? 0.07 : pose === "shoot" ? -0.04 : 0;
       data.hips.rotation.x = ease(data.hips.rotation.x, lean, dt, 8);
-      let targetYaw = (_c = data.faceYaw) != null ? _c : fig.rotation.y;
-      if (moving) targetYaw = Math.atan2(data.tx - fig.position.x, data.tz - fig.position.z);
-      else if (dribbleOwner && data.player.id === dribbleOwner) {
+      let targetYaw = (_a = data.faceYaw) != null ? _a : fig.rotation.y;
+      if (moving && Math.hypot(data.moveX || 0, data.moveZ || 0) > 4e-4) {
+        targetYaw = Math.atan2(data.moveX, data.moveZ);
+      } else if (dribbleOwner && data.player.id === dribbleOwner) {
         const side = Math.sign(ball.position.x) || 1;
         targetYaw = Math.atan2(side * 0.72, (attackDir * HOOP_Z - fig.position.z) * 0.28);
       }
@@ -31308,9 +31312,19 @@ void main() {
           const dz = tz - fig.position.z;
           const dist = Math.hypot(dx, dz);
           const step = Math.min(dist, 17 * dt);
+          const fromX = fig.position.x;
+          const fromZ = fig.position.z;
           if (dist > 1e-3) {
             fig.position.x += dx / dist * step;
             fig.position.z += dz / dist * step;
+          }
+          const moveX = fig.position.x - fromX;
+          const moveZ = fig.position.z - fromZ;
+          const instant = Math.hypot(moveX, moveZ) / dt;
+          fig.userData.moveSpeed = ease(fig.userData.moveSpeed || 0, instant, dt, 9);
+          if (instant > 0.08) {
+            fig.userData.moveX = moveX;
+            fig.userData.moveZ = moveZ;
           }
           animateLimbs(fig, dt, t);
         }

@@ -333,6 +333,9 @@ function makePlayer(team, player) {
     legR,
     pose: "idle",
     gait: Math.random() * Math.PI * 2,
+    moveSpeed: 0,
+    moveX: 0,
+    moveZ: 0,
     tx: 0,
     tz: 0,
     jump: 0,
@@ -1216,23 +1219,26 @@ export function createCourt(canvas, labelRoot, options = {}) {
 
   function animateLimbs(fig, dt, t) {
     const data = fig.userData;
-    const dx = (data.tx ?? fig.position.x) - fig.position.x;
-    const dz = (data.tz ?? fig.position.z) - fig.position.z;
-    const speed = Math.hypot(dx, dz);
-    const moving = speed > 0.12;
-    data.gait += dt * (moving ? 9.4 : 1.8);
-    const swing = Math.sin(data.gait) * (moving ? 0.62 : 0.05);
+    // Remaining distance to the target is the wrong run signal. Possession spots
+    // drift slowly and the body catches them every frame, so the gap is ~0 while
+    // the player is still translating. Drive the cycle from smoothed floor speed.
+    const speed = data.moveSpeed || 0;
+    const moving = speed > 0.38;
+    const cadence = moving ? Math.min(13.4, Math.max(5.6, 4.6 + speed * 0.5)) : 1.6;
+    const stride = moving ? Math.min(0.7, Math.max(0.36, 0.28 + speed * 0.024)) : 0.045;
+    data.gait += dt * cadence;
+    const swing = Math.sin(data.gait) * stride;
     const pose = data.pose;
     const rate = 14;
 
-    const kneeBend = moving ? 0.18 : pose === "dribble" ? 0.12 : 0.04;
+    const kneeBend = moving ? 0.16 + Math.min(0.14, speed * 0.008) : pose === "dribble" ? 0.12 : 0.04;
     data.legL.rotation.x = ease(data.legL.rotation.x, swing, dt, rate);
     data.legR.rotation.x = ease(data.legR.rotation.x, -swing, dt, rate);
     data.legL.userData.knee.rotation.x = ease(data.legL.userData.knee.rotation.x, kneeBend + Math.max(0, -swing) * 0.95, dt, rate);
     data.legR.userData.knee.rotation.x = ease(data.legR.userData.knee.rotation.x, kneeBend + Math.max(0, swing) * 0.95, dt, rate);
 
-    let armL = 0.18 - swing * 0.38;
-    let armR = 0.18 + swing * 0.38;
+    let armL = 0.18 - swing * 0.62;
+    let armR = 0.18 + swing * 0.62;
     let elbowL = 0.48;
     let elbowR = 0.48;
     if (pose === "shoot" || pose === "dunk") {
@@ -1264,8 +1270,9 @@ export function createCourt(canvas, labelRoot, options = {}) {
     // Face the basket, or the direction of travel. Turning every idle player toward the ball
     // puts a row of backs between a courtside camera and the play.
     let targetYaw = data.faceYaw ?? fig.rotation.y;
-    if (moving) targetYaw = Math.atan2(data.tx - fig.position.x, data.tz - fig.position.z);
-    else if (dribbleOwner && data.player.id === dribbleOwner) {
+    if (moving && Math.hypot(data.moveX || 0, data.moveZ || 0) > 0.0004) {
+      targetYaw = Math.atan2(data.moveX, data.moveZ);
+    } else if (dribbleOwner && data.player.id === dribbleOwner) {
       // Turn the handler toward the sideline camera so the dribble and ball stay readable.
       const side = Math.sign(ball.position.x) || 1;
       targetYaw = Math.atan2(side * 0.72, (attackDir * HOOP_Z - fig.position.z) * 0.28);
@@ -1298,9 +1305,19 @@ export function createCourt(canvas, labelRoot, options = {}) {
         const dist = Math.hypot(dx, dz);
         // Court units are feet. 17 ft/s is a realistic NBA run, not a slow drift.
         const step = Math.min(dist, 17 * dt);
+        const fromX = fig.position.x;
+        const fromZ = fig.position.z;
         if (dist > 0.001) {
           fig.position.x += (dx / dist) * step;
           fig.position.z += (dz / dist) * step;
+        }
+        const moveX = fig.position.x - fromX;
+        const moveZ = fig.position.z - fromZ;
+        const instant = Math.hypot(moveX, moveZ) / dt;
+        fig.userData.moveSpeed = ease(fig.userData.moveSpeed || 0, instant, dt, 9);
+        if (instant > 0.08) {
+          fig.userData.moveX = moveX;
+          fig.userData.moveZ = moveZ;
         }
         animateLimbs(fig, dt, t);
       }
