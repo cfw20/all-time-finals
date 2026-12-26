@@ -1284,7 +1284,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
   function tick() {
     if (!running) return;
     raf = requestAnimationFrame(tick);
-    // Scale motion with playback speed so 2x and 4x move the bodies with the clock.
+    // A watched game stays at real speed. Motion follows the game clock.
     const rawDt = Math.min(0.5, clock.getDelta());
     const dt = pausedFn() ? 0 : rawDt * playbackRate();
     const parent = canvas.parentElement;

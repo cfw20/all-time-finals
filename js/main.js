@@ -145,7 +145,7 @@ function renderPregame() {
       <div class="choice-row">
         <button class="choice-card" id="btnWatch" type="button">
           <strong>Watch full game</strong>
-          <span>The whole game plays out possession by possession. Pause or change speed. There is no skip ahead.</span>
+          <span>The whole game plays out possession by possession at real speed. Pause any time. There is no skip ahead.</span>
         </button>
         <button class="choice-card skip" id="btnSkipGame" type="button">
           <strong>Skip entire game</strong>
@@ -619,12 +619,7 @@ function runConfetti(color) {
 function bindControls() {
   document.getElementById("btnPlay").onclick = () => { state.paused = false; };
   document.getElementById("btnPause").onclick = () => { state.paused = true; };
-  document.querySelectorAll(".speed").forEach((btn) => {
-    btn.onclick = () => {
-      state.speed = Number(btn.dataset.speed);
-      document.querySelectorAll(".speed").forEach((b) => b.classList.toggle("active", b === btn));
-    };
-  });
+  state.speed = 1;
 }
 
 function jumpReview(mode) {

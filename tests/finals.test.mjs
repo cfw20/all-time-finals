@@ -68,12 +68,16 @@ test("many series finish at four wins with no ties and the correct hosts", () =>
   assert.ok(lengths[4] + lengths[5] + lengths[6] + lengths[7] === 120);
 });
 
-test("the broadcast page has fast-forward and no mid-game skip-to-result control", () => {
+test("the broadcast page has play and pause and no mid-game skip-to-result control", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
-  assert.match(html, /data-speed="1"/);
-  assert.match(html, /data-speed="2"/);
-  assert.match(html, /data-speed="4"/);
+  assert.doesNotMatch(html, /data-speed="1"/);
+  assert.doesNotMatch(html, /data-speed="2"/);
+  assert.doesNotMatch(html, /data-speed="4"/);
+  assert.doesNotMatch(html, />2x</);
+  assert.doesNotMatch(html, />4x</);
+  assert.doesNotMatch(main, /change speed/);
+  assert.doesNotMatch(main, /dataset\.speed/);
   assert.match(html, /Pause/);
   assert.match(html, /id="btnPlay"/);
   assert.doesNotMatch(html, /skip to (the )?result/i);
