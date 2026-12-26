@@ -95,7 +95,8 @@ test("the broadcast page has play and pause and no mid-game skip-to-result contr
   assert.match(court, /let cameraOption = "b"/);
   assert.match(court, /cameraOption === "b"/);
   assert.match(main, /watchSeconds/);
-  assert.match(main, /elapsed \+= \(now - last\) \* state\.speed/);
+  assert.match(main, /Math\.min\(250, now - last\) \* state\.speed/);
+  assert.match(court, /Math\.min\(0\.25, clock\.getDelta\(\)\)/);
   assert.match(court, /rawDt \* playbackRate\(\)/);
   assert.match(court, /17 \* dt/);
   assert.match(court, /moveSpeed/);
@@ -116,6 +117,42 @@ test("a live possession lasts as long as the game clock it uses", () => {
   assert.equal(plan.live, 14);
   assert.equal(plan.stop, 0);
   assert.equal(plan.total, 14);
+});
+
+test("a road win is credited to the team with the higher score", () => {
+  const game = simulateGame({ home: TEAMS.solstice, away: TEAMS.crown, seed: 4242, gameNumber: 3 });
+  const winnerId = game.scoreHome > game.scoreAway ? game.homeId : game.awayId;
+  assert.equal(game.winnerId, winnerId);
+  const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.match(main, /function winnerOf/);
+  assert.match(main, /Crown \$\{crown\}, Solstice \$\{solstice\}/);
+  assert.match(main, /New series/);
+  assert.match(main, /wins the series/);
+});
+
+test("each free throw is its own attempt and the court shoots it at the line", () => {
+  const game = simulateGame({ home: TEAMS.crown, away: TEAMS.solstice, seed: 20261224, gameNumber: 1 });
+  const trips = [];
+  for (let i = 0; i < game.events.length; i++) {
+    if (game.events[i].type !== "foul") continue;
+    const fta = game.events[i].fta;
+    const attempts = game.events.slice(i + 1, i + 1 + fta);
+    assert.equal(attempts.length, fta);
+    assert.ok(attempts.every((event) => event.type === "freethrow"));
+    assert.deepEqual(attempts.map((event) => event.attempt), attempts.map((_, n) => n + 1));
+    assert.ok(fta === 1 || fta === 2 || fta === 3);
+    trips.push(fta);
+  }
+  assert.ok(trips.includes(1) || trips.includes(2) || trips.includes(3));
+  assert.ok(trips.some((fta) => fta >= 2), "expected a two-shot or three-shot trip");
+  const court = readFileSync(new URL("../js/court.js", import.meta.url), "utf8");
+  assert.match(court, /playFreeThrow/);
+  assert.match(court, /BASELINE - 19/);
+  assert.match(court, /event\.type === "freethrow"/);
+  const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.match(main, /event\.type === "freethrow"/);
+  assert.match(main, /rimReached/);
+  assert.match(court, /rimReached/);
 });
 
 test("free throws and period breaks are clock stoppages", () => {
@@ -147,7 +184,7 @@ test("a watched regulation game is 48 minutes of clock plus stoppages", () => {
   assert.equal(game.overtime, 0);
   assert.ok(Math.abs(watch.live - 48 * 60) < 0.05, `live clock ${watch.live}`);
   assert.ok(watch.stop > 8 * 60, `stoppages ${watch.stop}`);
-  assert.ok(watch.total > 56 * 60 && watch.total < 80 * 60, `watch ${watch.total}`);
+  assert.ok(watch.total > 56 * 60 && watch.total < 110 * 60, `watch ${watch.total}`);
   const freeThrows = game.events.filter((event) => event.type === "freethrow");
   assert.ok(freeThrows.length > 0);
   for (const event of freeThrows) {

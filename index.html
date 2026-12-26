@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>All-Time Finals · The Crown Series</title>
-  <meta name="description" content="A broadcast-style best-of-seven Finals between a Jordan-era all-time five and a LeBron-era all-time five." />
+  <meta name="description" content="A broadcast-style best-of-seven Finals between a 1990s all-time five and a 2010s all-time five." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23e4c36a'/><text x='16' y='21' text-anchor='middle' font-size='11' font-family='sans-serif' fill='%23241806'>ATF</text></svg>" />
   <link rel="stylesheet" href="css/arena.css" />
 </head>
@@ -34,6 +34,8 @@
               <div class="tag" id="highlightTag">Highlight</div>
               <strong id="highlightText">Poster dunk</strong>
             </div>
+            <div class="break-card" id="breakCard" hidden></div>
+            <p class="commentary-caption" id="commentaryCaption" hidden></p>
           </div>
           <aside class="rail">
             <div class="panel">
@@ -49,13 +51,20 @@
         <div class="controls" id="controls">
           <button class="primary" id="btnPlay" type="button">Play</button>
           <button id="btnPause" type="button">Pause</button>
+          <label class="call-pick">Commentary
+            <select id="callMode">
+              <option value="full">Play-by-play and color</option>
+              <option value="play">Play-by-play only</option>
+              <option value="off">No commentary</option>
+            </select>
+          </label>
         </div>
       </div>
     </section>
     <section class="screen" id="screenResult"></section>
     <section class="screen" id="screenHub"></section>
     <section class="screen" id="screenFinale"></section>
-    <p class="note">Review presentation. Outcomes come from player ratings, home court, and nightly form. Before each game, watch the full game or skip the entire game.</p>
+    <p class="note">Review presentation. Outcomes come from player ratings and nightly form. Before each game, watch the full game or skip the entire game.</p>
   </div>
   <script src="app.bundle.js"></script>
 </body>

@@ -4,10 +4,12 @@ export const STOPPAGE = {
   tip: 4.5,
   period: 4,
   freethrow: 6,
-  madeBasket: 3.5,
+  madeBasket: 6.5,
   deadTurnover: 2,
-  quarterBreak: 90,
-  halftime: 150,
+  substitution: 1.6,
+  timeout: 75,
+  quarterBreak: 130,
+  halftime: 240,
   horn: 5,
   gameEnd: 4,
   suddenDeath: 4,
@@ -39,6 +41,8 @@ export function watchSeconds(event, nextEvent = null) {
   else if (event.type === "game_end") stop = STOPPAGE.gameEnd;
   else if ((event.type === "shot" || event.type === "block") && event.made) stop = STOPPAGE.madeBasket;
   else if (event.type === "turnover" && !event.steal) stop = STOPPAGE.deadTurnover;
+  else if (event.type === "substitution") stop = STOPPAGE.substitution;
+  else if (event.type === "timeout") stop = STOPPAGE.timeout;
   if (event.highlight) stop += STOPPAGE.highlightHold;
   return { live, stop, total: live + stop };
 }

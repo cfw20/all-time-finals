@@ -6,13 +6,17 @@
     seriesName: "The Crown Series",
     trophy: "Crown Cup"
   };
+  function player(id, name, short, pos, num, height, skin, hair, starter, ratings) {
+    return { id, name, short, pos, num, height, skin, hair, starter, ratings };
+  }
   var TEAMS = {
     crown: {
       id: "crown",
       name: "Midnight Crown",
       short: "CROWN",
       abbr: "MCN",
-      era: "Jordan Era",
+      jerseyFront: "AFTER DARK",
+      era: "1990s",
       city: "All-Time",
       seed: 1,
       colors: {
@@ -24,111 +28,139 @@
       },
       style: "Half-court royalty. Midrange, post craft, and wing defense.",
       players: [
-        {
-          id: "stockton",
-          name: "John Stockton",
-          short: "Stockton",
-          pos: "PG",
-          num: 12,
-          height: 1.85,
-          ratings: {
-            overall: 94,
-            scoring: 78,
-            three: 72,
-            mid: 84,
-            finish: 76,
-            playmaking: 99,
-            rebound: 62,
-            defense: 90,
-            athletic: 78,
-            ft: 92,
-            usage: 64
-          }
-        },
-        {
-          id: "jordan",
-          name: "Michael Jordan",
-          short: "Jordan",
-          pos: "SG",
-          num: 23,
-          height: 1.98,
-          ratings: {
-            overall: 99,
-            scoring: 99,
-            three: 80,
-            mid: 99,
-            finish: 98,
-            playmaking: 88,
-            rebound: 78,
-            defense: 96,
-            athletic: 98,
-            ft: 86,
-            usage: 99
-          }
-        },
-        {
-          id: "pippen",
-          name: "Scottie Pippen",
-          short: "Pippen",
-          pos: "SF",
-          num: 33,
-          height: 2.03,
-          ratings: {
-            overall: 95,
-            scoring: 86,
-            three: 74,
-            mid: 84,
-            finish: 88,
-            playmaking: 90,
-            rebound: 82,
-            defense: 97,
-            athletic: 92,
-            ft: 74,
-            usage: 80
-          }
-        },
-        {
-          id: "malone",
-          name: "Karl Malone",
-          short: "Malone",
-          pos: "PF",
-          num: 32,
-          height: 2.06,
-          ratings: {
-            overall: 95,
-            scoring: 94,
-            three: 48,
-            mid: 90,
-            finish: 92,
-            playmaking: 72,
-            rebound: 90,
-            defense: 86,
-            athletic: 84,
-            ft: 76,
-            usage: 90
-          }
-        },
-        {
-          id: "olajuwon",
-          name: "Hakeem Olajuwon",
-          short: "Olajuwon",
-          pos: "C",
-          num: 34,
-          height: 2.13,
-          ratings: {
-            overall: 97,
-            scoring: 93,
-            three: 40,
-            mid: 86,
-            finish: 96,
-            playmaking: 74,
-            rebound: 94,
-            defense: 97,
-            athletic: 90,
-            ft: 72,
-            usage: 88
-          }
-        }
+        player("stockton", "John Stockton", "Stockton", "PG", 12, 1.85, 15780006, 5913640, true, {
+          overall: 94,
+          scoring: 74,
+          three: 78,
+          mid: 84,
+          finish: 72,
+          playmaking: 99,
+          rebound: 58,
+          defense: 90,
+          athletic: 74,
+          ft: 91,
+          usage: 58
+        }),
+        player("jordan", "Michael Jordan", "Jordan", "SG", 23, 1.98, 9065782, 1708558, true, {
+          overall: 99,
+          scoring: 99,
+          three: 78,
+          mid: 99,
+          finish: 98,
+          playmaking: 86,
+          rebound: 74,
+          defense: 96,
+          athletic: 98,
+          ft: 84,
+          usage: 98
+        }),
+        player("pippen", "Scottie Pippen", "Pippen", "SF", 33, 2.03, 8014384, 1840142, true, {
+          overall: 95,
+          scoring: 82,
+          three: 68,
+          mid: 80,
+          finish: 86,
+          playmaking: 88,
+          rebound: 78,
+          defense: 98,
+          athletic: 92,
+          ft: 70,
+          usage: 74
+        }),
+        player("malone", "Karl Malone", "Malone", "PF", 32, 2.06, 13804924, 3811868, true, {
+          overall: 96,
+          scoring: 94,
+          three: 28,
+          mid: 90,
+          finish: 92,
+          playmaking: 68,
+          rebound: 90,
+          defense: 84,
+          athletic: 84,
+          ft: 74,
+          usage: 90
+        }),
+        player("olajuwon", "Hakeem Olajuwon", "Olajuwon", "C", 34, 2.13, 4861468, 1183242, true, {
+          overall: 98,
+          scoring: 93,
+          three: 22,
+          mid: 86,
+          finish: 97,
+          playmaking: 70,
+          rebound: 94,
+          defense: 98,
+          athletic: 90,
+          ft: 71,
+          usage: 86
+        }),
+        // 1990s bench. Every name is an all-time player whose prime belongs to this decade.
+        player("thomas", "Isiah Thomas", "Thomas", "PG", 11, 1.85, 6043686, 1183242, false, {
+          overall: 92,
+          scoring: 86,
+          three: 62,
+          mid: 88,
+          finish: 82,
+          playmaking: 94,
+          rebound: 54,
+          defense: 80,
+          athletic: 84,
+          ft: 76,
+          usage: 78
+        }),
+        player("drexler", "Clyde Drexler", "Drexler", "SG", 22, 2.01, 6963756, 1183242, false, {
+          overall: 91,
+          scoring: 88,
+          three: 64,
+          mid: 80,
+          finish: 92,
+          playmaking: 78,
+          rebound: 72,
+          defense: 82,
+          athletic: 94,
+          ft: 78,
+          usage: 78
+        }),
+        // Wilkins wore 21. Pippen already has 33, the number Grant Hill wore.
+        player("wilkins", "Dominique Wilkins", "Wilkins", "SF", 21, 2.03, 5912614, 1183242, false, {
+          overall: 92,
+          scoring: 93,
+          three: 66,
+          mid: 84,
+          finish: 94,
+          playmaking: 68,
+          rebound: 72,
+          defense: 74,
+          athletic: 95,
+          ft: 80,
+          usage: 86
+        }),
+        // Barkley wore 4 in Houston after 34. Olajuwon already has 34 on this side.
+        player("barkley", "Charles Barkley", "Barkley", "PF", 4, 1.98, 5124642, 1051656, false, {
+          overall: 95,
+          scoring: 90,
+          three: 52,
+          mid: 80,
+          finish: 92,
+          playmaking: 74,
+          rebound: 93,
+          defense: 74,
+          athletic: 86,
+          ft: 72,
+          usage: 84
+        }),
+        player("robinson", "David Robinson", "Robinson", "C", 50, 2.16, 5913642, 1183242, false, {
+          overall: 95,
+          scoring: 89,
+          three: 24,
+          mid: 76,
+          finish: 92,
+          playmaking: 64,
+          rebound: 92,
+          defense: 96,
+          athletic: 93,
+          ft: 72,
+          usage: 76
+        })
       ]
     },
     solstice: {
@@ -136,7 +168,8 @@
       name: "Solstice",
       short: "SOLSTICE",
       abbr: "SOL",
-      era: "LeBron Era",
+      jerseyFront: "HIGH NOON",
+      era: "2010s",
       city: "All-Time",
       seed: 2,
       colors: {
@@ -148,111 +181,139 @@
       },
       style: "Pace and space. Pull-up threes, downhill force, and switchable length.",
       players: [
-        {
-          id: "curry",
-          name: "Stephen Curry",
-          short: "Curry",
-          pos: "PG",
-          num: 30,
-          height: 1.88,
-          ratings: {
-            overall: 96,
-            scoring: 95,
-            three: 99,
-            mid: 90,
-            finish: 84,
-            playmaking: 91,
-            rebound: 64,
-            defense: 76,
-            athletic: 84,
-            ft: 93,
-            usage: 92
-          }
-        },
-        {
-          id: "kobe",
-          name: "Kobe Bryant",
-          short: "Bryant",
-          pos: "SG",
-          num: 24,
-          height: 1.98,
-          ratings: {
-            overall: 96,
-            scoring: 96,
-            three: 82,
-            mid: 95,
-            finish: 91,
-            playmaking: 83,
-            rebound: 74,
-            defense: 88,
-            athletic: 91,
-            ft: 84,
-            usage: 94
-          }
-        },
-        {
-          id: "lebron",
-          name: "LeBron James",
-          short: "James",
-          pos: "SF",
-          num: 23,
-          height: 2.06,
-          ratings: {
-            overall: 99,
-            scoring: 96,
-            three: 80,
-            mid: 88,
-            finish: 97,
-            playmaking: 97,
-            rebound: 86,
-            defense: 90,
-            athletic: 97,
-            ft: 76,
-            usage: 97
-          }
-        },
-        {
-          id: "durant",
-          name: "Kevin Durant",
-          short: "Durant",
-          pos: "PF",
-          num: 35,
-          height: 2.11,
-          ratings: {
-            overall: 96,
-            scoring: 96,
-            three: 88,
-            mid: 95,
-            finish: 92,
-            playmaking: 78,
-            rebound: 82,
-            defense: 82,
-            athletic: 87,
-            ft: 88,
-            usage: 91
-          }
-        },
-        {
-          id: "jokic",
-          name: "Nikola Jokic",
-          short: "Jokic",
-          pos: "C",
-          num: 15,
-          height: 2.11,
-          ratings: {
-            overall: 97,
-            scoring: 92,
-            three: 78,
-            mid: 88,
-            finish: 91,
-            playmaking: 96,
-            rebound: 95,
-            defense: 80,
-            athletic: 72,
-            ft: 84,
-            usage: 86
-          }
-        }
+        player("curry", "Stephen Curry", "Curry", "PG", 30, 1.88, 13210988, 2892312, true, {
+          overall: 97,
+          scoring: 95,
+          three: 99,
+          mid: 91,
+          finish: 80,
+          playmaking: 91,
+          rebound: 60,
+          defense: 72,
+          athletic: 82,
+          ft: 93,
+          usage: 92
+        }),
+        // Wade is the 2010s shooting guard. Kobe's prime was the 2000s, before this group.
+        player("wade", "Dwyane Wade", "Wade", "SG", 3, 1.93, 6964016, 1183242, true, {
+          overall: 95,
+          scoring: 93,
+          three: 58,
+          mid: 84,
+          finish: 96,
+          playmaking: 84,
+          rebound: 68,
+          defense: 86,
+          athletic: 95,
+          ft: 76,
+          usage: 88
+        }),
+        player("lebron", "LeBron James", "James", "SF", 23, 2.06, 7226928, 1183242, true, {
+          overall: 99,
+          scoring: 95,
+          three: 76,
+          mid: 84,
+          finish: 98,
+          playmaking: 98,
+          rebound: 84,
+          defense: 90,
+          athletic: 98,
+          ft: 74,
+          usage: 96
+        }),
+        player("durant", "Kevin Durant", "Durant", "PF", 35, 2.11, 10840901, 1709070, true, {
+          overall: 97,
+          scoring: 97,
+          three: 88,
+          mid: 96,
+          finish: 90,
+          playmaking: 74,
+          rebound: 78,
+          defense: 78,
+          athletic: 85,
+          ft: 88,
+          usage: 91
+        }),
+        player("jokic", "Nikola Jokic", "Jokic", "C", 15, 2.11, 15848120, 6966836, true, {
+          overall: 96,
+          scoring: 90,
+          three: 68,
+          mid: 86,
+          finish: 90,
+          playmaking: 96,
+          rebound: 94,
+          defense: 74,
+          athletic: 68,
+          ft: 82,
+          usage: 82
+        }),
+        // 2010s bench. Nash peaked in the 2000s and Embiid in the 2020s, so they are not on this side.
+        // Paul wore 3, and Wade already has 3, so Paul wears 13.
+        player("paul", "Chris Paul", "Paul", "PG", 13, 1.83, 6964016, 1314828, false, {
+          overall: 94,
+          scoring: 84,
+          three: 82,
+          mid: 90,
+          finish: 78,
+          playmaking: 97,
+          rebound: 56,
+          defense: 88,
+          athletic: 80,
+          ft: 87,
+          usage: 74
+        }),
+        player("harden", "James Harden", "Harden", "SG", 1, 1.96, 8014900, 1708556, false, {
+          overall: 95,
+          scoring: 95,
+          three: 86,
+          mid: 84,
+          finish: 88,
+          playmaking: 93,
+          rebound: 70,
+          defense: 72,
+          athletic: 82,
+          ft: 85,
+          usage: 92
+        }),
+        player("leonard", "Kawhi Leonard", "Leonard", "SF", 2, 2.01, 6044200, 1183242, false, {
+          overall: 96,
+          scoring: 90,
+          three: 84,
+          mid: 88,
+          finish: 90,
+          playmaking: 72,
+          rebound: 78,
+          defense: 97,
+          athletic: 90,
+          ft: 86,
+          usage: 82
+        }),
+        player("giannis", "Giannis Antetokounmpo", "Antetokounmpo", "PF", 34, 2.11, 4993058, 1051656, false, {
+          overall: 96,
+          scoring: 92,
+          three: 48,
+          mid: 74,
+          finish: 96,
+          playmaking: 82,
+          rebound: 91,
+          defense: 92,
+          athletic: 97,
+          ft: 68,
+          usage: 88
+        }),
+        player("howard", "Dwight Howard", "Howard", "C", 12, 2.08, 4861984, 1051656, false, {
+          overall: 93,
+          scoring: 84,
+          three: 18,
+          mid: 62,
+          finish: 94,
+          playmaking: 58,
+          rebound: 94,
+          defense: 95,
+          athletic: 92,
+          ft: 58,
+          usage: 76
+        })
       ]
     }
   };
@@ -265,6 +326,9 @@
     const team = TEAMS[id];
     if (!team) throw new Error(`Unknown team: ${id}`);
     return team;
+  }
+  function startersOf(team) {
+    return team.players.filter((p) => p.starter);
   }
   function cloneTeam(team) {
     return JSON.parse(JSON.stringify(team));
@@ -326,6 +390,7 @@
   var MAX_OT = 12;
   var EMPTY_LINE = () => ({
     min: 0,
+    sec: 0,
     pts: 0,
     reb: 0,
     orb: 0,
@@ -335,6 +400,7 @@
     blk: 0,
     tov: 0,
     pf: 0,
+    pm: 0,
     fgm: 0,
     fga: 0,
     tpm: 0,
@@ -390,40 +456,73 @@
     box.players[playerId][key] += amount;
     if (key in box && key !== "id" && key !== "name") box[key] += amount;
   }
-  function offenseEnds() {
-    return "home";
+  function attacksPositive(offenseKey) {
+    return offenseKey === "home";
   }
-  function chooseShooter(rng, team, passer) {
-    return rng.weighted(team.players, (p) => {
+  var THREE_ARC = 23.75;
+  var THREE_CORNER_X = 22;
+  var THREE_CORNER_BREAK = Math.sqrt(THREE_ARC * THREE_ARC - THREE_CORNER_X * THREE_CORNER_X);
+  function isThreePointSpot(spot) {
+    if (!spot) return false;
+    const ax = Math.abs(spot.x);
+    const z = spot.zFromHoop;
+    const toe = 0.55;
+    if (z < THREE_CORNER_BREAK) return ax > THREE_CORNER_X + toe;
+    return Math.hypot(spot.x, z) > THREE_ARC + toe;
+  }
+  function shotValue(shotType, spot) {
+    if (shotType === "dunk" || shotType === "layup") return 2;
+    return isThreePointSpot(spot) ? 3 : 2;
+  }
+  function shotDistance(spot) {
+    if (!spot) return 0;
+    return Math.hypot(spot.x, spot.zFromHoop);
+  }
+  function isDeepThree(event) {
+    if (!event || event.shotType !== "three" || !event.shotSpot) return false;
+    if (!isThreePointSpot(event.shotSpot)) return false;
+    return shotDistance(event.shotSpot) >= 28;
+  }
+  function threeCall(event) {
+    return isDeepThree(event) ? "deep three" : "three-pointer";
+  }
+  function playerMap(team) {
+    return new Map(team.players.map((p) => [p.id, p]));
+  }
+  function onCourt(game, side) {
+    const byId = game.byId[side];
+    return game.lineup[side].map((id) => byId.get(id));
+  }
+  function chooseShooter(rng, players, passer) {
+    return rng.weighted(players, (p) => {
       const star = p.ratings.usage;
       const hot = p.id === passer.id ? 0.72 : 1;
       return star * hot;
     });
   }
-  function choosePasser(rng, team) {
-    return rng.weighted(team.players, (p) => p.ratings.playmaking * 1.15 + p.ratings.usage * 0.12);
+  function choosePasser(rng, players) {
+    return rng.weighted(players, (p) => p.ratings.playmaking * 1.15 + p.ratings.usage * 0.12);
   }
-  function chooseRebounder(rng, team, offense) {
-    return rng.weighted(team.players, (p) => {
+  function chooseRebounder(rng, players, offense) {
+    return rng.weighted(players, (p) => {
       const posBoost = p.pos === "C" ? 1.25 : p.pos === "PF" ? 1.12 : p.pos === "PG" ? 0.72 : 0.9;
       return p.ratings.rebound * posBoost * (offense ? 0.85 : 1);
     });
   }
-  function chooseDefender(rng, team, shooter) {
-    const same = team.players.find((p) => p.pos === shooter.pos);
+  function chooseDefender(rng, players, shooter) {
+    const same = players.find((p) => p.pos === shooter.pos);
     if (same && rng.chance(0.62)) return same;
-    return rng.weighted(team.players, (p) => p.ratings.defense);
+    return rng.weighted(players, (p) => p.ratings.defense);
   }
   function shotProfile(rng, shooter, teamId) {
     const r = shooter.ratings;
-    const eraThree = teamId === "solstice" ? 0.05 : -0.03;
-    let threeShare = clamp((r.three - 40) / 90 + eraThree, 0.04, 0.62);
+    let threeShare = clamp((r.three - 40) / 90, 0.04, 0.62);
     if (shooter.pos === "C" && r.three < 70) threeShare *= 0.35;
     if (shooter.pos === "PG" || shooter.pos === "SG") threeShare += 0.04;
     const roll = rng();
     if (roll < threeShare) return "three";
     if (roll < threeShare + 0.34 + (r.finish - 70) / 400) {
-      return r.athletic > 90 && rng.chance(0.38) ? "dunk" : "layup";
+      return r.athletic >= 88 && r.finish >= 90 && rng.chance(0.34) ? "dunk" : "layup";
     }
     return "mid";
   }
@@ -431,27 +530,59 @@
     const r = shooter.ratings;
     const d = defender.ratings.defense;
     let base;
-    if (shotType === "dunk") base = 0.88;
-    else if (shotType === "layup") base = 0.62;
-    else if (shotType === "mid") base = 0.455;
-    else base = 0.372;
+    if (shotType === "dunk") base = 0.87;
+    else if (shotType === "layup") base = 0.61;
+    else if (shotType === "mid") base = 0.45;
+    else base = 0.368;
     const skill = shotType === "three" ? r.three : shotType === "mid" ? r.mid : r.finish;
     const skillAdj = (skill - 80) * 44e-4;
     const defAdj = (d - 84) * -36e-4;
-    const homeAdj = homeOffense ? 0.018 : 0;
+    const homeAdj = 0;
     const formAdj = ((shooter.form || 1) - 1) * 0.22;
     return clamp(base + skillAdj + defAdj + homeAdj + formAdj, 0.18, 0.95);
   }
   function ftChance(shooter) {
-    return clamp(0.55 + shooter.ratings.ft * 4e-3, 0.52, 0.94);
+    return clamp(0.3 + shooter.ratings.ft * 65e-4, 0.48, 0.93);
+  }
+  function passSuccess(passer, distance) {
+    const skill = passer.ratings.playmaking;
+    const range = distance > 28 ? -0.06 : distance > 18 ? -0.025 : 0;
+    return clamp(0.78 + skill * 21e-4 + range, 0.84, 0.985);
+  }
+  function shotLocation(rng, shotType, shooter) {
+    const side = rng.chance(0.5) ? -1 : 1;
+    if (shotType === "dunk" || shotType === "layup") {
+      return { x: side * rng.float(0.3, 2.4), zFromHoop: rng.float(0.8, 3.4), zone: "rim" };
+    }
+    if (shotType === "mid") {
+      const roll2 = rng();
+      if (roll2 < 0.36) return { x: side * rng.float(10.2, 15.6), zFromHoop: rng.float(8.2, 12.6), zone: "wing" };
+      if (roll2 < 0.68) return { x: side * rng.float(5.5, 9.2), zFromHoop: rng.float(12.2, 15.4), zone: "elbow" };
+      return { x: side * rng.float(0.4, 4.2), zFromHoop: rng.float(10.5, 15.2), zone: "nail" };
+    }
+    const cornerBias = shooter.ratings.three >= 84 ? 0.4 : 0.3;
+    const roll = rng();
+    if (roll < cornerBias) return { x: side * rng.float(22.8, 23.6), zFromHoop: rng.float(2.2, 7), zone: "corner" };
+    if (roll < cornerBias + 0.4) {
+      const x = side * rng.float(15.8, 19.6);
+      const zFromHoop = rng.float(19.2, 21.6);
+      return { x, zFromHoop, zone: "wing" };
+    }
+    return { x: side * rng.float(0.4, 6.5), zFromHoop: rng.float(25.2, 27.6), zone: "top" };
+  }
+  function zoneAdjust(shotType, zone) {
+    if (shotType !== "three") return zone === "rim" ? 0.02 : 0;
+    if (zone === "corner") return 0.028;
+    if (zone === "wing") return 4e-3;
+    return -0.012;
   }
   function isHighlight(event, scoreDiffBefore, period, clock) {
     if (event.type === "shot" && event.made && event.shotType === "dunk") return "poster";
-    if (event.type === "shot" && event.made && event.shotType === "three" && event.shooterOverall >= 94) return "deep-three";
+    if (event.type === "shot" && event.made && isDeepThree(event)) return "deep-three";
     if (event.type === "shot" && event.andOne) return "and-one";
     if (event.type === "shot" && event.made && clock <= 2.4 && Math.abs(scoreDiffBefore) <= 3) return "buzzer";
     if (event.leadChange && period >= 4) return "lead-change";
-    if (event.type === "block") return "block";
+    if (event.blocked) return "block";
     return null;
   }
   function commentary(event, teams) {
@@ -465,21 +596,27 @@
       case "period":
         return event.period <= 4 ? `${periodLabel(event.period)} is underway.` : `${periodLabel(event.period)} \u2014 the Finals will not end tied.`;
       case "shot": {
-        const where = event.shotType === "three" ? "from deep" : event.shotType === "dunk" ? "with the flush" : event.shotType === "layup" ? "at the rim" : "from the midrange";
+        const atRim = (event.shotType === "layup" || event.shotType === "dunk") && (!event.shotSpot || event.shotSpot.zFromHoop <= 6);
+        const where = event.shotType === "three" ? threeCall(event) : atRim ? event.shotType === "dunk" ? "with the dunk at the rim" : "at the rim" : "from the midrange";
         if (event.made) {
-          const helper = event.assist ? ` ${passer} with the assist.` : "";
-          const bang = event.shotType === "dunk" ? "Hammered home." : event.shotType === "three" ? "Splash." : "Good.";
-          return `${shooter} ${where}. ${bang}${helper}`;
+          const setup = event.assist ? `${passer} passes to ${shooter}. ` : `${shooter} has the ball. `;
+          const bang = event.shotType === "dunk" ? "Hammered home." : event.shotType === "three" ? isDeepThree(event) ? "Deep three. It is good." : "Three-pointer. It is good." : "Good.";
+          const worth = event.points === 3 ? "Three points." : "Two points.";
+          return `${setup}${shooter} ${where}. ${bang} ${worth}`;
         }
-        if (event.blocked) return `${shooter} ${where} \u2014 rejected by ${event.blockerName}.`;
-        return `${shooter} ${where} \u2014 no good. ${event.rebounderName} ${event.offensiveRebound ? "keeps it alive" : "cleans the glass"} for ${event.offensiveRebound ? off.short : def.short}.`;
+        if (event.blocked) return `${shooter} shoots ${where}. ${event.blockerName} blocks it. ${event.rebounderName || "The defense"} takes the rebound.`;
+        return `${shooter} shoots ${where}. No good. ${event.rebounderName} ${event.offensiveRebound ? "keeps it alive" : "cleans the glass"} for ${event.offensiveRebound ? off.short : def.short}.`;
       }
       case "turnover":
-        return event.steal ? `${event.stealerName} jumps the lane. ${shooter} turns it over.` : `${shooter} coughs it up. ${def.short} ball.`;
+        return event.steal ? `${shooter} has the ball. ${event.stealerName} steals it. ${def.short} ball.` : `${event.badPass ? `${event.passerName} throws the pass away.` : `${shooter} loses the ball.`} ${def.short} takes possession.`;
       case "foul":
-        return `${event.foulerName} fouls ${shooter}. ${event.fta} free throws.`;
+        return event.andOneMade ? `${shooter} finishes${event.shotType === "dunk" || event.shotType === "layup" ? " at the rim" : event.points === 3 ? " from three" : ""} and is fouled by ${event.foulerName}. The basket counts for ${event.points}. One free throw.` : `${event.foulerName} fouls ${shooter}. ${event.fta} free throws.`;
+      case "timeout":
+        return event.official ? `Official timeout. ${periodLabel(event.period)}, ${formatClock(event.clock)}.` : `${event.teamName} timeout. ${event.timeoutsLeft} left.`;
       case "freethrow":
         return `${shooter} at the line, ${event.attempt} of ${event.fta}. ${event.made ? "Good." : "No good."}${event.rebounderName ? ` ${event.rebounderName} rebounds.` : ""}`;
+      case "substitution":
+        return `${event.inName} checks in for ${event.outName}. ${teams[event.teamId].short} substitution.`;
       case "period_end":
         return `End of ${periodLabel(event.period)}. ${teams.home.short} ${event.scoreHome}, ${teams.away.short} ${event.scoreAway}.`;
       case "game_end":
@@ -488,11 +625,194 @@
         return event.text || "";
     }
   }
+  function snapshotLineup(game) {
+    return { home: game.lineup.home.slice(), away: game.lineup.away.slice() };
+  }
   function pushEvent(game, event) {
     event.index = game.events.length;
+    event.lineup = snapshotLineup(game);
     event.text = commentary(event, game.teams);
     game.events.push(event);
     return event;
+  }
+  function applyPlusMinus(game, offenseKey, points) {
+    const defenseKey = offenseKey === "home" ? "away" : "home";
+    for (const id of game.lineup[offenseKey]) game.box[offenseKey].players[id].pm += points;
+    for (const id of game.lineup[defenseKey]) game.box[defenseKey].players[id].pm -= points;
+  }
+  function creditClock(game, seconds) {
+    if (!(seconds > 0)) return;
+    for (const side of ["home", "away"]) {
+      const active = new Set(game.lineup[side]);
+      for (const player2 of game.sides[side].players) {
+        if (active.has(player2.id)) {
+          game.box[side].players[player2.id].sec += seconds;
+          game.stint[side][player2.id] += seconds;
+          game.rest[side][player2.id] = 0;
+        } else {
+          game.rest[side][player2.id] += seconds;
+          game.stint[side][player2.id] = 0;
+        }
+      }
+    }
+  }
+  function eligibleBench(game, side) {
+    const active = new Set(game.lineup[side]);
+    return game.sides[side].players.filter((p) => !active.has(p.id) && game.box[side].players[p.id].pf < 6);
+  }
+  function foulTrouble(period, fouls) {
+    if (fouls >= 5) return true;
+    if (period <= 1 && fouls >= 2) return true;
+    if (period === 2 && fouls >= 3) return true;
+    if (period === 3 && fouls >= 4) return true;
+    return false;
+  }
+  function swapPlayer(game, side, outId, inId) {
+    const slot = game.lineup[side].indexOf(outId);
+    if (slot < 0 || game.lineup[side].includes(inId)) return false;
+    game.lineup[side][slot] = inId;
+    game.stint[side][outId] = 0;
+    game.stint[side][inId] = 0;
+    game.rest[side][inId] = 0;
+    return true;
+  }
+  function emitSub(game, side, outPlayer, inPlayer, period, clock, offenseKey, shotClock = SHOT_CLOCK) {
+    pushEvent(game, {
+      type: "substitution",
+      period,
+      clock,
+      shotClock,
+      shotClockNext: shotClock,
+      offenseId: game.sides[offenseKey].id,
+      defenseId: game.sides[offenseKey === "home" ? "away" : "home"].id,
+      teamId: game.sides[side].id,
+      outId: outPlayer.id,
+      outName: outPlayer.short,
+      inId: inPlayer.id,
+      inName: inPlayer.short,
+      scoreHome: game.score.home,
+      scoreAway: game.score.away,
+      duration: 1.4,
+      key: false
+    });
+  }
+  function bestReplacement(game, side, outgoing, period) {
+    const bench = eligibleBench(game, side);
+    if (!bench.length) return null;
+    const same = bench.filter((p) => p.pos === outgoing.pos);
+    if (!same.length) return null;
+    const pool = same;
+    return pool.slice().sort((a, b) => {
+      const rest = game.rest[side][b.id] - game.rest[side][a.id];
+      if (Math.abs(rest) > 30) return rest;
+      return b.ratings.overall - a.ratings.overall;
+    })[0];
+  }
+  function rotateSide(game, rng, side, period, clock, offenseKey, { periodBreak = false, shotClock = SHOT_CLOCK } = {}) {
+    const team = game.sides[side];
+    const byId = game.byId[side];
+    let voluntary = 0;
+    const foulOuts = game.lineup[side].map((id) => byId.get(id)).filter((p) => game.box[side].players[p.id].pf >= 6);
+    for (const outgoing2 of foulOuts) {
+      const incoming2 = bestReplacement(game, side, outgoing2, period);
+      if (!incoming2) continue;
+      if (swapPlayer(game, side, outgoing2.id, incoming2.id)) {
+        emitSub(game, side, outgoing2, incoming2, period, clock, offenseKey, shotClock);
+      }
+    }
+    const troubled = game.lineup[side].map((id) => byId.get(id)).filter((p) => foulTrouble(period, game.box[side].players[p.id].pf) && game.box[side].players[p.id].pf < 6).sort((a, b) => game.box[side].players[b.id].pf - game.box[side].players[a.id].pf);
+    for (const outgoing2 of troubled) {
+      if (voluntary >= 1) break;
+      const incoming2 = bestReplacement(game, side, outgoing2, period);
+      if (!incoming2 || game.rest[side][incoming2.id] < 40) continue;
+      if (swapPlayer(game, side, outgoing2.id, incoming2.id)) {
+        emitSub(game, side, outgoing2, incoming2, period, clock, offenseKey, shotClock);
+        voluntary += 1;
+      }
+    }
+    if (periodBreak) {
+      const starters = startersOf(team);
+      for (const starter of starters) {
+        if (game.lineup[side].includes(starter.id)) continue;
+        if (game.box[side].players[starter.id].pf >= 6) continue;
+        if (foulTrouble(period, game.box[side].players[starter.id].pf)) continue;
+        if (game.rest[side][starter.id] < 90 && period !== 3) continue;
+        const occupant = game.lineup[side].map((id) => byId.get(id)).find((p) => !p.starter && (p.pos === starter.pos || true));
+        const benchOnCourt = game.lineup[side].map((id) => byId.get(id)).filter((p) => !p.starter);
+        const outgoing2 = benchOnCourt.find((p) => p.pos === starter.pos) || benchOnCourt[0];
+        if (!outgoing2) continue;
+        if (swapPlayer(game, side, outgoing2.id, starter.id)) {
+          emitSub(game, side, outgoing2, starter, period, clock, offenseKey, shotClock);
+        }
+      }
+      return;
+    }
+    if (voluntary >= 1) return;
+    const closeLate = period >= 4 && clock < 300 && Math.abs(game.score.home - game.score.away) <= 8;
+    const tired = game.lineup[side].map((id) => byId.get(id)).filter((p) => {
+      const stint = game.stint[side][p.id];
+      if (closeLate && p.starter) return stint > 520;
+      if (p.starter) return stint > (period === 1 ? 430 : 380);
+      return stint > 300;
+    }).sort((a, b) => game.stint[side][b.id] - game.stint[side][a.id]);
+    const outgoing = tired[0];
+    if (!outgoing) return;
+    const incoming = bestReplacement(game, side, outgoing, period);
+    if (!incoming) return;
+    if (!outgoing.starter && incoming.starter && game.rest[side][incoming.id] < 120) return;
+    if (outgoing.starter && game.rest[side][incoming.id] < 80 && game.box[side].players[incoming.id].sec > 0) return;
+    if (swapPlayer(game, side, outgoing.id, incoming.id)) {
+      emitSub(game, side, outgoing, incoming, period, clock, offenseKey, shotClock);
+    }
+    void rng;
+  }
+  function deadBallSubs(game, rng, period, clock, offenseKey, options = {}) {
+    rotateSide(game, rng, "home", period, clock, offenseKey, options);
+    rotateSide(game, rng, "away", period, clock, offenseKey, options);
+  }
+  function callTimeout(game, side, period, clock, offenseKey, official = false) {
+    if (!official) {
+      if ((game.timeouts[side] || 0) <= 0) return false;
+      game.timeouts[side] -= 1;
+    }
+    const team = game.sides[side];
+    pushEvent(game, {
+      type: "timeout",
+      period,
+      clock,
+      shotClock: SHOT_CLOCK,
+      shotClockNext: SHOT_CLOCK,
+      offenseId: game.sides[offenseKey].id,
+      defenseId: game.sides[offenseKey === "home" ? "away" : "home"].id,
+      teamId: team.id,
+      teamName: team.name,
+      timeoutsLeft: game.timeouts[side],
+      official,
+      scoreHome: game.score.home,
+      scoreAway: game.score.away,
+      duration: 2,
+      attackPositiveZ: attacksPositive(offenseKey),
+      key: true
+    });
+    deadBallSubs(game, null, period, clock, offenseKey, { shotClock: SHOT_CLOCK });
+    return true;
+  }
+  function maybeTimeout(game, rng, period, clock, offenseKey) {
+    if (clock < 12 || clock > periodLength(period) - 25) return;
+    const marginHome = game.score.home - game.score.away;
+    for (const side of ["home", "away"]) {
+      const trailing = side === "home" ? -marginHome : marginHome;
+      const late = period >= 4 && clock <= 150;
+      const mandatoryDue = !game.officialTimeout[period] && clock <= periodLength(period) - 360;
+      if (mandatoryDue && rng.chance(0.08)) {
+        game.officialTimeout[period] = true;
+        callTimeout(game, side, period, clock, offenseKey, true);
+        return;
+      }
+      if ((game.timeouts[side] || 0) <= 0) continue;
+      const wants = trailing >= 7 && rng.chance(0.16) || late && Math.abs(marginHome) <= 6 && rng.chance(0.12) || clock < 90 && rng.chance(0.08);
+      if (wants && callTimeout(game, side, period, clock, offenseKey, false)) return;
+    }
   }
   function shootFreeThrows(game, rng, offenseKey, shooter, fta, clock, period, fouler) {
     const offense = game.sides[offenseKey];
@@ -506,22 +826,25 @@
         addStat(box, shooter.id, "ftm");
         addStat(box, shooter.id, "pts", 1);
         game.score[offenseKey] += 1;
+        applyPlusMinus(game, offenseKey, 1);
       }
       let rebounder = null;
       let offensiveRebound = false;
       if (!made && attempt === fta) {
         offensiveRebound = rng.chance(0.18);
-        const rebTeam = offensiveRebound ? offense : game.sides[defenseKey];
         const rebKey = offensiveRebound ? offenseKey : defenseKey;
-        rebounder = chooseRebounder(rng, rebTeam, offensiveRebound);
+        rebounder = chooseRebounder(rng, onCourt(game, rebKey), offensiveRebound);
         addStat(game.box[rebKey], rebounder.id, "reb");
         addStat(game.box[rebKey], rebounder.id, offensiveRebound ? "orb" : "drb");
       }
+      const lastAttempt = attempt === fta;
+      const nextShot = !lastAttempt ? SHOT_CLOCK : made || !offensiveRebound ? SHOT_CLOCK : ORB_SHOT_CLOCK;
       pushEvent(game, {
         type: "freethrow",
         period,
         clock: lastClock,
-        shotClock: 0,
+        shotClock: nextShot,
+        shotClockNext: nextShot,
         offenseId: offense.id,
         defenseId: game.sides[defenseKey].id,
         shooterId: shooter.id,
@@ -536,10 +859,9 @@
         scoreHome: game.score.home,
         scoreAway: game.score.away,
         duration: rng.float(1.6, 2.2),
+        attackPositiveZ: attacksPositive(offenseKey),
         key: true
       });
-      if (made && attempt === fta) {
-      }
     }
     return { clock: lastClock, offensiveRebound: game.events[game.events.length - 1].offensiveRebound };
   }
@@ -548,7 +870,7 @@
     const homeTeam = cloneTeam(home);
     const awayTeam = cloneTeam(away);
     for (const team of [homeTeam, awayTeam]) {
-      for (const player of team.players) player.form = rng.float(0.9, 1.12);
+      for (const player2 of team.players) player2.form = rng.float(0.9, 1.12);
     }
     const game = {
       seed,
@@ -557,12 +879,27 @@
       awayId: awayTeam.id,
       teams: { home: homeTeam, away: awayTeam, [homeTeam.id]: homeTeam, [awayTeam.id]: awayTeam },
       sides: { home: homeTeam, away: awayTeam },
+      byId: { home: playerMap(homeTeam), away: playerMap(awayTeam) },
+      lineup: {
+        home: startersOf(homeTeam).map((p) => p.id),
+        away: startersOf(awayTeam).map((p) => p.id)
+      },
+      stint: { home: {}, away: {} },
+      rest: { home: {}, away: {} },
       score: { home: 0, away: 0 },
       box: { home: emptyTeamBox(homeTeam), away: emptyTeamBox(awayTeam) },
       events: [],
       periods: [],
-      periodScores: { home: [], away: [] }
+      periodScores: { home: [], away: [] },
+      timeouts: { home: 7, away: 7 },
+      officialTimeout: {}
     };
+    for (const side of ["home", "away"]) {
+      for (const player2 of game.sides[side].players) {
+        game.stint[side][player2.id] = 0;
+        game.rest[side][player2.id] = 0;
+      }
+    }
     const tipWinner = rng.chance(0.5) ? "home" : "away";
     let offenseKey = tipWinner;
     pushEvent(game, {
@@ -570,6 +907,7 @@
       period: 1,
       clock: QUARTER_SECONDS,
       shotClock: SHOT_CLOCK,
+      shotClockNext: SHOT_CLOCK,
       offenseId: game.sides[offenseKey].id,
       defenseId: game.sides[offenseKey === "home" ? "away" : "home"].id,
       winnerName: game.sides[tipWinner].name,
@@ -592,6 +930,7 @@
         period,
         clock,
         shotClock,
+        shotClockNext: shotClock,
         offenseId: game.sides[offenseKey].id,
         defenseId: game.sides[offenseKey === "home" ? "away" : "home"].id,
         scoreHome: game.score.home,
@@ -603,31 +942,37 @@
         const defenseKey = offenseKey === "home" ? "away" : "home";
         const offense = game.sides[offenseKey];
         const defense = game.sides[defenseKey];
+        const offenseFive = onCourt(game, offenseKey);
+        const defenseFive = onCourt(game, defenseKey);
         const homeOffense = offenseKey === "home";
-        const pace = offense.id === "solstice" ? rng.float(11.2, 16.8) : rng.float(12.4, 18.2);
+        const pace = rng.float(11.6, 17.4);
         let used = Math.min(clock, shotClock, pace);
         if (clock < 8 && rng.chance(0.35)) used = clock;
         used = Math.max(0.4, used);
         const startClock = clock;
         clock = Math.max(0, clock - used);
         shotClock = Math.max(0, shotClock - used);
-        const passer = choosePasser(rng, offense);
-        const shooter = chooseShooter(rng, offense, passer);
-        const defender = chooseDefender(rng, defense, shooter);
+        creditClock(game, used);
+        const passer = choosePasser(rng, offenseFive);
+        const shooter = chooseShooter(rng, offenseFive, passer);
+        const defender = chooseDefender(rng, defenseFive, shooter);
         const scoreDiffBefore = game.score.home - game.score.away;
         const heave = clock <= 0.05 && startClock <= 2.2;
-        const tovRate = clamp(0.112 - (avg(offense.players, "playmaking") - 86) * 15e-4 + (avg(defense.players, "defense") - 86) * 11e-4, 0.075, 0.16);
+        const tovRate = clamp(0.112 - (avg(offenseFive, "playmaking") - 86) * 15e-4 + (avg(defenseFive, "defense") - 86) * 11e-4, 0.075, 0.16);
         const foulRate = 0.105;
-        if (!heave && rng.chance(tovRate)) {
-          const steal = rng.chance(0.56);
-          const stealer = steal ? chooseDefender(rng, defense, shooter) : null;
+        const rimAttack = shooter.ratings.finish >= 88 && shooter.ratings.athletic >= 84;
+        const turnoverNow = !heave && rng.chance(rimAttack ? tovRate * 0.45 : tovRate);
+        if (turnoverNow) {
+          const steal = rng.chance(rimAttack ? 0.78 : 0.56);
+          const stealer = steal ? chooseDefender(rng, defenseFive, shooter) : null;
           addStat(game.box[offenseKey], shooter.id, "tov");
           if (steal) addStat(game.box[defenseKey], stealer.id, "stl");
           pushEvent(game, {
             type: "turnover",
             period,
             clock,
-            shotClock: 0,
+            shotClock,
+            shotClockNext: SHOT_CLOCK,
             startClock,
             shotClockStart: shotClock + used,
             offenseId: offense.id,
@@ -642,25 +987,52 @@
             scoreHome: game.score.home,
             scoreAway: game.score.away,
             duration: rng.float(1.5, 2.3),
-            attackPositiveZ: offenseEnds(period) === offenseKey,
+            attackPositiveZ: attacksPositive(offenseKey),
             key: false
           });
           offenseKey = defenseKey;
           shotClock = SHOT_CLOCK;
           orbContinue = false;
+          if (!steal) deadBallSubs(game, rng, period, clock, offenseKey, { shotClock: SHOT_CLOCK });
+          maybeTimeout(game, rng, period, clock, offenseKey);
           continue;
         }
         if (!heave && rng.chance(foulRate)) {
           const fouler = defender;
           addStat(game.box[defenseKey], fouler.id, "pf");
-          const threeAttempt = rng.chance(offense.id === "solstice" ? 0.28 : 0.16);
           const andOne = rng.chance(0.18);
+          let foulShotType;
+          let foulSpot;
+          if (andOne && shooter.ratings.three >= 90 && rng.chance(0.1)) {
+            foulShotType = "three";
+            foulSpot = shotLocation(rng, "three", shooter);
+          } else if (andOne) {
+            foulShotType = shooter.ratings.athletic >= 88 && shooter.ratings.finish >= 90 && rng.chance(0.42) ? "dunk" : "layup";
+            foulSpot = shotLocation(rng, foulShotType, shooter);
+          } else {
+            foulShotType = shotProfile(rng, shooter, offense.id);
+            foulSpot = shotLocation(rng, foulShotType, shooter);
+          }
+          const foulPoints = shotValue(foulShotType, foulSpot);
+          const threeAttempt = foulPoints === 3;
           const fta = andOne ? 1 : threeAttempt ? 3 : 2;
+          if (andOne) {
+            addStat(game.box[offenseKey], shooter.id, "fga");
+            addStat(game.box[offenseKey], shooter.id, "fgm");
+            if (threeAttempt) {
+              addStat(game.box[offenseKey], shooter.id, "tpa");
+              addStat(game.box[offenseKey], shooter.id, "tpm");
+            }
+            addStat(game.box[offenseKey], shooter.id, "pts", foulPoints);
+            game.score[offenseKey] += foulPoints;
+            applyPlusMinus(game, offenseKey, foulPoints);
+          }
           pushEvent(game, {
             type: "foul",
             period,
             clock,
-            shotClock: 0,
+            shotClock,
+            shotClockNext: shotClock,
             startClock,
             shotClockStart: shotClock + used,
             offenseId: offense.id,
@@ -671,20 +1043,18 @@
             foulerName: fouler.short,
             fta,
             andOne,
+            andOneMade: andOne,
+            points: andOne ? foulPoints : 0,
+            made: andOne,
+            shotType: foulShotType === "dunk" || foulShotType === "layup" ? foulShotType : foulPoints === 3 ? "three" : "mid",
+            shotSpot: foulSpot,
             scoreHome: game.score.home,
             scoreAway: game.score.away,
             duration: 1.5,
-            attackPositiveZ: offenseEnds(period) === offenseKey,
+            attackPositiveZ: attacksPositive(offenseKey),
             highlight: andOne ? "and-one" : null,
             key: andOne
           });
-          if (andOne) {
-            addStat(game.box[offenseKey], shooter.id, "fga");
-            addStat(game.box[offenseKey], shooter.id, "fgm");
-            addStat(game.box[offenseKey], shooter.id, "pts", 2);
-            game.score[offenseKey] += 2;
-            game.events[game.events.length - 1].andOneMade = true;
-          }
           const ft = shootFreeThrows(game, rng, offenseKey, shooter, fta, clock, period, fouler);
           clock = Math.min(clock, ft.clock);
           if (ft.offensiveRebound) {
@@ -695,22 +1065,63 @@
             shotClock = SHOT_CLOCK;
             orbContinue = false;
           }
+          deadBallSubs(game, rng, period, clock, offenseKey, { shotClock });
+          maybeTimeout(game, rng, period, clock, offenseKey);
           continue;
         }
         const shotType = heave ? "three" : shotProfile(rng, shooter, offense.id);
-        let chance = makeChance(shotType, shooter, defender, homeOffense);
+        const spot = shotLocation(rng, shotType, shooter);
+        const passDistance = passer.id === shooter.id ? 0 : 8 + Math.abs(spot.x) * 0.35 + spot.zFromHoop * 0.15;
+        if (!heave && passer.id !== shooter.id && !rng.chance(passSuccess(passer, passDistance))) {
+          addStat(game.box[offenseKey], passer.id, "tov");
+          pushEvent(game, {
+            type: "turnover",
+            period,
+            clock,
+            shotClock,
+            shotClockNext: SHOT_CLOCK,
+            startClock,
+            shotClockStart: shotClock + used,
+            offenseId: offense.id,
+            defenseId: defense.id,
+            passerId: passer.id,
+            passerName: passer.short,
+            shooterId: passer.id,
+            shooterName: passer.short,
+            steal: false,
+            stealerId: null,
+            stealerName: null,
+            badPass: true,
+            scoreHome: game.score.home,
+            scoreAway: game.score.away,
+            duration: rng.float(1.5, 2.2),
+            attackPositiveZ: attacksPositive(offenseKey),
+            key: false
+          });
+          offenseKey = defenseKey;
+          shotClock = SHOT_CLOCK;
+          orbContinue = false;
+          deadBallSubs(game, rng, period, clock, offenseKey, { shotClock: SHOT_CLOCK });
+          continue;
+        }
+        const releaseType = shotType === "dunk" || shotType === "layup" ? shotType : shotValue(shotType, spot) === 3 ? "three" : "mid";
+        let chance = makeChance(releaseType, shooter, defender, homeOffense) + zoneAdjust(releaseType, spot.zone);
+        chance = clamp(chance, 0.16, 0.95);
         if (heave) chance *= 0.18;
-        const blocked = !heave && (shotType === "layup" || shotType === "dunk" || shotType === "mid") && rng.chance(clamp((defender.ratings.defense - 70) * 22e-4 + (shooter.pos === "C" ? 0.01 : 0.03), 0.015, 0.09));
+        const passQuality = passer.id === shooter.id ? 0 : passer.ratings.playmaking;
+        const blocked = !heave && (releaseType === "layup" || releaseType === "dunk" || releaseType === "mid") && rng.chance(clamp((defender.ratings.defense - 70) * 22e-4 + (shooter.pos === "C" ? 0.01 : 0.03), 0.015, 0.09));
         const made = !blocked && rng.chance(chance);
-        const points = shotType === "three" ? 3 : 2;
-        const assist = made && shooter.id !== passer.id && rng.chance(clamp(0.42 + passer.ratings.playmaking / 280, 0.46, 0.86));
+        const points = shotValue(releaseType, spot);
+        const scoredThree = made && points === 3;
+        const assist = made && shooter.id !== passer.id && rng.chance(clamp(0.34 + passQuality / 220, 0.48, 0.9));
         addStat(game.box[offenseKey], shooter.id, "fga");
-        if (shotType === "three") addStat(game.box[offenseKey], shooter.id, "tpa");
+        if (points === 3) addStat(game.box[offenseKey], shooter.id, "tpa");
         if (made) {
           addStat(game.box[offenseKey], shooter.id, "fgm");
-          if (shotType === "three") addStat(game.box[offenseKey], shooter.id, "tpm");
+          if (scoredThree) addStat(game.box[offenseKey], shooter.id, "tpm");
           addStat(game.box[offenseKey], shooter.id, "pts", points);
           game.score[offenseKey] += points;
+          applyPlusMinus(game, offenseKey, points);
           if (assist) addStat(game.box[offenseKey], passer.id, "ast");
         }
         let rebounder = null;
@@ -718,19 +1129,20 @@
         let blocker = blocked ? defender : null;
         if (blocked) addStat(game.box[defenseKey], defender.id, "blk");
         if (!made) {
-          const orbRate = clamp(0.24 + (avg(offense.players, "rebound") - avg(defense.players, "rebound")) * 4e-3, 0.16, 0.34);
+          const orbRate = clamp(0.24 + (avg(offenseFive, "rebound") - avg(defenseFive, "rebound")) * 4e-3, 0.16, 0.34);
           offensiveRebound = rng.chance(orbRate);
           const rebKey = offensiveRebound ? offenseKey : defenseKey;
-          rebounder = chooseRebounder(rng, game.sides[rebKey], offensiveRebound);
+          rebounder = chooseRebounder(rng, onCourt(game, rebKey), offensiveRebound);
           addStat(game.box[rebKey], rebounder.id, "reb");
           addStat(game.box[rebKey], rebounder.id, offensiveRebound ? "orb" : "drb");
         }
         const leadChange = made && Math.sign(scoreDiffBefore) !== Math.sign(game.score.home - game.score.away) && game.score.home !== game.score.away;
         const event = {
-          type: blocked ? "block" : "shot",
+          type: "shot",
           period,
           clock,
-          shotClock: 0,
+          shotClock,
+          shotClockNext: made || !offensiveRebound ? SHOT_CLOCK : Math.min(ORB_SHOT_CLOCK, Math.max(clock, 0.4)),
           startClock,
           shotClockStart: shotClock + used,
           offenseId: offense.id,
@@ -741,12 +1153,13 @@
           shooterName: shooter.short,
           shooterOverall: shooter.ratings.overall,
           defenderId: defender.id,
-          shotType,
+          shotType: releaseType,
+          shotSpot: spot,
           made,
           blocked,
           blockerId: (blocker == null ? void 0 : blocker.id) || null,
           blockerName: (blocker == null ? void 0 : blocker.short) || null,
-          points: made ? points : 0,
+          points: made && !blocked ? points : 0,
           assist,
           rebounderId: (rebounder == null ? void 0 : rebounder.id) || null,
           rebounderName: (rebounder == null ? void 0 : rebounder.short) || null,
@@ -754,22 +1167,19 @@
           leadChange,
           scoreHome: game.score.home,
           scoreAway: game.score.away,
-          duration: shotType === "three" ? rng.float(2.1, 2.8) : rng.float(1.7, 2.4),
-          attackPositiveZ: offenseEnds(period) === offenseKey,
+          duration: releaseType === "three" ? rng.float(2.1, 2.8) : rng.float(1.7, 2.4),
+          attackPositiveZ: attacksPositive(offenseKey),
           heave,
           key: false
         };
         event.highlight = isHighlight(event, scoreDiffBefore, period, clock);
         event.key = Boolean(event.highlight) || leadChange || period >= 4 && clock < 120 && Math.abs(game.score.home - game.score.away) <= 6;
-        if (blocked) {
-          event.type = "shot";
-          event.blocked = true;
-        }
         pushEvent(game, event);
         if (made || !offensiveRebound) {
           offenseKey = defenseKey;
           shotClock = SHOT_CLOCK;
           orbContinue = false;
+          maybeTimeout(game, rng, period, clock, offenseKey);
         } else {
           shotClock = Math.min(ORB_SHOT_CLOCK, Math.max(clock, 0.4));
           orbContinue = true;
@@ -783,6 +1193,7 @@
         period,
         clock: 0,
         shotClock: 0,
+        shotClockNext: SHOT_CLOCK,
         offenseId: game.sides[offenseKey].id,
         defenseId: game.sides[offenseKey === "home" ? "away" : "home"].id,
         scoreHome: game.score.home,
@@ -798,11 +1209,13 @@
         const beforeAway = game.score.away;
         while (game.score.home === game.score.away && sudden++ < 30) {
           const key = sudden % 2 === 0 ? "home" : "away";
-          const shooter = chooseShooter(rng, game.sides[key], game.sides[key].players[0]);
+          const five = onCourt(game, key);
+          const shooter = chooseShooter(rng, five, five[0]);
           addStat(game.box[key], shooter.id, "fga");
           addStat(game.box[key], shooter.id, "fgm");
           addStat(game.box[key], shooter.id, "pts", 2);
           game.score[key] += 2;
+          applyPlusMinus(game, key, 2);
           pushEvent(game, {
             type: "shot",
             period,
@@ -815,12 +1228,14 @@
             passerId: shooter.id,
             passerName: shooter.short,
             shotType: "layup",
+            shotSpot: { x: 1.2, zFromHoop: 2.2, zone: "rim" },
             made: true,
             points: 2,
             assist: false,
             scoreHome: game.score.home,
             scoreAway: game.score.away,
             duration: 2,
+            attackPositiveZ: attacksPositive(key),
             highlight: "buzzer",
             key: true,
             suddenDeath: true
@@ -833,11 +1248,14 @@
       }
       period += 1;
       offenseKey = period % 2 === 1 ? "home" : "away";
+      deadBallSubs(game, rng, period, periodLength(period), offenseKey, { periodBreak: true, shotClock: SHOT_CLOCK });
       void orbContinue;
     }
-    const minutes = 48 + Math.max(0, period - 4) * 5;
     for (const side of ["home", "away"]) {
-      for (const p of game.sides[side].players) game.box[side].players[p.id].min = minutes;
+      for (const p of game.sides[side].players) {
+        const line = game.box[side].players[p.id];
+        line.min = Math.round(line.sec / 60);
+      }
     }
     const winnerKey = game.score.home > game.score.away ? "home" : "away";
     const loserKey = winnerKey === "home" ? "away" : "home";
@@ -883,10 +1301,12 @@
     tip: 4.5,
     period: 4,
     freethrow: 6,
-    madeBasket: 3.5,
+    madeBasket: 6.5,
     deadTurnover: 2,
-    quarterBreak: 90,
-    halftime: 150,
+    substitution: 1.6,
+    timeout: 75,
+    quarterBreak: 130,
+    halftime: 240,
     horn: 5,
     gameEnd: 4,
     suddenDeath: 4,
@@ -915,6 +1335,8 @@
     else if (event.type === "game_end") stop = STOPPAGE.gameEnd;
     else if ((event.type === "shot" || event.type === "block") && event.made) stop = STOPPAGE.madeBasket;
     else if (event.type === "turnover" && !event.steal) stop = STOPPAGE.deadTurnover;
+    else if (event.type === "substitution") stop = STOPPAGE.substitution;
+    else if (event.type === "timeout") stop = STOPPAGE.timeout;
     if (event.highlight) stop += STOPPAGE.highlightHold;
     return { live, stop, total: live + stop };
   }
@@ -13829,6 +14251,251 @@
       this.generateMipmaps = false;
       this.flipY = false;
       this.unpackAlignment = 1;
+    }
+  };
+  var InstancedBufferAttribute = class extends BufferAttribute {
+    /**
+     * Constructs a new instanced buffer attribute.
+     *
+     * @param {TypedArray} array - The array holding the attribute data.
+     * @param {number} itemSize - The item size.
+     * @param {boolean} [normalized=false] - Whether the data are normalized or not.
+     * @param {number} [meshPerAttribute=1] - How often a value of this buffer attribute should be repeated.
+     */
+    constructor(array, itemSize, normalized, meshPerAttribute = 1) {
+      super(array, itemSize, normalized);
+      this.isInstancedBufferAttribute = true;
+      this.meshPerAttribute = meshPerAttribute;
+    }
+    copy(source) {
+      super.copy(source);
+      this.meshPerAttribute = source.meshPerAttribute;
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.meshPerAttribute = this.meshPerAttribute;
+      data.isInstancedBufferAttribute = true;
+      return data;
+    }
+  };
+  var _instanceLocalMatrix = /* @__PURE__ */ new Matrix4();
+  var _instanceWorldMatrix = /* @__PURE__ */ new Matrix4();
+  var _instanceIntersects = [];
+  var _box3 = /* @__PURE__ */ new Box3();
+  var _identity = /* @__PURE__ */ new Matrix4();
+  var _mesh$1 = /* @__PURE__ */ new Mesh();
+  var _sphere$4 = /* @__PURE__ */ new Sphere();
+  var InstancedMesh = class extends Mesh {
+    /**
+     * Constructs a new instanced mesh.
+     *
+     * @param {BufferGeometry} [geometry] - The mesh geometry.
+     * @param {Material|Array<Material>} [material] - The mesh material.
+     * @param {number} count - The number of instances.
+     */
+    constructor(geometry, material, count) {
+      super(geometry, material);
+      this.isInstancedMesh = true;
+      this.instanceMatrix = new InstancedBufferAttribute(new Float32Array(count * 16), 16);
+      this.instanceColor = null;
+      this.morphTexture = null;
+      this.previousMorphTexture = null;
+      this.count = count;
+      this.boundingBox = null;
+      this.boundingSphere = null;
+      for (let i = 0; i < count; i++) {
+        this.setMatrixAt(i, _identity);
+      }
+    }
+    /**
+     * Computes the bounding box of the instanced mesh, and updates {@link InstancedMesh#boundingBox}.
+     * The bounding box is not automatically computed by the engine; this method must be called by your app.
+     * You may need to recompute the bounding box if an instance is transformed via {@link InstancedMesh#setMatrixAt}.
+     */
+    computeBoundingBox() {
+      const geometry = this.geometry;
+      const count = this.count;
+      if (this.boundingBox === null) {
+        this.boundingBox = new Box3();
+      }
+      if (geometry.boundingBox === null) {
+        geometry.computeBoundingBox();
+      }
+      this.boundingBox.makeEmpty();
+      for (let i = 0; i < count; i++) {
+        this.getMatrixAt(i, _instanceLocalMatrix);
+        _box3.copy(geometry.boundingBox).applyMatrix4(_instanceLocalMatrix);
+        this.boundingBox.union(_box3);
+      }
+    }
+    /**
+     * Computes the bounding sphere of the instanced mesh, and updates {@link InstancedMesh#boundingSphere}
+     * The engine automatically computes the bounding sphere when it is needed, e.g., for ray casting or view frustum culling.
+     * You may need to recompute the bounding sphere if an instance is transformed via {@link InstancedMesh#setMatrixAt}.
+     */
+    computeBoundingSphere() {
+      const geometry = this.geometry;
+      const count = this.count;
+      if (this.boundingSphere === null) {
+        this.boundingSphere = new Sphere();
+      }
+      if (geometry.boundingSphere === null) {
+        geometry.computeBoundingSphere();
+      }
+      this.boundingSphere.makeEmpty();
+      for (let i = 0; i < count; i++) {
+        this.getMatrixAt(i, _instanceLocalMatrix);
+        _sphere$4.copy(geometry.boundingSphere).applyMatrix4(_instanceLocalMatrix);
+        this.boundingSphere.union(_sphere$4);
+      }
+    }
+    copy(source, recursive) {
+      super.copy(source, recursive);
+      this.instanceMatrix.copy(source.instanceMatrix);
+      this.morphTexture = source.morphTexture !== null ? source.morphTexture.clone() : null;
+      this.instanceColor = source.instanceColor !== null ? source.instanceColor.clone() : null;
+      this.count = source.count;
+      this.boundingBox = source.boundingBox !== null ? source.boundingBox.clone() : null;
+      this.boundingSphere = source.boundingSphere !== null ? source.boundingSphere.clone() : null;
+      return this;
+    }
+    /**
+     * Gets the color of the defined instance.
+     *
+     * @param {number} index - The instance index.
+     * @param {Color} color - The target object that is used to store the method's result.
+     * @return {Color} A reference to the target color.
+     */
+    getColorAt(index, color) {
+      if (this.instanceColor === null) {
+        return color.setRGB(1, 1, 1);
+      } else {
+        return color.fromArray(this.instanceColor.array, index * 3);
+      }
+    }
+    /**
+     * Gets the local transformation matrix of the defined instance.
+     *
+     * @param {number} index - The instance index.
+     * @param {Matrix4} matrix - The target object that is used to store the method's result.
+     * @return {Matrix4} A reference to the target matrix.
+     */
+    getMatrixAt(index, matrix) {
+      return matrix.fromArray(this.instanceMatrix.array, index * 16);
+    }
+    /**
+     * Gets the morph target weights of the defined instance.
+     *
+     * @param {number} index - The instance index.
+     * @param {Mesh} object - The target object that is used to store the method's result.
+     */
+    getMorphAt(index, object) {
+      const objectInfluences = object.morphTargetInfluences;
+      const array = this.morphTexture.source.data.data;
+      const len = objectInfluences.length + 1;
+      const dataIndex = index * len + 1;
+      for (let i = 0; i < objectInfluences.length; i++) {
+        objectInfluences[i] = array[dataIndex + i];
+      }
+    }
+    raycast(raycaster, intersects) {
+      const matrixWorld = this.matrixWorld;
+      const raycastTimes = this.count;
+      _mesh$1.geometry = this.geometry;
+      _mesh$1.material = this.material;
+      if (_mesh$1.material === void 0) return;
+      if (this.boundingSphere === null) this.computeBoundingSphere();
+      _sphere$4.copy(this.boundingSphere);
+      _sphere$4.applyMatrix4(matrixWorld);
+      if (raycaster.ray.intersectsSphere(_sphere$4) === false) return;
+      for (let instanceId = 0; instanceId < raycastTimes; instanceId++) {
+        this.getMatrixAt(instanceId, _instanceLocalMatrix);
+        _instanceWorldMatrix.multiplyMatrices(matrixWorld, _instanceLocalMatrix);
+        _mesh$1.matrixWorld = _instanceWorldMatrix;
+        _mesh$1.raycast(raycaster, _instanceIntersects);
+        for (let i = 0, l = _instanceIntersects.length; i < l; i++) {
+          const intersect = _instanceIntersects[i];
+          intersect.instanceId = instanceId;
+          intersect.object = this;
+          intersects.push(intersect);
+        }
+        _instanceIntersects.length = 0;
+      }
+    }
+    /**
+     * Sets the given color to the defined instance. Make sure you set the `needsUpdate` flag of
+     * {@link InstancedMesh#instanceColor} to `true` after updating all the colors.
+     *
+     * @param {number} index - The instance index.
+     * @param {Color} color - The instance color.
+     * @return {InstancedMesh} A reference to this instanced mesh.
+     */
+    setColorAt(index, color) {
+      if (this.instanceColor === null) {
+        this.instanceColor = new InstancedBufferAttribute(new Float32Array(this.instanceMatrix.count * 3).fill(1), 3);
+      }
+      color.toArray(this.instanceColor.array, index * 3);
+      return this;
+    }
+    /**
+     * Sets the given local transformation matrix to the defined instance. Make sure you set the `needsUpdate` flag of
+     * {@link InstancedMesh#instanceMatrix} to `true` after updating all the matrices.
+     *
+     * @param {number} index - The instance index.
+     * @param {Matrix4} matrix - The local transformation.
+     * @return {InstancedMesh} A reference to this instanced mesh.
+     */
+    setMatrixAt(index, matrix) {
+      matrix.toArray(this.instanceMatrix.array, index * 16);
+      return this;
+    }
+    /**
+     * Sets the morph target weights to the defined instance. Make sure you set the `needsUpdate` flag of
+     * {@link InstancedMesh#morphTexture} to `true` after updating all the influences.
+     *
+     * @param {number} index - The instance index.
+     * @param {Mesh} object -  A mesh which `morphTargetInfluences` property containing the morph target weights
+     * of a single instance.
+     * @return {InstancedMesh} A reference to this instanced mesh.
+     */
+    setMorphAt(index, object) {
+      const objectInfluences = object.morphTargetInfluences;
+      const len = objectInfluences.length + 1;
+      if (this.morphTexture === null) {
+        this.morphTexture = new DataTexture(new Float32Array(len * this.count), len, this.count, RedFormat, FloatType);
+      }
+      const array = this.morphTexture.source.data.data;
+      let morphInfluencesSum = 0;
+      for (let i = 0; i < objectInfluences.length; i++) {
+        morphInfluencesSum += objectInfluences[i];
+      }
+      const morphBaseInfluence = this.geometry.morphTargetsRelative ? 1 : 1 - morphInfluencesSum;
+      const dataIndex = len * index;
+      array[dataIndex] = morphBaseInfluence;
+      array.set(objectInfluences, dataIndex + 1);
+      return this;
+    }
+    updateMorphTargets() {
+    }
+    /**
+     * Frees the GPU-related resources allocated by this instance. Call this
+     * method whenever this instance is no longer used in your app.
+     */
+    dispose() {
+      super.dispose();
+      this.instanceMatrix.dispose();
+      if (this.instanceColor !== null) {
+        this.instanceColor.dispose();
+      }
+      if (this.morphTexture !== null) {
+        this.morphTexture.dispose();
+        this.morphTexture = null;
+      }
+      if (this.previousMorphTexture !== null) {
+        this.previousMorphTexture.dispose();
+        this.previousMorphTexture = null;
+      }
     }
   };
   var _sphere$3 = /* @__PURE__ */ new Sphere();
@@ -30167,43 +30834,26 @@ void main() {
   var COURT_W = 50;
   var HOOP_Z = 41.75;
   var BASELINE = COURT_L / 2;
-  var SKIN_TONES = [9262372, 13010498, 14724201, 15843965, 7028516, 11037500, 6042391];
-  function skinFor(id) {
-    let hash = 0;
-    for (let i = 0; i < id.length; i++) hash = hash * 31 + id.charCodeAt(i) >>> 0;
-    return SKIN_TONES[hash % SKIN_TONES.length];
+  var BALL_RADIUS = 29.5 / 12 / (Math.PI * 2);
+  function skinFor(player2) {
+    return player2.skin || 9262372;
   }
-  function crowdTexture() {
+  function skinTexture(hex) {
     const c = document.createElement("canvas");
-    c.width = 1024;
-    c.height = 256;
+    c.width = 128;
+    c.height = 128;
     const g = c.getContext("2d");
-    g.fillStyle = "#3d5670";
-    g.fillRect(0, 0, 1024, 256);
-    const shirts = ["#9d2434", "#1d6f72", "#c4a15a", "#d9d3c7", "#2a4664", "#31465c", "#6d4a32", "#24384c"];
-    const skins = ["#8d5524", "#c68642", "#e0ac69", "#f1c27d", "#6b3f24"];
-    for (let row = 0; row < 6; row++) {
-      const y = 22 + row * 38;
-      g.fillStyle = row % 2 ? "#34506a" : "#3d5c78";
-      g.fillRect(0, y + 16, 1024, 18);
-      for (let col = 0; col < 42; col++) {
-        const x = 14 + col * 24 + row % 2 * 10;
-        const shirt = shirts[(col * 3 + row * 5) % shirts.length];
-        const skin = skins[(col + row * 2) % skins.length];
-        g.fillStyle = shirt;
-        g.beginPath();
-        g.ellipse(x, y + 10, 6.2, 8.2, 0, 0, Math.PI * 2);
-        g.fill();
-        g.fillStyle = skin;
-        g.beginPath();
-        g.arc(x, y, 3.6, 0, Math.PI * 2);
-        g.fill();
-      }
+    const color = new Color(hex);
+    g.fillStyle = `#${color.getHexString()}`;
+    g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 700; i++) {
+      const lift = Math.random() > 0.5;
+      g.fillStyle = lift ? `rgba(255, 236, 220, ${0.02 + Math.random() * 0.035})` : `rgba(40, 22, 14, ${0.015 + Math.random() * 0.03})`;
+      g.fillRect(Math.random() * 128, Math.random() * 128, 1.3, 1.3);
     }
     const tex = new CanvasTexture(c);
     tex.colorSpace = SRGBColorSpace;
-    tex.wrapS = RepeatWrapping;
-    tex.repeat.set(2.2, 1);
+    tex.wrapS = tex.wrapT = RepeatWrapping;
     return tex;
   }
   function woodTexture() {
@@ -30211,93 +30861,250 @@ void main() {
     c.width = 1024;
     c.height = 1024;
     const g = c.getContext("2d");
-    g.fillStyle = "#d7a45c";
-    g.fillRect(0, 0, 1024, 1024);
-    for (let y = 0; y < 1024; y += 8) {
-      const shade = 0.04 + y / 8 % 3 * 0.015;
-      g.fillStyle = `rgba(110, 62, 22, ${shade})`;
-      g.fillRect(0, y, 1024, 7);
-      g.fillStyle = "rgba(255, 226, 170, 0.08)";
-      g.fillRect(0, y + 6, 1024, 1);
-    }
-    for (let i = 0; i < 1400; i++) {
-      g.strokeStyle = `rgba(90, 48, 16, ${0.03 + Math.random() * 0.05})`;
-      g.beginPath();
-      const x = Math.random() * 1024;
-      const y = Math.random() * 1024;
-      g.moveTo(x, y);
-      g.lineTo(x + 18 + Math.random() * 40, y + (Math.random() - 0.5) * 2);
-      g.stroke();
+    const plank = 64;
+    for (let y = 0; y < 1024; y += plank) {
+      const tone = 196 + y / plank % 3 * 8;
+      g.fillStyle = `rgb(${tone}, ${Math.floor(tone * 0.72)}, ${Math.floor(tone * 0.38)})`;
+      g.fillRect(0, y, 1024, plank);
+      for (let x = 0; x < 1024; x += 180 + y / plank % 2 * 40) {
+        g.fillStyle = "rgba(92, 52, 18, 0.18)";
+        g.fillRect(x, y, 2, plank);
+      }
+      g.fillStyle = "rgba(70, 38, 12, 0.28)";
+      g.fillRect(0, y, 1024, 2);
+      for (let i = 0; i < 40; i++) {
+        g.strokeStyle = `rgba(120, 72, 28, ${0.05 + Math.random() * 0.08})`;
+        g.beginPath();
+        const gy = y + 6 + Math.random() * (plank - 10);
+        g.moveTo(0, gy);
+        g.bezierCurveTo(240, gy + 2, 700, gy - 2, 1024, gy + 1);
+        g.stroke();
+      }
     }
     const tex = new CanvasTexture(c);
     tex.wrapS = tex.wrapT = RepeatWrapping;
-    tex.repeat.set(4, 7);
+    tex.repeat.set(3.2, 8.4);
     tex.colorSpace = SRGBColorSpace;
     tex.anisotropy = 8;
     return tex;
   }
-  function jerseyTexture(team, player) {
+  function jerseyTexture(team) {
     const c = document.createElement("canvas");
     c.width = 512;
     c.height = 256;
     const g = c.getContext("2d");
-    const panel = (x, back) => {
+    const panel = (x) => {
       g.fillStyle = team.colors.primary;
       g.fillRect(x, 0, 256, 256);
       g.fillStyle = team.colors.accent;
-      g.fillRect(x, 0, 256, 16);
-      g.fillRect(x, 240, 256, 16);
+      g.fillRect(x, 0, 256, 18);
+      g.fillRect(x, 238, 256, 18);
       g.fillStyle = team.colors.secondary;
-      g.fillRect(x + 28, 28, 200, 7);
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.lineJoin = "round";
-      g.font = "700 30px sans-serif";
-      g.lineWidth = 6;
-      g.strokeStyle = team.colors.secondary;
-      g.fillStyle = team.colors.ink;
-      const label = back ? player.short.toUpperCase() : team.abbr;
-      g.strokeText(label, x + 128, 56);
-      g.fillText(label, x + 128, 56);
-      g.font = "800 148px sans-serif";
-      g.lineWidth = 10;
-      g.strokeText(String(player.num), x + 128, 158);
-      g.fillText(String(player.num), x + 128, 158);
+      g.fillRect(x + 18, 36, 220, 6);
     };
-    panel(0, false);
-    panel(256, true);
+    panel(0);
+    panel(256);
     const tex = new CanvasTexture(c);
     tex.colorSpace = SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = 8;
     tex.wrapS = RepeatWrapping;
     tex.offset.x = 0.25;
     return tex;
   }
-  function ballTexture() {
+  function jerseyDecal(team, player2, back) {
     const c = document.createElement("canvas");
     c.width = 256;
-    c.height = 256;
+    c.height = 320;
     const g = c.getContext("2d");
-    g.fillStyle = "#d2651c";
-    g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = "#3a1c0c";
-    g.lineWidth = 6;
-    g.beginPath();
-    g.arc(128, 128, 118, 0, Math.PI * 2);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(128, 8);
-    g.lineTo(128, 248);
-    g.moveTo(8, 128);
-    g.lineTo(248, 128);
-    g.stroke();
-    g.beginPath();
-    g.arc(40, 128, 90, -0.9, 0.9);
-    g.arc(216, 128, 90, Math.PI - 0.9, Math.PI + 0.9);
-    g.stroke();
+    g.clearRect(0, 0, 256, 320);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineJoin = "round";
+    const label = back ? player2.short.toUpperCase() : (team.jerseyFront || team.name).toUpperCase();
+    g.font = back ? "700 36px sans-serif" : "700 34px sans-serif";
+    g.lineWidth = 7;
+    g.strokeStyle = team.colors.secondary;
+    g.fillStyle = team.colors.ink;
+    g.strokeText(label, 128, 48, 236);
+    g.fillText(label, 128, 48, 236);
+    g.font = "800 168px sans-serif";
+    g.lineWidth = 12;
+    const num = String(player2.num);
+    g.strokeText(num, 128, 190);
+    g.fillText(num, 128, 190);
     const tex = new CanvasTexture(c);
     tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = 8;
     return tex;
+  }
+  function makeHand(material, side, H) {
+    const hand = new Group();
+    const palm = new Mesh(new SphereGeometry(H * 0.02, 12, 10), material);
+    palm.scale.set(1.15, 0.62, 0.78);
+    palm.castShadow = true;
+    hand.add(palm);
+    for (let i = 0; i < 4; i++) {
+      const finger = new Mesh(new CapsuleGeometry(H * 52e-4, H * 0.026, 3, 6), material);
+      finger.position.set((i - 1.5) * H * 0.011, -H * 0.026, H * 6e-3);
+      finger.rotation.x = 0.35;
+      finger.castShadow = true;
+      hand.add(finger);
+    }
+    const thumb = new Mesh(new CapsuleGeometry(H * 56e-4, H * 0.018, 3, 6), material);
+    thumb.position.set(side * H * 0.02, -H * 8e-3, H * 0.012);
+    thumb.rotation.z = side * 0.9;
+    thumb.castShadow = true;
+    hand.add(thumb);
+    return hand;
+  }
+  function ballTexture() {
+    const c = document.createElement("canvas");
+    c.width = 1024;
+    c.height = 512;
+    const g = c.getContext("2d");
+    const leather = g.createLinearGradient(0, 0, 0, 512);
+    leather.addColorStop(0, "#d46828");
+    leather.addColorStop(0.5, "#c45a1c");
+    leather.addColorStop(1, "#b24e16");
+    g.fillStyle = leather;
+    g.fillRect(0, 0, 1024, 512);
+    for (let i = 0; i < 18e3; i++) {
+      const shade = 120 + Math.floor(Math.random() * 70);
+      g.fillStyle = `rgba(${shade}, ${Math.floor(shade * 0.4)}, 16, ${0.08 + Math.random() * 0.16})`;
+      g.fillRect(Math.random() * 1024, Math.random() * 512, 1.2, 1.2);
+    }
+    g.strokeStyle = "#140e0a";
+    g.lineWidth = 8;
+    g.lineCap = "round";
+    const seam = (draw) => {
+      g.beginPath();
+      draw();
+      g.stroke();
+    };
+    seam(() => {
+      g.moveTo(0, 256);
+      g.lineTo(1024, 256);
+    });
+    seam(() => {
+      g.moveTo(512, 0);
+      g.lineTo(512, 512);
+    });
+    seam(() => {
+      g.moveTo(0, 0);
+      g.bezierCurveTo(180, 140, 180, 372, 0, 512);
+    });
+    seam(() => {
+      g.moveTo(1024, 0);
+      g.bezierCurveTo(844, 140, 844, 372, 1024, 512);
+    });
+    seam(() => {
+      g.moveTo(256, 0);
+      g.bezierCurveTo(340, 150, 340, 362, 256, 512);
+    });
+    seam(() => {
+      g.moveTo(768, 0);
+      g.bezierCurveTo(684, 150, 684, 362, 768, 512);
+    });
+    g.strokeStyle = "rgba(255, 196, 140, 0.18)";
+    g.lineWidth = 2;
+    seam(() => {
+      g.moveTo(0, 250);
+      g.lineTo(1024, 250);
+    });
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = 8;
+    tex.wrapS = RepeatWrapping;
+    return tex;
+  }
+  var HAIR_LOOK = {
+    stockton: { style: "short", color: 4863012 },
+    jordan: { style: "bald", color: 1708558 },
+    pippen: { style: "fade", color: 1445900 },
+    malone: { style: "short", color: 3811868 },
+    olajuwon: { style: "crop", color: 1183242 },
+    thomas: { style: "short", color: 1840142 },
+    drexler: { style: "fade", color: 1708556 },
+    barkley: { style: "bald", color: 1314314 },
+    robinson: { style: "crop", color: 1446156 },
+    curry: { style: "crop", color: 2760728 },
+    wade: { style: "crop", color: 1314828 },
+    lebron: { style: "crop", color: 1446156 },
+    durant: { style: "crop", color: 1709070 },
+    jokic: { style: "short", color: 6966836 },
+    wilkins: { style: "fade", color: 1183242 },
+    harden: { style: "beard", color: 1708556 },
+    paul: { style: "crop", color: 1314828 },
+    leonard: { style: "crop", color: 1183242 },
+    giannis: { style: "crop", color: 1051656 },
+    howard: { style: "bald", color: 1051656 }
+  };
+  var SHOE_LOOK = {
+    stockton: { upper: 15921386, sole: 1842204, accent: 13111342 },
+    jordan: { upper: 16052714, sole: 1118481, accent: 13111342 },
+    pippen: { upper: 1710618, sole: 15921386, accent: 13111342 },
+    malone: { upper: 16250094, sole: 2763306, accent: 1920649 },
+    olajuwon: { upper: 15986662, sole: 13111342, accent: 1118481 },
+    thomas: { upper: 16052714, sole: 1920649, accent: 13111342 },
+    drexler: { upper: 1118481, sole: 16052714, accent: 13111342 },
+    wilkins: { upper: 16250094, sole: 13111342, accent: 1118481 },
+    barkley: { upper: 15921386, sole: 1118481, accent: 13111342 },
+    robinson: { upper: 15265524, sole: 1710618, accent: 9085112 },
+    curry: { upper: 16054267, sole: 2067082, accent: 15774761 },
+    wade: { upper: 1118481, sole: 16052714, accent: 2067082 },
+    lebron: { upper: 16250094, sole: 1118481, accent: 15774761 },
+    durant: { upper: 15921386, sole: 2067082, accent: 1118481 },
+    jokic: { upper: 16250094, sole: 2898500, accent: 2067082 },
+    paul: { upper: 16052714, sole: 1118481, accent: 2067082 },
+    harden: { upper: 1710618, sole: 15774761, accent: 16052714 },
+    leonard: { upper: 1118481, sole: 2067082, accent: 16052714 },
+    giannis: { upper: 16250094, sole: 1118481, accent: 2067082 },
+    howard: { upper: 15921386, sole: 2067082, accent: 1118481 }
+  };
+  var GEAR_LOOK = {
+    jordan: { wrist: true, sleeve: false },
+    pippen: { wrist: true, sleeve: false },
+    stockton: { wrist: true, sleeve: false },
+    curry: { wrist: false, sleeve: true },
+    wade: { wrist: true, sleeve: true },
+    lebron: { wrist: true, sleeve: true },
+    durant: { wrist: false, sleeve: true },
+    harden: { wrist: false, sleeve: true },
+    paul: { wrist: true, sleeve: false },
+    leonard: { wrist: false, sleeve: true },
+    giannis: { wrist: true, sleeve: false }
+  };
+  function addHair(hips, player2, headR, H) {
+    const look = HAIR_LOOK[player2.id] || { style: "short", color: player2.hair || 1840142 };
+    if (look.style === "bald") return;
+    const mat = new MeshStandardMaterial({ color: look.color, roughness: 0.78 });
+    const capScale = look.style === "crop" || look.style === "fade" ? 0.98 : 1.04;
+    const hair = new Mesh(
+      new SphereGeometry(headR * capScale, 16, 12, 0, Math.PI * 2, 0, look.style === "long" ? Math.PI * 0.62 : Math.PI * 0.5),
+      mat
+    );
+    hair.position.y = H * 0.378;
+    hair.scale.set(0.94, look.style === "crop" ? 0.86 : 1.02, 0.98);
+    hair.castShadow = true;
+    hips.add(hair);
+    if (look.style === "fade") {
+      const side = new Mesh(new SphereGeometry(headR * 0.92, 12, 8, 0, Math.PI * 2, Math.PI * 0.28, Math.PI * 0.28), mat);
+      side.position.y = H * 0.362;
+      side.scale.set(0.96, 0.7, 0.98);
+      hips.add(side);
+    }
+    if (look.style === "long") {
+      const back = new Mesh(new SphereGeometry(headR * 0.72, 12, 10), mat);
+      back.position.set(0, H * 0.338, -headR * 0.55);
+      back.scale.set(0.95, 1.15, 0.7);
+      hips.add(back);
+    }
+    if (look.style === "beard") {
+      const beard = new Mesh(new SphereGeometry(headR * 0.62, 12, 10), mat);
+      beard.position.set(0, H * 0.338, headR * 0.42);
+      beard.scale.set(0.92, 0.72, 0.7);
+      hips.add(beard);
+    }
   }
   function limb(radius, length, material) {
     const mesh = new Mesh(new CapsuleGeometry(radius, length, 4, 10), material);
@@ -30305,110 +31112,172 @@ void main() {
     mesh.receiveShadow = true;
     return mesh;
   }
-  function makePlayer(team, player) {
+  function makePlayer(team, player2) {
     const group = new Group();
-    const H = player.height * 3.28084;
-    const skin = new MeshStandardMaterial({ color: skinFor(player.id), roughness: 0.52, metalness: 0.02 });
-    const jerseyMat = new MeshStandardMaterial({ color: team.colors.primary, roughness: 0.48 });
-    const shortsMat = new MeshStandardMaterial({ color: team.colors.secondary, roughness: 0.5 });
+    const H = player2.height * 3.28084;
+    const skin = new MeshPhysicalMaterial({
+      color: 16777215,
+      map: skinTexture(skinFor(player2)),
+      roughness: 0.62,
+      metalness: 0,
+      sheen: 0.22,
+      sheenRoughness: 0.7,
+      sheenColor: new Color(skinFor(player2)).offsetHSL(0.01, -0.02, 0.06)
+    });
+    const jerseyMat = new MeshStandardMaterial({ color: team.colors.primary, roughness: 0.62 });
+    const shortsMat = new MeshStandardMaterial({ color: team.colors.secondary, roughness: 0.7 });
     const trimMat = new MeshStandardMaterial({ color: team.colors.accent, roughness: 0.4 });
-    const shoeMat = new MeshStandardMaterial({ color: 16052714, roughness: 0.34 });
-    const soleMat = new MeshStandardMaterial({ color: team.colors.primary, roughness: 0.5 });
+    const shoes = SHOE_LOOK[player2.id] || { upper: 16052714, sole: 1710618, accent: team.colors.primary };
+    const shoeMat = new MeshStandardMaterial({ color: shoes.upper, roughness: 0.38 });
+    const soleMat = new MeshStandardMaterial({ color: shoes.sole, roughness: 0.55 });
+    const shoeAccent = new MeshStandardMaterial({ color: shoes.accent, roughness: 0.42 });
     const sockMat = new MeshStandardMaterial({ color: 16250094, roughness: 0.62 });
+    const gear = GEAR_LOOK[player2.id] || { wrist: false, sleeve: false };
+    const gearMat = new MeshStandardMaterial({ color: team.colors.secondary, roughness: 0.7 });
     const hipY = H * 0.52;
     const hips = new Group();
     hips.position.y = hipY;
     group.add(hips);
-    const shorts = new Mesh(new CylinderGeometry(H * 0.108, H * 0.1, H * 0.2, 24), shortsMat);
-    shorts.position.y = -H * 0.055;
-    shorts.scale.set(1.08, 1, 0.82);
-    shorts.castShadow = true;
-    hips.add(shorts);
-    const waist = new Mesh(new TorusGeometry(H * 0.1, H * 0.01, 8, 24), trimMat);
+    const seat = new Mesh(new SphereGeometry(H * 0.092, 16, 12), shortsMat);
+    seat.position.y = -H * 0.01;
+    seat.scale.set(1.12, 0.62, 0.82);
+    seat.castShadow = true;
+    hips.add(seat);
+    const waist = new Mesh(new TorusGeometry(H * 0.09, H * 0.012, 8, 24), trimMat);
     waist.rotation.x = Math.PI / 2;
     waist.scale.set(1.08, 0.82, 1);
-    waist.position.y = H * 0.042;
+    waist.position.y = H * 0.03;
     hips.add(waist);
-    const shortHem = new Mesh(new TorusGeometry(H * 0.098, H * 9e-3, 8, 24), trimMat);
-    shortHem.rotation.x = Math.PI / 2;
-    shortHem.scale.set(1.06, 0.82, 1);
-    shortHem.position.y = -H * 0.15;
-    hips.add(shortHem);
-    const torso = new Mesh(new CapsuleGeometry(H * 0.07, H * 0.2, 6, 16), jerseyMat);
-    torso.position.y = H * 0.16;
-    torso.scale.set(1.28, 1, 0.72);
+    const torso = new Mesh(new CapsuleGeometry(H * 0.07, H * 0.175, 8, 18), jerseyMat);
+    torso.position.y = H * 0.155;
+    torso.scale.set(1.28, 1, 0.74);
     torso.castShadow = true;
     torso.receiveShadow = true;
     hips.add(torso);
+    const chest = new Mesh(new SphereGeometry(H * 0.078, 16, 12), jerseyMat);
+    chest.position.set(0, H * 0.2, H * 0.012);
+    chest.scale.set(1.22, 0.72, 0.7);
+    chest.castShadow = true;
+    hips.add(chest);
     const jersey = new Mesh(
-      new CylinderGeometry(H * 0.128, H * 0.098, H * 0.268, 36, 1, true),
+      new CylinderGeometry(H * 0.112, H * 0.1, H * 0.2, 28, 1, false),
       new MeshStandardMaterial({
-        map: jerseyTexture(team, player),
-        roughness: 0.46,
-        side: DoubleSide
+        map: jerseyTexture(team),
+        roughness: 0.58
       })
     );
-    jersey.position.y = H * 0.158;
-    jersey.scale.set(1.08, 1, 0.78);
+    jersey.position.y = H * 0.145;
+    jersey.scale.set(1.02, 1, 0.76);
     jersey.castShadow = true;
     hips.add(jersey);
-    const yoke = new Mesh(new SphereGeometry(H * 0.078, 16, 12), jerseyMat);
-    yoke.position.y = H * 0.268;
-    yoke.scale.set(1.72, 0.34, 0.7);
+    const neckHole = new Mesh(new TorusGeometry(H * 0.034, H * 8e-3, 8, 18), trimMat);
+    neckHole.rotation.x = Math.PI / 2;
+    neckHole.position.y = H * 0.248;
+    hips.add(neckHole);
+    const hem = new Mesh(new TorusGeometry(H * 0.102, H * 7e-3, 8, 22), trimMat);
+    hem.rotation.x = Math.PI / 2;
+    hem.scale.set(1.02, 0.76, 1);
+    hem.position.y = H * 0.048;
+    hips.add(hem);
+    const decalMat = (back) => new MeshStandardMaterial({
+      map: jerseyDecal(team, player2, back),
+      transparent: true,
+      roughness: 0.55,
+      depthWrite: false
+    });
+    const frontDecal = new Mesh(new PlaneGeometry(H * 0.15, H * 0.19), decalMat(false));
+    frontDecal.position.set(0, H * 0.155, H * 0.108);
+    hips.add(frontDecal);
+    const backDecal = new Mesh(new PlaneGeometry(H * 0.15, H * 0.19), decalMat(true));
+    backDecal.position.set(0, H * 0.155, -H * 0.108);
+    backDecal.rotation.y = Math.PI;
+    hips.add(backDecal);
+    const yoke = new Mesh(new SphereGeometry(H * 0.07, 16, 12), jerseyMat);
+    yoke.position.y = H * 0.255;
+    yoke.scale.set(1.85, 0.38, 0.78);
     yoke.castShadow = true;
     hips.add(yoke);
     const neck = new Mesh(new CylinderGeometry(H * 0.02, H * 0.026, H * 0.05, 12), skin);
     neck.position.y = H * 0.312;
     neck.castShadow = true;
     hips.add(neck);
-    const headR = H * 0.052;
-    const head = new Mesh(new SphereGeometry(headR, 20, 16), skin);
+    const headR = H * 0.058;
+    const head = new Mesh(new SphereGeometry(headR, 24, 18), skin);
     head.position.y = H * 0.362;
-    head.scale.set(0.88, 1.16, 0.92);
+    head.scale.set(0.92, 1.12, 0.96);
     head.castShadow = true;
     hips.add(head);
-    const eyeMat = new MeshStandardMaterial({ color: 1708556, roughness: 0.35 });
-    const eyeL = new Mesh(new SphereGeometry(headR * 0.12, 8, 6), eyeMat);
+    const faceZ = headR * 0.98;
+    const eyeWhite = new MeshStandardMaterial({ color: 16250094, roughness: 0.28 });
+    const eyeMat = new MeshStandardMaterial({ color: 1182728, roughness: 0.22 });
+    const browMat = new MeshStandardMaterial({ color: (HAIR_LOOK[player2.id] || {}).color || player2.hair || 1840142, roughness: 0.8 });
+    const lip = new Color(skinFor(player2)).offsetHSL(0.01, 0.12, -0.16);
+    const mouthMat = new MeshStandardMaterial({ color: lip, roughness: 0.48 });
+    const eyeL = new Mesh(new SphereGeometry(headR * 0.13, 12, 10), eyeWhite);
     const eyeR = eyeL.clone();
-    eyeL.position.set(-headR * 0.3, H * 0.368, headR * 0.74);
-    eyeR.position.set(headR * 0.3, H * 0.368, headR * 0.74);
-    const nose = new Mesh(new SphereGeometry(headR * 0.14, 8, 6), skin);
-    nose.position.set(0, H * 0.356, headR * 0.86);
-    nose.scale.set(0.65, 0.8, 1.1);
-    const earL = new Mesh(new SphereGeometry(headR * 0.16, 8, 6), skin);
+    eyeL.position.set(-headR * 0.28, H * 0.372, faceZ);
+    eyeR.position.set(headR * 0.28, H * 0.372, faceZ);
+    eyeL.scale.set(1.05, 0.78, 0.55);
+    eyeR.scale.set(1.05, 0.78, 0.55);
+    const pupilL = new Mesh(new SphereGeometry(headR * 0.065, 10, 8), eyeMat);
+    const pupilR = pupilL.clone();
+    pupilL.position.set(-headR * 0.28, H * 0.372, faceZ + headR * 0.08);
+    pupilR.position.set(headR * 0.28, H * 0.372, faceZ + headR * 0.08);
+    const browL = new Mesh(new BoxGeometry(headR * 0.38, headR * 0.07, headR * 0.08), browMat);
+    const browR = browL.clone();
+    browL.position.set(-headR * 0.3, H * 0.386, faceZ + headR * 0.02);
+    browR.position.set(headR * 0.3, H * 0.386, faceZ + headR * 0.02);
+    const nose = new Mesh(new SphereGeometry(headR * 0.18, 12, 10), skin);
+    nose.position.set(0, H * 0.356, faceZ + headR * 0.08);
+    nose.scale.set(0.72, 1.05, 1.25);
+    const bridge = new Mesh(new CapsuleGeometry(headR * 0.06, headR * 0.18, 4, 8), skin);
+    bridge.position.set(0, H * 0.368, faceZ - headR * 0.02);
+    bridge.rotation.x = 0.55;
+    const mouth = new Mesh(new SphereGeometry(headR * 0.18, 12, 8), mouthMat);
+    mouth.position.set(0, H * 0.34, faceZ + headR * 0.02);
+    mouth.scale.set(1.45, 0.42, 0.55);
+    const earL = new Mesh(new SphereGeometry(headR * 0.18, 10, 8), skin);
     const earR = earL.clone();
-    earL.position.set(-headR * 0.82, H * 0.36, 0);
-    earR.position.set(headR * 0.82, H * 0.36, 0);
-    earL.scale.set(0.45, 0.7, 0.55);
-    earR.scale.set(0.45, 0.7, 0.55);
-    hips.add(eyeL, eyeR, nose, earL, earR);
-    const hair = new Mesh(
-      new SphereGeometry(headR * 1.04, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
-      new MeshStandardMaterial({ color: 1840142, roughness: 0.82 })
-    );
-    hair.position.y = H * 0.376;
-    hair.scale.set(0.92, 1.02, 0.96);
-    hips.add(hair);
+    earL.position.set(-headR * 0.88, H * 0.36, 0);
+    earR.position.set(headR * 0.88, H * 0.36, 0);
+    earL.scale.set(0.42, 0.78, 0.58);
+    earR.scale.set(0.42, 0.78, 0.58);
+    hips.add(eyeL, eyeR, pupilL, pupilR, browL, browR, nose, bridge, mouth, earL, earR);
+    addHair(hips, player2, headR, H);
     function makeArm(side) {
       const shoulder = new Group();
       shoulder.position.set(side * H * 0.132, H * 0.252, 0);
       const cap = new Mesh(new SphereGeometry(H * 0.034, 12, 10), jerseyMat);
       cap.castShadow = true;
-      const sleeve = new Mesh(new CylinderGeometry(H * 0.036, H * 0.032, H * 0.07, 12), jerseyMat);
-      sleeve.position.y = -H * 0.028;
+      const sleeve = new Mesh(new CylinderGeometry(H * 0.038, H * 0.034, H * 0.055, 12), jerseyMat);
+      sleeve.position.y = -H * 0.022;
       sleeve.castShadow = true;
+      const armhole = new Mesh(new TorusGeometry(H * 0.036, H * 6e-3, 6, 14), trimMat);
+      armhole.rotation.z = Math.PI / 2;
+      armhole.position.y = -H * 0.048;
       const upper = limb(H * 0.03, H * 0.128, skin);
       upper.position.y = -H * 0.1;
       const elbow = new Group();
       elbow.position.y = -H * 0.172;
-      const forearm = limb(H * 0.026, H * 0.128, skin);
+      const forearm = limb(H * 0.026, H * 0.128, gear.sleeve ? gearMat : skin);
       forearm.position.y = -H * 0.074;
-      const hand = new Mesh(new SphereGeometry(H * 0.024, 12, 10), skin);
-      hand.position.y = -H * 0.156;
-      hand.scale.set(0.72, 1.28, 0.55);
-      hand.castShadow = true;
+      if (gear.sleeve) {
+        const armSleeve = new Mesh(new CylinderGeometry(H * 0.03, H * 0.027, H * 0.12, 12), gearMat);
+        armSleeve.position.y = -H * 0.07;
+        armSleeve.castShadow = true;
+        elbow.add(armSleeve);
+      }
+      if (gear.wrist) {
+        const band = new Mesh(new TorusGeometry(H * 0.028, H * 6e-3, 6, 12), gearMat);
+        band.rotation.x = Math.PI / 2;
+        band.position.y = -H * 0.132;
+        elbow.add(band);
+      }
+      const hand = makeHand(skin, side, H);
+      hand.position.y = -H * 0.148;
       elbow.add(forearm, hand);
-      shoulder.add(cap, sleeve, upper, elbow);
+      shoulder.add(cap, sleeve, armhole, upper, elbow);
+      shoulder.userData.hand = hand;
       shoulder.rotation.z = side * 0.06;
       shoulder.rotation.x = -0.04;
       shoulder.userData.elbow = elbow;
@@ -30418,8 +31287,16 @@ void main() {
       const hip = new Group();
       hip.position.set(side * H * 0.046, -H * 0.01, 0);
       const thighLen = H * 0.248;
-      const thigh = limb(H * 0.048, thighLen, skin);
-      thigh.scale.set(1.08, 1, 1.04);
+      const shortLeg = new Mesh(new CylinderGeometry(H * 0.058, H * 0.054, H * 0.145, 16), shortsMat);
+      shortLeg.position.y = -H * 0.07;
+      shortLeg.scale.set(1.04, 1, 0.96);
+      shortLeg.castShadow = true;
+      const shortHem = new Mesh(new TorusGeometry(H * 0.054, H * 6e-3, 8, 16), trimMat);
+      shortHem.rotation.x = Math.PI / 2;
+      shortHem.position.y = -H * 0.14;
+      hip.add(shortLeg, shortHem);
+      const thigh = limb(H * 0.044, thighLen, skin);
+      thigh.scale.set(1.04, 1, 1.02);
       thigh.position.y = -thighLen * 0.5;
       const knee = new Group();
       knee.position.y = -thighLen;
@@ -30436,16 +31313,21 @@ void main() {
       const sock = new Mesh(new CylinderGeometry(H * 0.034, H * 0.032, H * 0.132, 14), sockMat);
       sock.position.y = -shinLen + H * 0.055;
       sock.castShadow = true;
-      const shoe = new Mesh(new BoxGeometry(H * 0.052, H * 0.028, H * 0.128), shoeMat);
-      shoe.position.set(0, -shinLen - H * 0.012, H * 0.034);
+      const shoe = new Mesh(new BoxGeometry(H * 0.05, H * 0.026, H * 0.118), shoeMat);
+      shoe.position.set(0, -shinLen - H * 0.01, H * 0.03);
       shoe.castShadow = true;
-      const toe = new Mesh(new SphereGeometry(H * 0.026, 10, 8), shoeMat);
-      toe.position.set(0, -shinLen - H * 0.01, H * 0.09);
-      toe.scale.set(1, 0.7, 1.15);
+      const toe = new Mesh(new SphereGeometry(H * 0.024, 10, 8), shoeMat);
+      toe.position.set(0, -shinLen - H * 8e-3, H * 0.086);
+      toe.scale.set(1.05, 0.62, 1.2);
       toe.castShadow = true;
-      const sole = new Mesh(new BoxGeometry(H * 0.056, H * 0.012, H * 0.142), soleMat);
-      sole.position.set(0, -shinLen - H * 0.028, H * 0.036);
-      knee.add(shin, calf, sock, shoe, toe, sole);
+      const heel = new Mesh(new BoxGeometry(H * 0.046, H * 0.03, H * 0.03), shoeAccent);
+      heel.position.set(0, -shinLen - H * 6e-3, -H * 0.028);
+      heel.castShadow = true;
+      const tongue = new Mesh(new BoxGeometry(H * 0.028, H * 0.01, H * 0.04), shoeAccent);
+      tongue.position.set(0, -shinLen + H * 6e-3, H * 0.04);
+      const sole = new Mesh(new BoxGeometry(H * 0.054, H * 0.012, H * 0.148), soleMat);
+      sole.position.set(0, -shinLen - H * 0.026, H * 0.034);
+      knee.add(shin, calf, sock, shoe, toe, heel, tongue, sole);
       hip.add(thigh, knee);
       hip.userData.knee = knee;
       return hip;
@@ -30461,12 +31343,15 @@ void main() {
     sideStripeR.position.set(H * 0.1, -H * 0.04, 0);
     hips.add(sideStripeL, sideStripeR);
     group.userData = {
-      player,
+      player: player2,
       team,
       heightFt: H,
+      hipY,
       hips,
       armL,
       armR,
+      handL: armL.userData.hand,
+      handR: armR.userData.hand,
       legL,
       legR,
       pose: "idle",
@@ -30478,6 +31363,30 @@ void main() {
       tz: 0,
       jump: 0
     };
+    return group;
+  }
+  function makeBallBoy(zSign) {
+    const group = new Group();
+    const shirt = new MeshStandardMaterial({ color: 1911352, roughness: 0.7 });
+    const pants = new MeshStandardMaterial({ color: 2371904, roughness: 0.74 });
+    const skin = new MeshStandardMaterial({ color: 13010498, roughness: 0.62 });
+    const torso = new Mesh(new CapsuleGeometry(0.16, 0.34, 4, 10), shirt);
+    torso.position.y = 1.18;
+    torso.castShadow = true;
+    const head = new Mesh(new SphereGeometry(0.13, 12, 10), skin);
+    head.position.y = 1.52;
+    head.castShadow = true;
+    const legL = new Mesh(new CapsuleGeometry(0.055, 0.42, 3, 8), pants);
+    const legR = legL.clone();
+    legL.position.set(-0.07, 0.42, 0);
+    legR.position.set(0.07, 0.42, 0);
+    group.add(torso, head, legL, legR);
+    group.position.set(zSign * 4.2, 0, zSign * (BASELINE + 1.2));
+    group.scale.set(1.15, 1.15, 1.15);
+    group.userData.tx = group.position.x;
+    group.userData.tz = group.position.z;
+    group.userData.homeX = group.position.x;
+    group.userData.homeZ = group.position.z;
     return group;
   }
   function strut(from, to, radius, material) {
@@ -30507,11 +31416,11 @@ void main() {
     const frameMat = new MeshStandardMaterial({ color: 16317439, roughness: 0.28, metalness: 0.08 });
     const squareMat = new MeshBasicMaterial({ color: 16777215 });
     const rimMat = new MeshStandardMaterial({
-      color: 16734720,
-      emissive: 16731392,
+      color: 16734738,
+      emissive: 16726784,
       emissiveIntensity: 0.28,
-      metalness: 0.38,
-      roughness: 0.34
+      metalness: 0.62,
+      roughness: 0.22
     });
     const netMat = new MeshStandardMaterial({ color: 16250094, roughness: 0.72 });
     const stanchionZ = zSign * (BASELINE + 4.6);
@@ -30563,34 +31472,62 @@ void main() {
     squareEdge.position.set(0, 9.72, boardZ - zSign * 0.035);
     const bottomPad = new Mesh(new BoxGeometry(6.1, 0.28, 0.28), padMat);
     bottomPad.position.set(0, 8.58, boardZ);
-    const rim = new Mesh(new TorusGeometry(0.75, 0.055, 12, 32), rimMat);
+    const rim = new Mesh(new TorusGeometry(0.75, 0.068, 18, 56), rimMat);
     rim.rotation.x = Math.PI / 2;
     rim.position.set(0, 10, rimZ);
     rim.castShadow = true;
-    const neck = new Mesh(new BoxGeometry(0.12, 0.08, 0.55), rimMat);
-    neck.position.set(0, 10, (boardZ + rimZ) / 2 - zSign * 0.05);
-    g.add(base, pole, arm, brace, hanger, board, squareEdge, square, bottomPad, rim, neck);
+    const rimLip = new Mesh(new TorusGeometry(0.75, 0.022, 10, 48), rimMat);
+    rimLip.rotation.x = Math.PI / 2;
+    rimLip.position.set(0, 9.93, rimZ);
+    g.add(rimLip);
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * Math.PI * 2;
-      const strand = new Mesh(new CylinderGeometry(0.012, 0.01, 1.28, 5), netMat);
-      const topR = 0.7;
-      const botR = 0.38;
-      const x1 = Math.cos(a) * topR;
-      const z1 = rimZ + Math.sin(a) * topR;
-      const x2 = Math.cos(a + 0.18) * botR;
-      const z2 = rimZ + Math.sin(a + 0.18) * botR;
-      strand.position.set((x1 + x2) / 2, 9.32, (z1 + z2) / 2);
-      strand.quaternion.setFromUnitVectors(
-        new Vector3(0, 1, 0),
-        new Vector3(x2 - x1, -1.28, z2 - z1).normalize()
-      );
-      g.add(strand);
+      const hook = new Mesh(new TorusGeometry(0.035, 8e-3, 6, 10), rimMat);
+      hook.position.set(Math.cos(a) * 0.75, 9.93, rimZ + Math.sin(a) * 0.75);
+      hook.rotation.x = Math.PI / 2;
+      g.add(hook);
     }
-    const netRing = new Mesh(new TorusGeometry(0.4, 0.012, 6, 20), netMat);
+    const neck = new Mesh(new BoxGeometry(0.18, 0.1, 0.62), rimMat);
+    neck.position.set(0, 10, (boardZ + rimZ) / 2 - zSign * 0.02);
+    const spring = new Mesh(new CylinderGeometry(0.07, 0.07, 0.28, 10), darkSteel);
+    spring.rotation.x = Math.PI / 2;
+    spring.position.set(0, 9.86, boardZ - zSign * 0.22);
+    const sidePadL = new Mesh(new BoxGeometry(0.16, 3.5, 0.16), padMat);
+    const sidePadR = sidePadL.clone();
+    sidePadL.position.set(-3.08, 10.5, boardZ);
+    sidePadR.position.set(3.08, 10.5, boardZ);
+    g.add(base, pole, arm, brace, hanger, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
+    const net = new Group();
+    const strands = 18;
+    for (let i = 0; i < strands; i++) {
+      const a = i / strands * Math.PI * 2;
+      const b = (i + 1) / strands * Math.PI * 2;
+      const topR = 0.74;
+      const midR = 0.66;
+      const botR = 0.58;
+      const cord = (x1, y1, z1, x2, y2, z2) => {
+        const strand = new Mesh(new CylinderGeometry(0.011, 9e-3, 1, 5), netMat);
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const dz = z2 - z1;
+        const len = Math.hypot(dx, dy, dz);
+        strand.scale.y = len;
+        strand.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
+        strand.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(dx, dy, dz).normalize());
+        net.add(strand);
+      };
+      cord(Math.cos(a) * topR, 9.94, rimZ + Math.sin(a) * topR, Math.cos(a + 0.16) * midR, 9.22, rimZ + Math.sin(a + 0.16) * midR);
+      cord(Math.cos(b) * topR, 9.94, rimZ + Math.sin(b) * topR, Math.cos(a + 0.16) * midR, 9.22, rimZ + Math.sin(a + 0.16) * midR);
+      cord(Math.cos(a + 0.16) * midR, 9.22, rimZ + Math.sin(a + 0.16) * midR, Math.cos(a) * botR, 8.42, rimZ + Math.sin(a) * botR);
+    }
+    const netRing = new Mesh(new TorusGeometry(0.58, 0.012, 6, 24), netMat);
     netRing.rotation.x = Math.PI / 2;
-    netRing.position.set(0, 8.7, rimZ);
-    g.add(netRing);
+    netRing.position.set(0, 8.4, rimZ);
+    net.add(netRing);
+    g.add(net);
     g.userData.rim = rim;
+    g.userData.net = net;
+    g.userData.rimZ = rimZ;
     return g;
   }
   function lineMesh(w, d, color = 16249316) {
@@ -30650,7 +31587,15 @@ void main() {
       const ftZ = zSign * (BASELINE - 19);
       addSegment(scene, laneL, zSign * BASELINE, laneL, ftZ);
       addSegment(scene, laneR, zSign * BASELINE, laneR, ftZ);
-      addSegment(scene, laneL, ftZ, laneR, ftZ);
+      addSegment(scene, laneL, ftZ, laneR, ftZ, 0.22);
+      for (const mark of [7, 8.5, 11.5, 14]) {
+        const hz = zSign * (BASELINE - mark);
+        addSegment(scene, laneL - 0.7, hz, laneL, hz, 0.12);
+        addSegment(scene, laneR, hz, laneR + 0.7, hz, 0.12);
+      }
+      addSegment(scene, -3, zSign * (BASELINE - 19), 3, zSign * (BASELINE - 19), 0.16);
+      addSegment(scene, COURT_W / 2, zSign * BASELINE, COURT_W / 2, zSign * (BASELINE - 28), 0.1);
+      addSegment(scene, -(COURT_W / 2), zSign * BASELINE, -(COURT_W / 2), zSign * (BASELINE - 28), 0.1);
       const ftArc = new Mesh(
         new RingGeometry(5.85, 6.08, 48, 1, 0, Math.PI),
         new MeshBasicMaterial({ color: line, side: DoubleSide })
@@ -30670,31 +31615,184 @@ void main() {
       const radius = 23.75;
       const dz = Math.sqrt(radius * radius - cornerX * cornerX);
       const meetZ = zSign * (HOOP_Z - dz);
-      addSegment(scene, cornerX, zSign * BASELINE, cornerX, meetZ);
-      addSegment(scene, -cornerX, zSign * BASELINE, -cornerX, meetZ);
+      addSegment(scene, cornerX, zSign * BASELINE, cornerX, meetZ, 0.2);
+      addSegment(scene, -cornerX, zSign * BASELINE, -cornerX, meetZ, 0.2);
       const start = Math.atan2(meetZ - zSign * HOOP_Z, cornerX);
       const end = Math.atan2(meetZ - zSign * HOOP_Z, -cornerX);
-      let a0 = start;
-      let a1 = end;
-      if (zSign > 0) {
-        if (a1 > a0) a1 -= Math.PI * 2;
-      } else if (a1 < a0) {
-        a1 += Math.PI * 2;
+      let sweep = end - start;
+      if (zSign > 0 && sweep > 0) sweep -= Math.PI * 2;
+      if (zSign < 0 && sweep < 0) sweep += Math.PI * 2;
+      const arc = new Mesh(
+        new RingGeometry(radius - 0.1, radius + 0.1, 96, 1, start, sweep),
+        new MeshBasicMaterial({ color: line, side: DoubleSide })
+      );
+      arc.rotation.x = Math.PI / 2;
+      arc.position.set(0, 0.036, zSign * HOOP_Z);
+      scene.add(arc);
+    }
+  }
+  function logoTexture(draw) {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, 512, 512);
+    draw(g);
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+  function addFloorLogo(scene, texture, x, z, size, yaw = 0) {
+    const mesh = new Mesh(
+      new PlaneGeometry(size, size),
+      new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false })
+    );
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.rotation.z = yaw;
+    mesh.position.set(x, 0.028, z);
+    scene.add(mesh);
+    return mesh;
+  }
+  var floorMarks = [];
+  function paintLogos(scene, homeTeam, awayTeam) {
+    for (const mark of floorMarks) scene.remove(mark);
+    floorMarks.length = 0;
+    const center = logoTexture((g) => {
+      g.fillStyle = "#1b3d63";
+      g.beginPath();
+      g.arc(256, 256, 230, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "#e4c36a";
+      g.lineWidth = 16;
+      g.stroke();
+      g.fillStyle = "#f7f1e3";
+      g.font = "700 92px sans-serif";
+      g.textAlign = "center";
+      g.fillText("ATF", 256, 230);
+      g.fillStyle = "#e4c36a";
+      g.font = "700 36px sans-serif";
+      g.fillText("CROWN SERIES", 256, 300);
+    });
+    floorMarks.push(addFloorLogo(scene, center, 0, 0, 12));
+    const teamMark = (team) => logoTexture((g) => {
+      g.fillStyle = team.colors.primary;
+      g.beginPath();
+      g.arc(256, 256, 220, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = team.colors.accent;
+      g.lineWidth = 18;
+      g.stroke();
+      g.fillStyle = team.colors.ink;
+      g.textAlign = "center";
+      g.font = "700 54px sans-serif";
+      g.fillText(team.short, 256, 230);
+      g.font = "700 42px sans-serif";
+      g.fillText(team.jerseyFront || team.name, 256, 300);
+    });
+    if (homeTeam) floorMarks.push(addFloorLogo(scene, teamMark(homeTeam), 0, BASELINE - 9.5, 8.5));
+    if (awayTeam) floorMarks.push(addFloorLogo(scene, teamMark(awayTeam), 0, -(BASELINE - 9.5), 8.5, Math.PI));
+  }
+  function buildCrowd(scene) {
+    const seats = [];
+    const addSeat = (x, y, z, yaw, row, col) => {
+      if ((col + row) % 11 === 0) return;
+      seats.push([x, y, z, yaw, row, col]);
+    };
+    for (let row = 0; row < 10; row++) {
+      const y = 1.55 + row * 1.02;
+      for (let i = 0; i < 32; i++) {
+        const x = -42 + i * 2.7;
+        addSeat(x, y, BASELINE + 9.5 + row * 2.05, 0, row, i);
+        addSeat(x, y, -(BASELINE + 9.5 + row * 2.05), Math.PI, row, i + 3);
       }
-      const steps = 48;
-      for (let i = 0; i < steps; i++) {
-        const t0 = a0 + (a1 - a0) * (i / steps);
-        const t1 = a0 + (a1 - a0) * ((i + 1) / steps);
-        addSegment(
-          scene,
-          Math.cos(t0) * radius,
-          zSign * HOOP_Z + Math.sin(t0) * radius,
-          Math.cos(t1) * radius,
-          zSign * HOOP_Z + Math.sin(t1) * radius,
-          0.16
-        );
+      for (let i = 0; i < 40; i++) {
+        const z = -54 + i * 2.75;
+        addSeat(COURT_W / 2 + 11.6 + row * 2, y, z, -Math.PI / 2, row, i);
+        addSeat(-(COURT_W / 2 + 11.6 + row * 2), y, z, Math.PI / 2, row, i + 5);
       }
     }
+    for (let row = 0; row < 6; row++) {
+      const y = 13.6 + row * 1.12;
+      for (let i = 0; i < 36; i++) {
+        const x = -48 + i * 2.75;
+        addSeat(x, y, BASELINE + 23.2 + row * 2.1, 0, row + 10, i);
+        addSeat(x, y, -(BASELINE + 23.2 + row * 2.1), Math.PI, row + 10, i + 2);
+      }
+      for (let i = 0; i < 44; i++) {
+        const z = -58 + i * 2.7;
+        addSeat(COURT_W / 2 + 25.2 + row * 2.05, y, z, -Math.PI / 2, row + 10, i);
+        addSeat(-(COURT_W / 2 + 25.2 + row * 2.05), y, z, Math.PI / 2, row + 10, i + 4);
+      }
+    }
+    const torsoGeo = new CapsuleGeometry(0.22, 0.38, 4, 8);
+    const headGeo = new SphereGeometry(0.16, 10, 8);
+    const legGeo = new CapsuleGeometry(0.07, 0.28, 3, 6);
+    const hairGeo = new SphereGeometry(0.17, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    const cloth = new MeshStandardMaterial({ roughness: 0.74 });
+    const skinMat = new MeshStandardMaterial({ roughness: 0.62 });
+    const hairMat = new MeshStandardMaterial({ roughness: 0.8 });
+    const torsos = new InstancedMesh(torsoGeo, cloth, seats.length);
+    const heads = new InstancedMesh(headGeo, skinMat, seats.length);
+    const legs = new InstancedMesh(legGeo, cloth, seats.length);
+    const hairs = new InstancedMesh(hairGeo, hairMat, seats.length);
+    const dummy = new Object3D();
+    const shirts = [9248557, 1924968, 12886362, 15196630, 2373708, 7162418, 1785187, 4016696, 8007752, 14206882];
+    const skins = [15782580, 14726282, 13010498, 9262372, 7028516, 4861468, 14132596];
+    const hairsColors = [1708556, 3811352, 6965804, 2760728, 9070656, 1118481];
+    seats.forEach((seat, i) => {
+      const lean = (seat[4] * 3 + seat[5]) % 5 * 0.03;
+      dummy.position.set(seat[0], seat[1] + 0.62, seat[2]);
+      dummy.rotation.set(lean, seat[3], 0);
+      dummy.scale.set(0.92 + i % 5 * 0.03, 0.94 + i % 4 * 0.04, 0.9);
+      dummy.updateMatrix();
+      torsos.setMatrixAt(i, dummy.matrix);
+      torsos.setColorAt(i, new Color(shirts[(seat[4] * 7 + seat[5] * 3) % shirts.length]));
+      dummy.position.y = seat[1] + 1.08;
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      heads.setMatrixAt(i, dummy.matrix);
+      heads.setColorAt(i, new Color(skins[(seat[5] * 5 + seat[4]) % skins.length]));
+      dummy.position.y = seat[1] + 1.16;
+      dummy.updateMatrix();
+      hairs.setMatrixAt(i, dummy.matrix);
+      hairs.setColorAt(i, new Color(hairsColors[(seat[4] + seat[5] * 2) % hairsColors.length]));
+      dummy.position.set(seat[0], seat[1] + 0.28, seat[2]);
+      dummy.rotation.set(-1.15, seat[3], 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      legs.setMatrixAt(i, dummy.matrix);
+      legs.setColorAt(i, new Color(1844272));
+    });
+    for (const mesh of [torsos, heads, legs, hairs]) {
+      mesh.instanceColor.needsUpdate = true;
+      mesh.castShadow = false;
+      scene.add(mesh);
+    }
+    return { torsos, heads, legs, hairs, seats };
+  }
+  function buildBenches(scene) {
+    const wood = new MeshStandardMaterial({ color: 7031338, roughness: 0.62 });
+    const pad = new MeshStandardMaterial({ color: 1785187, roughness: 0.55 });
+    const seats = { home: [], away: [] };
+    const place = (side, z0) => {
+      const x = -(COURT_W / 2 + 7.2);
+      const bench = new Mesh(new BoxGeometry(1.5, 0.18, 16), wood);
+      bench.position.set(x, 1.15, z0);
+      bench.castShadow = true;
+      bench.receiveShadow = true;
+      scene.add(bench);
+      const cushion = new Mesh(new BoxGeometry(1.35, 0.1, 15.4), pad);
+      cushion.position.set(x, 1.28, z0);
+      scene.add(cushion);
+      const back = new Mesh(new BoxGeometry(0.12, 1.1, 16), wood);
+      back.position.set(x - 0.7, 1.7, z0);
+      scene.add(back);
+      for (let i = 0; i < 4; i++) seats[side].push({ x: x + 0.15, z: z0 - 5.4 + i * 3.4 });
+    };
+    place("home", -16);
+    place("away", 16);
+    return seats;
   }
   function buildArena(scene) {
     const railMat = new MeshStandardMaterial({ color: 12886362, roughness: 0.42, metalness: 0.28 });
@@ -30767,53 +31865,6 @@ void main() {
       standBlock(COURT_W / 2 + 24.5 + row * 2.15, 0, 1.9, 142, y, 0.46, mat);
       standBlock(-(COURT_W / 2 + 24.5 + row * 2.15), 0, 1.9, 142, y, 0.46, mat);
     }
-    const crowdMap = crowdTexture();
-    const crowdMat = new MeshStandardMaterial({ map: crowdMap, roughness: 0.9 });
-    const upperCrowd = new Mesh(new PlaneGeometry(108, 12.5), crowdMat);
-    upperCrowd.position.set(0, 17.4, BASELINE + 28.2);
-    scene.add(upperCrowd);
-    const upperCrowd2 = upperCrowd.clone();
-    upperCrowd2.position.z = -(BASELINE + 28.2);
-    upperCrowd2.rotation.y = Math.PI;
-    scene.add(upperCrowd2);
-    const upperSide = new Mesh(new PlaneGeometry(146, 12.5), crowdMat);
-    upperSide.position.set(COURT_W / 2 + 30.4, 17.4, 0);
-    upperSide.rotation.y = -Math.PI / 2;
-    scene.add(upperSide);
-    const upperSide2 = upperSide.clone();
-    upperSide2.position.x = -(COURT_W / 2 + 30.4);
-    upperSide2.rotation.y = Math.PI / 2;
-    scene.add(upperSide2);
-    const highCrowd = new Mesh(new PlaneGeometry(112, 12), crowdMat);
-    highCrowd.position.set(0, 24.2, BASELINE + 32.4);
-    scene.add(highCrowd);
-    const highCrowd2 = highCrowd.clone();
-    highCrowd2.position.z = -(BASELINE + 32.4);
-    highCrowd2.rotation.y = Math.PI;
-    scene.add(highCrowd2);
-    const highSide = new Mesh(new PlaneGeometry(150, 12), crowdMat);
-    highSide.position.set(COURT_W / 2 + 34.2, 24.2, 0);
-    highSide.rotation.y = -Math.PI / 2;
-    scene.add(highSide);
-    const highSide2 = highSide.clone();
-    highSide2.position.x = -(COURT_W / 2 + 34.2);
-    highSide2.rotation.y = Math.PI / 2;
-    scene.add(highSide2);
-    const baselineCrowd = new Mesh(new PlaneGeometry(90, 16), crowdMat);
-    baselineCrowd.position.set(0, 9.2, BASELINE + 16.4);
-    scene.add(baselineCrowd);
-    const baselineCrowd2 = baselineCrowd.clone();
-    baselineCrowd2.position.z = -(BASELINE + 16.4);
-    baselineCrowd2.rotation.y = Math.PI;
-    scene.add(baselineCrowd2);
-    const sidelineCrowd = new Mesh(new PlaneGeometry(124, 16), crowdMat);
-    sidelineCrowd.position.set(COURT_W / 2 + 18.6, 9.2, 0);
-    sidelineCrowd.rotation.y = -Math.PI / 2;
-    scene.add(sidelineCrowd);
-    const sidelineCrowd2 = sidelineCrowd.clone();
-    sidelineCrowd2.position.x = -(COURT_W / 2 + 18.6);
-    sidelineCrowd2.rotation.y = Math.PI / 2;
-    scene.add(sidelineCrowd2);
     const fasciaMat = new MeshStandardMaterial({ color: 5073024, roughness: 0.66 });
     const bowlFill = new MeshStandardMaterial({ color: 3428458, roughness: 0.86, side: DoubleSide });
     const fillBack = new Mesh(new PlaneGeometry(168, 42), bowlFill);
@@ -30837,17 +31888,58 @@ void main() {
     const fascia2 = fascia.clone();
     fascia2.position.z = -(BASELINE + 17.2);
     scene.add(fascia2);
-    const lampMat = new MeshStandardMaterial({ color: 16775402, emissive: 16774098, emissiveIntensity: 1.15 });
-    for (const [x, z] of [[-22, 18], [22, 18], [-22, -18], [22, -18], [0, 0], [-22, 0], [22, 0]]) {
-      const lamp = new Mesh(new BoxGeometry(5.2, 0.22, 1.6), lampMat);
-      lamp.position.set(x, 28.4, z);
+    const lampMat = new MeshStandardMaterial({ color: 16775402, emissive: 16774098, emissiveIntensity: 1.35 });
+    for (const [x, z] of [[-28, 24], [28, 24], [-28, -24], [28, -24], [0, 0], [-28, 0], [28, 0], [0, 24], [0, -24]]) {
+      const lamp = new Mesh(new BoxGeometry(6.4, 0.28, 1.8), lampMat);
+      lamp.position.set(x, 29.2, z);
       scene.add(lamp);
+      const housing = new Mesh(new BoxGeometry(7.1, 0.5, 2.3), new MeshStandardMaterial({ color: 2766920, roughness: 0.55 }));
+      housing.position.set(x, 29.55, z);
+      scene.add(housing);
+    }
+    const ribbonMat = new MeshStandardMaterial({ color: 1785187, emissive: 1454672, emissiveIntensity: 0.45, roughness: 0.4 });
+    const ribbon = new Mesh(new BoxGeometry(42, 1.15, 0.18), ribbonMat);
+    ribbon.position.set(0, 1.7, BASELINE + 6.4);
+    scene.add(ribbon);
+    const ribbon2 = ribbon.clone();
+    ribbon2.position.z = -(BASELINE + 6.4);
+    scene.add(ribbon2);
+    const table = new Mesh(new BoxGeometry(2.2, 1.05, 14), new MeshStandardMaterial({ color: 1714230, roughness: 0.5 }));
+    table.position.set(COURT_W / 2 + 4.6, 0.7, 0);
+    table.castShadow = true;
+    scene.add(table);
+    const bannerMat = new MeshStandardMaterial({ color: 9247272, roughness: 0.62, side: DoubleSide });
+    const bannerMat2 = new MeshStandardMaterial({ color: 1336934, roughness: 0.62, side: DoubleSide });
+    for (let i = 0; i < 4; i++) {
+      const banner = new Mesh(new PlaneGeometry(3.2, 7.2), i % 2 ? bannerMat2 : bannerMat);
+      banner.position.set(-18 + i * 12, 24.5, BASELINE + 33.5);
+      scene.add(banner);
+      const bannerB = banner.clone();
+      bannerB.position.z = -(BASELINE + 33.5);
+      bannerB.rotation.y = Math.PI;
+      scene.add(bannerB);
+    }
+    const tunnelMat = new MeshStandardMaterial({ color: 1054238, roughness: 0.7 });
+    const tunnelTrim = new MeshStandardMaterial({ color: 12886362, roughness: 0.4 });
+    for (const [x, z, yaw] of [
+      [-18, BASELINE + 8.2, 0],
+      [18, BASELINE + 8.2, 0],
+      [-18, -(BASELINE + 8.2), Math.PI],
+      [18, -(BASELINE + 8.2), Math.PI]
+    ]) {
+      const mouth = new Mesh(new BoxGeometry(5.4, 4.2, 1.2), tunnelMat);
+      mouth.position.set(x, 2.2, z);
+      mouth.rotation.y = yaw;
+      scene.add(mouth);
+      const lintel = new Mesh(new BoxGeometry(5.8, 0.28, 1.4), tunnelTrim);
+      lintel.position.set(x, 4.4, z);
+      scene.add(lintel);
     }
   }
   function createCourt(canvas, labelRoot, options = {}) {
     if (labelRoot) labelRoot.replaceChildren();
     const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
     renderer.outputColorSpace = SRGBColorSpace;
@@ -30857,7 +31949,8 @@ void main() {
     scene.background = new Color(4019824);
     scene.fog = new Fog(4019824, 260, 460);
     const camera = new PerspectiveCamera(32, 1, 0.1, 400);
-    camera.position.set(28.2, 2.9, -3.2);
+    camera.fov = 34;
+    camera.position.set(COURT_W / 2 + 8.6, 6.15, -3.2);
     camera.lookAt(0, 3.4, 0);
     scene.add(new HemisphereLight(16775406, 12886128, 1.28));
     scene.add(new AmbientLight(16774890, 0.46));
@@ -30865,6 +31958,7 @@ void main() {
     key.position.set(16, 38, 10);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
+    key.shadow.radius = 2.4;
     key.shadow.camera.near = 4;
     key.shadow.camera.far = 100;
     key.shadow.camera.left = -42;
@@ -30884,7 +31978,7 @@ void main() {
     scene.add(courtGlow.target);
     const floor = new Mesh(
       new PlaneGeometry(COURT_W + 18, COURT_L + 16),
-      new MeshStandardMaterial({ map: woodTexture(), roughness: 0.48, metalness: 0.04 })
+      new MeshStandardMaterial({ map: woodTexture(), roughness: 0.38, metalness: 0.02 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
@@ -30898,13 +31992,49 @@ void main() {
     apron.receiveShadow = true;
     scene.add(apron);
     paintCourt(scene);
+    paintLogos(scene, null, null);
     buildArena(scene);
+    const crowd = buildCrowd(scene);
+    const benches = buildBenches(scene);
+    const ballBoys = { 1: makeBallBoy(1), "-1": makeBallBoy(-1) };
+    scene.add(ballBoys[1], ballBoys[-1]);
+    let crowdCheer = 0;
+    let crowdKind = "";
+    const crowdDummy = new Object3D();
+    function reactCrowd(kind) {
+      crowdKind = kind || "make";
+      crowdCheer = kind === "dunk" || kind === "block" || kind === "deep" ? 2.8 : 1.8;
+    }
+    function updateCrowd(dt, t) {
+      if (!crowd || crowdCheer <= 0) return;
+      crowdCheer = Math.max(0, crowdCheer - dt);
+      const wave = Math.sin(Math.min(1, crowdCheer) * Math.PI);
+      const lift = wave * (crowdKind === "dunk" || crowdKind === "block" ? 0.55 : 0.32);
+      crowd.seats.forEach((seat, i) => {
+        if (i % 3 === 2 && crowdKind !== "dunk") return;
+        crowdDummy.position.set(seat[0], seat[1] + 0.62 + lift, seat[2]);
+        crowdDummy.rotation.set(0, seat[3], 0);
+        crowdDummy.scale.set(0.96, 1.02 + lift * 0.35, 0.94);
+        crowdDummy.updateMatrix();
+        crowd.torsos.setMatrixAt(i, crowdDummy.matrix);
+        crowdDummy.position.y = seat[1] + 1.08 + lift;
+        crowdDummy.scale.set(1, 1, 1);
+        crowdDummy.updateMatrix();
+        crowd.heads.setMatrixAt(i, crowdDummy.matrix);
+        crowdDummy.position.y = seat[1] + 1.16 + lift;
+        crowdDummy.updateMatrix();
+        crowd.hairs.setMatrixAt(i, crowdDummy.matrix);
+      });
+      crowd.torsos.instanceMatrix.needsUpdate = true;
+      crowd.heads.instanceMatrix.needsUpdate = true;
+      crowd.hairs.instanceMatrix.needsUpdate = true;
+      void t;
+    }
     const ball = new Mesh(
-      new SphereGeometry(0.4, 20, 16),
-      new MeshStandardMaterial({ map: ballTexture(), roughness: 0.38, emissive: 6957576, emissiveIntensity: 0.18 })
+      new SphereGeometry(BALL_RADIUS, 36, 28),
+      new MeshStandardMaterial({ map: ballTexture(), roughness: 0.7, metalness: 0.02 })
     );
     ball.castShadow = true;
-    ball.scale.setScalar(1.18);
     ball.position.set(0, 4, 0);
     scene.add(ball);
     let home = null;
@@ -30923,10 +32053,13 @@ void main() {
     let camSide = 1;
     let camSideHold = 0;
     let ballMode = "free";
+    let ballGuide = null;
     let dribbleOwner = null;
     let attackDir = 1;
     let pausedFn = () => false;
     let speedFn = () => 1;
+    let liveEvent = null;
+    let rimReached = false;
     const clock = new Clock();
     let animTime = 0;
     const look = new Vector3();
@@ -30951,38 +32084,85 @@ void main() {
       }
       for (const p of homeTeam.players) {
         const fig = makePlayer(homeTeam, p);
+        fig.userData.side = "home";
         figures.set(p.id, fig);
         scene.add(fig);
       }
       for (const p of awayTeam.players) {
         const fig = makePlayer(awayTeam, p);
+        fig.userData.side = "away";
         figures.set(p.id, fig);
         scene.add(fig);
       }
+      paintLogos(scene, homeTeam, awayTeam);
+      liveEvent = null;
+      applyLineup(null, true);
       parkPlayers(true);
+    }
+    function lineupIds(team, event) {
+      var _a;
+      const side = team === home ? "home" : "away";
+      if ((_a = event == null ? void 0 : event.lineup) == null ? void 0 : _a[side]) return event.lineup[side];
+      return team.players.filter((p) => p.starter).map((p) => p.id);
+    }
+    function applyLineup(event, snap = false) {
+      if (!home || !away) return;
+      const homeOn = new Set(lineupIds(home, event));
+      const awayOn = new Set(lineupIds(away, event));
+      const benchIndex = { home: 0, away: 0 };
+      for (const fig of figures.values()) {
+        const side = fig.userData.side;
+        const on = side === "home" ? homeOn.has(fig.userData.player.id) : awayOn.has(fig.userData.player.id);
+        fig.userData.sitting = !on;
+        fig.visible = true;
+        if (!on) {
+          const seat = benches[side][benchIndex[side]++] || benches[side][0];
+          if (snap) fig.position.set(seat.x, 0.42, seat.z);
+          fig.userData.tx = seat.x;
+          fig.userData.tz = seat.z;
+          fig.userData.pose = "sit";
+          fig.userData.faceYaw = Math.PI / 2;
+          if (snap) fig.rotation.y = Math.PI / 2;
+        } else if (fig.userData.pose === "sit") {
+          fig.userData.pose = "run";
+        }
+      }
+    }
+    function onCourtId(team, event, pos) {
+      var _a;
+      const ids = lineupIds(team, event);
+      const match = ids.map((id) => team.players.find((p) => p.id === id)).find((p) => p && (!pos || p.pos === pos));
+      return (_a = match || team.players.find((p) => p.id === ids[0])) == null ? void 0 : _a.id;
     }
     function attackSign(event) {
       return event.attackPositiveZ ? 1 : -1;
     }
-    function spots(team, offense, sign) {
-      const baseZ = offense ? sign * 20 : sign * 26;
-      const layout = [
-        [0, baseZ + (offense ? -6 : 3) * sign],
-        [-13, baseZ + 2 * sign],
-        [13, baseZ + 2 * sign],
-        [-7, baseZ - 7 * sign],
-        [7, baseZ - 6 * sign]
-      ];
-      return team.players.map((p, i) => ({
-        id: p.id,
-        x: layout[i][0],
-        z: layout[i][1]
-      }));
+    function spots(team, offense, sign, event = liveEvent) {
+      const hoop = sign * HOOP_Z;
+      const players = lineupIds(team, event).map((id) => team.players.find((p) => p.id === id)).filter(Boolean);
+      const offenseSpot = {
+        PG: [0.4, hoop - sign * 26.5],
+        SG: [-19.2, hoop - sign * 16.5],
+        SF: [19.2, hoop - sign * 16.5],
+        PF: [-22.6, sign * (BASELINE - 7.2)],
+        C: [4.8, hoop - sign * 5.2]
+      };
+      const defenseSpot = {
+        PG: [0.2, hoop - sign * 22.5],
+        SG: [-16.4, hoop - sign * 14.2],
+        SF: [16.4, hoop - sign * 14.2],
+        PF: [-18.5, sign * (BASELINE - 10)],
+        C: [3.2, hoop - sign * 7.4]
+      };
+      return players.map((p) => {
+        const spot = (offense ? offenseSpot : defenseSpot)[p.pos] || [0, hoop - sign * 18];
+        return { id: p.id, x: spot[0], z: spot[1] };
+      });
     }
     function parkPlayers(instant = false) {
       if (!home) return;
-      const homeSpots = spots(home, true, 1);
-      const awaySpots = spots(away, false, 1);
+      const homeSpots = spots(home, true, 1, liveEvent);
+      const awaySpots = spots(away, false, 1, liveEvent);
       for (const s of [...homeSpots, ...awaySpots]) {
         const fig = figures.get(s.id);
         if (!fig) continue;
@@ -30999,11 +32179,12 @@ void main() {
     function setPose(fig, pose) {
       if (fig) fig.userData.pose = pose;
     }
-    function setCamera(mode) {
-      cameraMode = mode || "sideline";
+    function setCamera() {
+      cameraMode = "sideline";
     }
     function setCameraOption() {
       cameraOption = "b";
+      if (cameraOption === "b") camera.fov = CAM_FOV;
     }
     function setPaused(fn) {
       pausedFn = typeof fn === "function" ? fn : () => false;
@@ -31084,136 +32265,25 @@ void main() {
       }
       return false;
     }
+    const CAM_SIDE = 1;
+    const CAM_OUTSIDE = 8.6;
+    const CAM_X = CAM_SIDE * (COURT_W / 2 + CAM_OUTSIDE);
+    const CAM_Y = 6.15;
+    const CAM_FOV = 34;
     function applyCamera(dt) {
-      const narrow = camera.aspect < 1.05;
-      const raised = cameraOption === "b";
-      const shooting = Boolean(shotAnchor) || ball.position.y > 6.6 || cameraMode === "tight";
-      const handler = ballHandler();
-      const focusFig = shotAnchor || handler;
-      const opening = !handler && Math.hypot(ball.position.x, ball.position.z) < 8;
-      const chestY = (focusFig ? focusFig.position.y : 0) + 4.15;
-      const camY = raised ? narrow ? 5.65 : 6.15 : narrow ? 2.15 : 2.05;
-      const subjectX = focusFig ? focusFig.position.x : ball.position.x;
-      camSide = 1;
-      camSideHold = 0;
-      const nearSide = Math.abs(subjectX) > 10 && Math.sign(subjectX) === camSide;
-      let outside = opening ? 6.2 : nearSide ? 6.4 : shooting ? narrow ? 3.8 : 3 : narrow ? 5 : 4.2;
-      const sideX = (side) => side * (COURT_W / 2 + outside);
-      const focusZ = shooting ? ball.position.z : focusFig ? focusFig.position.z * 0.28 + ball.position.z * 0.72 : ball.position.z;
-      const anchorZ = MathUtils.clamp(focusZ, -43.2, 43.2);
-      const blockedFrom = (side, z, distOut) => {
-        const x = side * (COURT_W / 2 + distOut);
-        const ballHit = sightBlocked(x, camY, z, ball.position.x, Math.max(1.2, ball.position.y), ball.position.z, null);
-        const bodyHit = focusFig ? sightBlocked(x, camY, z, focusFig.position.x, chestY, focusFig.position.z, focusFig) : false;
-        return ballHit || bodyHit;
-      };
-      let targetZ = anchorZ;
-      let sidelineX = sideX(camSide);
-      for (let step = 0; step < 6; step++) {
-        const hidden = blockedFrom(camSide, targetZ, outside) || ballOccluded(sidelineX, camY, targetZ);
-        if (!hidden) break;
-        const nudge = step % 2 === 0 ? 2.4 : -2.4;
-        const alt = MathUtils.clamp(anchorZ + nudge, anchorZ - 3.6, anchorZ + 3.6);
-        if (!blockedFrom(camSide, alt, outside) && !ballOccluded(sideX(camSide), camY, alt)) {
-          targetZ = alt;
-          break;
-        }
-        outside = Math.min(shooting ? 5.2 : 8.2, outside + 1.05);
-        sidelineX = sideX(camSide);
-      }
-      targetZ = MathUtils.clamp(targetZ, anchorZ - 3.6, anchorZ + 3.6);
-      if ((shooting || Math.abs(ball.position.z) > 36) && Math.abs(ball.position.z) > 32) {
-        const towardMid = ball.position.z > 0 ? -1 : 1;
-        targetZ = MathUtils.clamp(ball.position.z + towardMid * 9.2, -40.5, 40.5);
-      }
-      for (let step = 0; step < 5; step++) {
-        const x = sideX(camSide);
-        let nearest = 99;
-        for (const fig of figures.values()) {
-          nearest = Math.min(nearest, Math.hypot(fig.position.x - x, fig.position.z - targetZ));
-        }
-        if (nearest >= (narrow ? 8.6 : 9.6)) break;
-        outside = Math.min(shooting ? 5.4 : 8.4, outside + 0.8);
-        if (outside >= (shooting ? 5.4 : 8.4)) break;
-      }
-      sidelineX = sideX(camSide);
-      const blockedNow = blockedFrom(camSide, camera.position.z, outside);
-      const zFollow = dt <= 0 ? 1 : 1 - Math.exp(-dt * (blockedNow || shooting ? 7 : 4.5));
-      camZ += (targetZ - camZ) * zFollow;
-      let lookX = ball.position.x;
-      let lookZ = ball.position.z;
-      let lookY = shooting ? 4.2 : 3.55;
-      if (focusFig && !shooting) {
-        lookX = ball.position.x * 0.78 + focusFig.position.x * 0.22;
-        lookZ = ball.position.z * 0.78 + focusFig.position.z * 0.22;
-      } else if (shooting) {
-        const shooterX = focusFig ? focusFig.position.x : ball.position.x;
-        const shooterZ = focusFig ? focusFig.position.z : ball.position.z;
-        const gap = Math.hypot(ball.position.x - shooterX, ball.position.z - shooterZ);
-        const atRim = Math.abs(ball.position.z) > 36 && gap > 8;
-        const ballWeight = atRim ? 0.72 : gap > 10 ? 0.48 : 0.4;
-        lookX = ball.position.x * ballWeight + shooterX * (1 - ballWeight);
-        lookZ = ball.position.z * ballWeight + shooterZ * (1 - ballWeight);
-        lookZ = lookZ * (narrow ? 0.4 : 0.52) + attackDir * HOOP_Z * (narrow ? 0.6 : 0.48);
-        lookX = lookX * (narrow ? 0.55 : 0.72);
-        const shooterChest = (focusFig ? focusFig.position.y : 0) + 4.3;
-        lookY = atRim ? MathUtils.clamp(ball.position.y * 0.35 + 4.2, 5.2, 7.4) : MathUtils.clamp(shooterChest * 0.62 + ball.position.y * 0.28, 3.8, 6.2);
-        if (ball.position.y > 8) lookY = Math.max(lookY, Math.min(ball.position.y * 0.62, raised ? 8.6 : 7.6));
-      }
-      if (raised && shooting) lookY = Math.max(lookY, 4.2);
-      if (raised && !shooting) lookY = Math.min(lookY, 2.7);
-      if (narrow && !raised && !shooting) lookY = Math.min(lookY, 2.15);
-      const dist = Math.max(8, Math.hypot(sidelineX - lookX, camY - lookY, camZ - lookZ));
-      const wantHeight = opening ? 13.2 : shooting ? narrow ? 11.4 : 10.6 : narrow ? 10.4 : 9.4;
-      const minFov = opening ? 24 : shooting ? narrow ? 24 : 22 : narrow ? 23 : 21;
-      const maxFov = opening ? 32 : shooting ? narrow ? 52 : 36 : narrow ? 29 : 27;
-      camera.fov = MathUtils.clamp(
-        MathUtils.radToDeg(2 * Math.atan(wantHeight * 0.5 / dist)),
-        minFov,
-        maxFov
-      );
-      desired.set(sidelineX, camY, camZ);
-      look.set(lookX, lookY, lookZ);
-      const heldPos = camera.position.clone();
-      const heldQuat = camera.quaternion.clone();
-      const fovBefore = camera.fov;
-      camera.position.copy(desired);
-      camera.lookAt(look);
+      camSide = CAM_SIDE;
+      const targetZ = MathUtils.clamp(ball.position.z, -38, 38);
+      const follow = dt <= 0 ? 1 : 1 - Math.exp(-dt * 3.4);
+      camZ += (targetZ - camZ) * follow;
+      camera.fov = CAM_FOV;
       camera.updateProjectionMatrix();
-      camera.updateMatrixWorld(true);
-      const inFrame = (point, pad) => {
-        const p = point.clone().project(camera);
-        return p.z < 1 && Math.abs(p.x) < pad && Math.abs(p.y) < pad;
-      };
-      const chest = focusFig ? new Vector3(focusFig.position.x, chestY, focusFig.position.z) : ball.position;
-      const feet = focusFig ? new Vector3(focusFig.position.x, focusFig.position.y + 0.4, focusFig.position.z) : ball.position;
-      const head = focusFig ? new Vector3(focusFig.position.x, focusFig.position.y + (focusFig.userData.heightFt || 6.6), focusFig.position.z) : ball.position;
-      const shooterNearBall = focusFig ? Math.hypot(ball.position.x - focusFig.position.x, ball.position.z - focusFig.position.z) < 14 : false;
-      const rimPoint = new Vector3(0, 10.05, attackDir * HOOP_Z);
-      const boardPoint = new Vector3(0, 13.15, attackDir * (HOOP_Z + 1.15));
-      const rimPad = narrow ? 0.74 : 0.84;
-      const subjectsFit = () => shooting ? inFrame(ball.position, 0.86) && inFrame(rimPoint, rimPad) && inFrame(boardPoint, narrow ? 0.82 : 0.9) && (!shooterNearBall || inFrame(chest, 0.9) && inFrame(head, 0.92) && inFrame(feet, 0.96)) : inFrame(ball.position, 0.8) && inFrame(chest, 0.88) && inFrame(feet, 0.94) && inFrame(head, 0.92);
-      for (let i = 0; i < 8 && !subjectsFit(); i++) {
-        camera.fov = Math.min(maxFov, camera.fov + 1.25);
-        camera.updateProjectionMatrix();
-        camera.updateMatrixWorld(true);
-      }
-      if (!subjectsFit()) {
-        desired.x = sidelineX + Math.sign(sidelineX || 1) * (shooting ? 2.2 : 1.4);
-        camera.position.copy(desired);
-        camera.lookAt(look);
-        camera.fov = maxFov;
-        camera.updateProjectionMatrix();
-        camera.updateMatrixWorld(true);
-      }
-      const fittedFov = camera.fov;
-      camera.position.copy(heldPos);
-      camera.quaternion.copy(heldQuat);
-      camera.fov = dt <= 0 ? fittedFov : fovBefore + (fittedFov - fovBefore) * (1 - Math.exp(-dt * 4.5));
-      camera.updateProjectionMatrix();
-      const follow = dt <= 0 ? 1 : 1 - Math.exp(-dt * 5.5);
-      camera.position.lerp(desired, follow);
-      focus.lerp(look, dt <= 0 ? 1 : 1 - Math.exp(-dt * 7));
+      desired.set(CAM_X, CAM_Y, camZ);
+      look.set(ball.position.x * 0.35, 3.7, ball.position.z);
+      const posFollow = dt <= 0 ? 1 : 1 - Math.exp(-dt * 4.2);
+      camera.position.lerp(desired, posFollow);
+      camera.position.x = CAM_X;
+      camera.position.y = CAM_Y;
+      focus.lerp(look, dt <= 0 ? 1 : 1 - Math.exp(-dt * 5));
       camera.lookAt(focus);
     }
     function resize() {
@@ -31228,8 +32298,23 @@ void main() {
       return current + (target - current) * (1 - Math.exp(-dt * rate));
     }
     function animateLimbs(fig, dt, t) {
-      var _a;
+      var _a, _b;
       const data = fig.userData;
+      if (data.sitting || data.pose === "sit") {
+        data.legL.rotation.x = ease(data.legL.rotation.x, -1.28, dt, 10);
+        data.legR.rotation.x = ease(data.legR.rotation.x, -1.28, dt, 10);
+        data.legL.userData.knee.rotation.x = ease(data.legL.userData.knee.rotation.x, 1.42, dt, 10);
+        data.legR.userData.knee.rotation.x = ease(data.legR.userData.knee.rotation.x, 1.42, dt, 10);
+        data.armL.rotation.x = ease(data.armL.rotation.x, -0.18, dt, 10);
+        data.armR.rotation.x = ease(data.armR.rotation.x, -0.18, dt, 10);
+        data.armL.userData.elbow.rotation.x = ease(data.armL.userData.elbow.rotation.x, -0.7, dt, 10);
+        data.armR.userData.elbow.rotation.x = ease(data.armR.userData.elbow.rotation.x, -0.7, dt, 10);
+        data.hips.position.y = ease(data.hips.position.y, (data.hipY || 3.4) - 0.72, dt, 8);
+        fig.position.y = 0.42;
+        fig.rotation.y = (_a = data.faceYaw) != null ? _a : Math.PI / 2;
+        return;
+      }
+      if (data.hipY) data.hips.position.y = ease(data.hips.position.y, data.hipY, dt, 8);
       const speed = data.moveSpeed || 0;
       const moving = speed > 0.38;
       const cadence = moving ? Math.min(13.4, Math.max(5.6, 4.6 + speed * 0.5)) : 1.6;
@@ -31255,10 +32340,11 @@ void main() {
         elbowL = -0.28;
         elbowR = -0.12;
       } else if (pose === "dribble") {
+        const dribble = Math.sin(t * 8.4);
         armL = -0.04 - swing * 0.24;
-        armR = -0.42 + Math.sin(t * 11.2) * 0.55;
+        armR = -0.42 + dribble * 0.55;
         elbowL = -0.72;
-        elbowR = -0.78 + Math.sin(t * 11.2) * 0.28;
+        elbowR = -0.78 + dribble * 0.28;
       } else if (pose === "pass") {
         armL = -1.22;
         armR = -1.34;
@@ -31273,12 +32359,11 @@ void main() {
       fig.position.y = bob + (data.jump || 0);
       const lean = moving ? 0.1 : pose === "dribble" ? 0.07 : pose === "shoot" ? -0.04 : 0;
       data.hips.rotation.x = ease(data.hips.rotation.x, lean, dt, 8);
-      let targetYaw = (_a = data.faceYaw) != null ? _a : fig.rotation.y;
+      let targetYaw = (_b = data.faceYaw) != null ? _b : fig.rotation.y;
       if (moving && Math.hypot(data.moveX || 0, data.moveZ || 0) > 4e-4) {
         targetYaw = Math.atan2(data.moveX, data.moveZ);
       } else if (dribbleOwner && data.player.id === dribbleOwner) {
-        const side = Math.sign(ball.position.x) || 1;
-        targetYaw = Math.atan2(side * 0.72, (attackDir * HOOP_Z - fig.position.z) * 0.28);
+        targetYaw = Math.atan2(0 - fig.position.x, attackDir * HOOP_Z - fig.position.z);
       }
       let yaw = fig.rotation.y;
       let delta = targetYaw - yaw;
@@ -31287,10 +32372,10 @@ void main() {
       fig.rotation.y = yaw + delta * Math.min(1, dt * 8);
     }
     function tick() {
-      var _a, _b;
+      var _a, _b, _c, _d;
       if (!running) return;
       raf = requestAnimationFrame(tick);
-      const rawDt = Math.min(0.5, clock.getDelta());
+      const rawDt = Math.min(0.25, clock.getDelta());
       const dt = pausedFn() ? 0 : rawDt * playbackRate();
       const parent = canvas.parentElement;
       if (parent && (parent.clientWidth !== renderer.domElement.clientWidth || parent.clientHeight !== renderer.domElement.clientHeight)) {
@@ -31309,8 +32394,12 @@ void main() {
           const fromX = fig.position.x;
           const fromZ = fig.position.z;
           if (dist > 1e-3) {
+            let stepZ = dz / dist * step;
+            if (fig.userData.pose === "dribble" && fig.userData.player.id === dribbleOwner && stepZ * attackDir < 0) {
+              stepZ = 0;
+            }
             fig.position.x += dx / dist * step;
-            fig.position.z += dz / dist * step;
+            fig.position.z += stepZ;
           }
           const moveX = fig.position.x - fromX;
           const moveZ = fig.position.z - fromZ;
@@ -31322,19 +32411,43 @@ void main() {
           }
           animateLimbs(fig, dt, t);
         }
+        for (const boy of [ballBoys[1], ballBoys[-1]]) {
+          const dx = ((_c = boy.userData.tx) != null ? _c : boy.position.x) - boy.position.x;
+          const dz = ((_d = boy.userData.tz) != null ? _d : boy.position.z) - boy.position.z;
+          const dist = Math.hypot(dx, dz);
+          const step = Math.min(dist, 14 * dt);
+          if (dist > 1e-3) {
+            boy.position.x += dx / dist * step;
+            boy.position.z += dz / dist * step;
+            boy.rotation.y = Math.atan2(dx, dz);
+          }
+        }
         if (ballMode === "dribble" && dribbleOwner) {
           const owner = figures.get(dribbleOwner);
           if (owner) {
-            const bounce = Math.abs(Math.sin(t * 11));
-            ball.position.set(
-              owner.position.x + Math.sin(owner.rotation.y) * 0.72 + Math.cos(owner.rotation.y) * 0.42,
-              0.42 + bounce * 1.85,
-              owner.position.z + Math.cos(owner.rotation.y) * 0.72 - Math.sin(owner.rotation.y) * 0.42
-            );
+            const hand = owner.userData.handR;
+            const hold = new Vector3();
+            if (hand) hand.getWorldPosition(hold);
+            else hold.set(owner.position.x, 3.2, owner.position.z);
+            const bounce = Math.abs(Math.sin(t * 8.4));
+            const radius = BALL_RADIUS;
+            const floor2 = radius;
+            const peak = Math.max(floor2 + 0.25, hold.y - radius);
+            const target = new Vector3(hold.x, floor2 + bounce * (peak - floor2), hold.z);
+            const gap = ball.position.distanceTo(target);
+            const reach = 38 * dt;
+            if (gap > reach) ball.position.lerp(target, reach / gap);
+            else ball.position.copy(target);
           }
+        } else if (ballMode === "guide" && ballGuide) {
+          const gap = ball.position.distanceTo(ballGuide);
+          const reach = 36 * dt;
+          if (gap > reach) ball.position.lerp(ballGuide, reach / gap);
+          else ball.position.copy(ballGuide);
         }
         ball.rotation.x += dt * 5;
         ball.rotation.z += dt * 2.4;
+        updateCrowd(dt, t);
         applyCamera(dt);
       } else {
         applyCamera(0);
@@ -31342,19 +32455,27 @@ void main() {
       renderer.render(scene, camera);
     }
     function lerpBall(from, to, u, arc = 0) {
+      ballMode = "free";
+      ballGuide = null;
       ball.position.lerpVectors(from, to, u);
       ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * arc;
+    }
+    function guideBall(x, y, z) {
+      ballMode = "guide";
+      dribbleOwner = null;
+      if (!ballGuide) ballGuide = new Vector3(x, y, z);
+      else ballGuide.set(x, y, z);
     }
     async function animate(duration, fn) {
       let elapsed = 0;
       let last = performance.now();
       return new Promise((resolve) => {
         const step = (now) => {
-          if (!pausedFn()) elapsed += (now - last) * playbackRate();
+          const delta = Math.min(250, now - last);
+          if (!pausedFn()) elapsed += delta * playbackRate();
           last = now;
           const u = Math.min(1, elapsed / Math.max(16, duration));
           fn(u, elapsed);
-          applyCamera(pausedFn() ? 0 : 0.016 * playbackRate());
           if (u < 1) requestAnimationFrame(step);
           else resolve();
         };
@@ -31363,40 +32484,114 @@ void main() {
     }
     function handPoint(fig, y = 4.4) {
       if (!fig) return new Vector3(0, y, 0);
+      const hand = fig.userData.handR || fig.userData.handL;
+      if (hand) {
+        const point = new Vector3();
+        hand.getWorldPosition(point);
+        if (point.y < 1) point.y = y;
+        return point;
+      }
       return new Vector3(
         fig.position.x + Math.sin(fig.rotation.y) * 0.7,
         y,
         fig.position.z + Math.cos(fig.rotation.y) * 0.7
       );
     }
+    function freezePlay() {
+      ballMode = "free";
+      dribbleOwner = null;
+      shotAnchor = null;
+      guideBall(ball.position.x, BALL_RADIUS, ball.position.z);
+      for (const boy of [ballBoys[1], ballBoys[-1]]) {
+        boy.userData.tx = boy.userData.homeX;
+        boy.userData.tz = boy.userData.homeZ;
+      }
+      for (const fig of figures.values()) {
+        fig.userData.jump = 0;
+        fig.userData.moveSpeed = 0;
+        if (fig.userData.sitting) {
+          fig.userData.pose = "sit";
+          continue;
+        }
+        fig.userData.tx = fig.position.x;
+        fig.userData.tz = fig.position.z;
+        fig.userData.pose = "idle";
+      }
+    }
+    function periodIsOver(event, nextEvent) {
+      var _a;
+      if (!event) return false;
+      if (event.type === "freethrow" && event.attempt < event.fta) return false;
+      if ((nextEvent == null ? void 0 : nextEvent.type) === "freethrow") return false;
+      if (((_a = event.clock) != null ? _a : 1) > 0.05) return false;
+      if (!nextEvent) return event.type === "period_end" || event.type === "game_end";
+      return nextEvent.type === "period_end" || nextEvent.type === "game_end" || nextEvent.type === "substitution" || nextEvent.period !== event.period;
+    }
     function holdBall(fig) {
       if (!fig) return;
       ballMode = "dribble";
+      ballGuide = null;
       dribbleOwner = fig.userData.player.id;
       fig.userData.pose = "dribble";
       shotAnchor = null;
     }
+    function retrieveMadeBall(scoredSign, inboundTeam, stopT, event) {
+      const boy = ballBoys[scoredSign > 0 ? 1 : -1];
+      const inbounder = figures.get(onCourtId(inboundTeam, event));
+      const hoopZ = scoredSign * HOOP_Z;
+      const baseZ = scoredSign * (BASELINE - 1.4);
+      const elapsed = Math.max(0, stopT);
+      ballMode = "free";
+      dribbleOwner = null;
+      shotAnchor = null;
+      if (inbounder) {
+        inbounder.userData.tx = 1.2;
+        inbounder.userData.tz = baseZ;
+        inbounder.userData.pose = "idle";
+        inbounder.userData.faceYaw = Math.atan2(0, -scoredSign);
+      }
+      if (elapsed < 1.5) {
+        guideBall(0.2, BALL_RADIUS, hoopZ - scoredSign * 0.3);
+        boy.userData.tx = 0.2;
+        boy.userData.tz = hoopZ - scoredSign * 0.3;
+        return;
+      }
+      if (elapsed < 2.1) {
+        guideBall(boy.position.x, 1.15, boy.position.z);
+        boy.userData.tx = 0.2;
+        boy.userData.tz = hoopZ - scoredSign * 0.3;
+        return;
+      }
+      boy.userData.tx = 1.2;
+      boy.userData.tz = baseZ;
+      const nearInbounder = inbounder && Math.hypot(boy.position.x - inbounder.position.x, boy.position.z - inbounder.position.z) < 2.2;
+      if (!nearInbounder || elapsed < 3.4) {
+        guideBall(boy.position.x, 1.2, boy.position.z);
+        return;
+      }
+      const hand = handPoint(inbounder, 3.4);
+      if (ball.position.distanceTo(hand) > 1.3) {
+        guideBall(hand.x, hand.y, hand.z);
+        return;
+      }
+      holdBall(inbounder);
+      boy.userData.tx = boy.userData.homeX;
+      boy.userData.tz = boy.userData.homeZ;
+    }
     function sendUnit(team, onOffense, sign, t = 0) {
-      for (const spot of spots(team, onOffense, sign)) {
+      for (const spot of spots(team, onOffense, sign, liveEvent)) {
         const fig = figures.get(spot.id);
         if (!fig) continue;
         fig.userData.homeX = spot.x;
         fig.userData.homeZ = spot.z;
-        fig.userData.tx = spot.x + Math.sin(t * 0.85 + spot.x) * 1.05;
-        fig.userData.tz = spot.z + Math.cos(t * 0.7 + spot.z) * 0.75;
+        fig.userData.tx = spot.x;
+        fig.userData.tz = spot.z;
         fig.userData.pose = "run";
         fig.userData.faceYaw = Math.atan2(-spot.x * 0.2, sign * HOOP_Z - spot.z);
       }
     }
-    function startBreakMotion(t) {
-      var _a, _b, _c, _d;
-      for (const fig of figures.values()) {
-        const hx = (_b = (_a = fig.userData.homeX) != null ? _a : fig.userData.tx) != null ? _b : fig.position.x;
-        const hz = (_d = (_c = fig.userData.homeZ) != null ? _c : fig.userData.tz) != null ? _d : fig.position.z;
-        fig.userData.tx = hx + Math.sin(t * 0.55 + hx) * 1.4;
-        fig.userData.tz = hz + Math.cos(t * 0.45 + hz) * 1.1;
-        fig.userData.pose = "run";
-      }
+    function startBreakMotion() {
+      freezePlay();
     }
     function shotFlightSeconds(event) {
       if (event.shotType === "dunk") return 0.55;
@@ -31404,8 +32599,209 @@ void main() {
       if (event.shotType === "three") return 1.05;
       return 0.85;
     }
+    function lineUpFreeThrow(event, offense, defense, sign, shooter, shooting = false) {
+      const standZ = sign * (BASELINE - 19.55);
+      const used = new Set(shooter ? [shooter.userData.player.id] : []);
+      const offIds = lineupIds(offense, event).filter((id) => !used.has(id));
+      const defIds = lineupIds(defense, event).filter((id) => !used.has(id));
+      const lane = [
+        { id: defIds[0], x: -9.15, dist: 7.1 },
+        { id: defIds[1], x: 9.15, dist: 7.1 },
+        { id: offIds[0], x: -9.15, dist: 10.3 },
+        { id: offIds[1], x: 9.15, dist: 10.3 },
+        { id: defIds[2], x: -9.15, dist: 13.5 },
+        { id: defIds[3], x: 9.15, dist: 13.5 }
+      ];
+      for (const slot of lane) {
+        if (!slot.id || used.has(slot.id)) continue;
+        const fig = figures.get(slot.id);
+        if (!fig) continue;
+        used.add(slot.id);
+        fig.userData.tx = slot.x;
+        fig.userData.tz = sign * (BASELINE - slot.dist);
+        fig.userData.pose = Math.hypot(fig.position.x - slot.x, fig.position.z - fig.userData.tz) > 1.2 ? "run" : "idle";
+        fig.userData.faceYaw = Math.atan2(0 - slot.x, sign * HOOP_Z - fig.userData.tz);
+      }
+      let extra = 0;
+      for (const id of [...offIds, ...defIds]) {
+        if (used.has(id)) continue;
+        const fig = figures.get(id);
+        if (!fig) continue;
+        used.add(id);
+        const side = extra % 2 === 0 ? -1 : 1;
+        fig.userData.tx = side * (15.5 + extra % 3);
+        fig.userData.tz = standZ - sign * (7.5 + extra % 2 * 2.2);
+        fig.userData.pose = "run";
+        fig.userData.faceYaw = Math.atan2(0 - fig.position.x, sign * HOOP_Z - fig.position.z);
+        extra += 1;
+      }
+      if (shooter) {
+        const away2 = Math.hypot(shooter.position.x, shooter.position.z - standZ);
+        shooter.userData.tx = 0;
+        shooter.userData.tz = standZ;
+        shooter.userData.faceYaw = Math.atan2(0 - shooter.position.x, sign * HOOP_Z - shooter.position.z);
+        if (shooting) {
+          shooter.userData.pose = "shoot";
+        } else {
+          shooter.userData.pose = away2 > 1.15 ? "run" : "dribble";
+        }
+      }
+      return standZ;
+    }
+    async function playFreeThrow(event, durationMs, nextEvent, offense, defense, sign) {
+      var _a;
+      const shooter = figures.get(event.shooterId);
+      const rebounder = figures.get(event.rebounderId);
+      const totalSec = Math.max(4.8, durationMs / 1e3);
+      const rim = new Vector3(0, 10.2, sign * HOOP_Z);
+      const missSide = ((event.index || 0) + (event.attempt || 1)) % 2 === 0 ? 1 : -1;
+      const miss = new Vector3(missSide * 0.92, 10.02, sign * (HOOP_Z - 0.28));
+      const flightLen = 1.2;
+      const resultLen = 0.7;
+      const latestStart = Math.max(2.2, totalSec - 0.75 - 0.55 - flightLen - resultLen - 0.35);
+      let phase = "";
+      let phaseFrom = ball.position.clone();
+      let dribbleAt = null;
+      let gatherAt = null;
+      let flightAt = null;
+      let resultAt = null;
+      const enter = (name) => {
+        if (phase === name) return;
+        phase = name;
+        phaseFrom = ball.position.clone();
+      };
+      setCamera("sideline");
+      rimReached = false;
+      lineUpFreeThrow(event, offense, defense, sign, shooter);
+      await animate(durationMs, (_u, elapsed) => {
+        var _a2;
+        const t = elapsed / 1e3;
+        const shooting = phase === "ftgather" || phase === "ftflight" || phase === "ftresult";
+        const standZ = lineUpFreeThrow(event, offense, defense, sign, shooter, shooting);
+        const atLine = Boolean(shooter && Math.hypot(shooter.position.x, shooter.position.z - standZ) < 1.35);
+        const hand = shooter ? handPoint(shooter, 3.6) : null;
+        const ballNear = Boolean(hand && ball.position.distanceTo(hand) < 1.7);
+        const ready = atLine && ballNear;
+        const mustShoot = t >= latestStart;
+        if (dribbleAt == null && !ready && !mustShoot) {
+          enter("ftwalk");
+          if (shooter && hand) guideBall(hand.x, Math.max(1.15, hand.y - 0.35), hand.z);
+          return;
+        }
+        if (dribbleAt == null) dribbleAt = t;
+        if (gatherAt == null) gatherAt = dribbleAt + 0.75;
+        if (flightAt == null) flightAt = gatherAt + 0.55;
+        if (t < gatherAt) {
+          enter("ftdribble");
+          if (shooter) {
+            holdBall(shooter);
+            shooter.userData.pose = atLine ? "dribble" : "run";
+            shooter.userData.tx = 0;
+            shooter.userData.tz = standZ;
+          }
+          return;
+        }
+        if (t < flightAt) {
+          enter("ftgather");
+          ballMode = "free";
+          dribbleOwner = null;
+          ballGuide = null;
+          if (shooter) {
+            shooter.userData.pose = "shoot";
+            shooter.userData.jump = Math.sin(Math.min(1, (t - gatherAt) / 0.55) * Math.PI) * 0.22;
+            shooter.userData.faceYaw = Math.atan2(0 - shooter.position.x, sign * HOOP_Z - shooter.position.z);
+          }
+          const release = shooter ? handPoint(shooter, 6.5) : new Vector3(0, 6.3, standZ);
+          release.y = Math.max(6.15, release.y);
+          lerpBall(phaseFrom, release, Math.min(1, (t - gatherAt) / 0.55), 0.2);
+          return;
+        }
+        if (t < flightAt + flightLen) {
+          enter("ftflight");
+          if (shooter) {
+            shooter.userData.pose = "shoot";
+            shooter.userData.jump = 0;
+          }
+          const u = Math.min(1, (t - flightAt) / flightLen);
+          lerpBall(phaseFrom, event.made ? rim : miss, u, 3.8);
+          return;
+        }
+        enter("ftresult");
+        rimReached = true;
+        if (shooter) {
+          shooter.userData.pose = "shoot";
+          shooter.userData.jump = 0;
+        }
+        if (resultAt == null) resultAt = t;
+        const since = t - resultAt;
+        if (event.made && since < resultLen) {
+          const drop = Math.min(1, since / 0.48);
+          ballMode = "free";
+          ballGuide = null;
+          dribbleOwner = null;
+          ball.position.lerp(
+            new Vector3(0.08, Math.max(BALL_RADIUS, 10.05 - drop * (10.05 - BALL_RADIUS)), sign * (HOOP_Z - 0.08)),
+            0.55
+          );
+          const hoop2 = sign > 0 ? hoopPos : hoopNeg;
+          if ((_a2 = hoop2 == null ? void 0 : hoop2.userData) == null ? void 0 : _a2.net) {
+            const flare = 1 + Math.sin(drop * Math.PI) * 0.2;
+            hoop2.userData.net.scale.set(flare, 1, flare);
+          }
+          reactCrowd("make");
+          return;
+        }
+        if (!event.made && since < resultLen) {
+          const u = Math.min(1, since / resultLen);
+          ballMode = "free";
+          ballGuide = null;
+          ball.position.lerp(
+            new Vector3(miss.x + missSide * 1.5 * u, Math.max(BALL_RADIUS, 8.6 - u * 5.2), miss.z - sign * 1.8 * u),
+            0.5
+          );
+          return;
+        }
+        const last = event.attempt === event.fta;
+        if (periodIsOver(event, nextEvent)) {
+          freezePlay();
+          return;
+        }
+        if (!last) {
+          if (shooter) {
+            const back = handPoint(shooter, 3.4);
+            if (ball.position.distanceTo(back) > 1.45) guideBall(back.x, Math.max(1.2, back.y), back.z);
+            else holdBall(shooter);
+          }
+          return;
+        }
+        if (event.made) {
+          retrieveMadeBall(sign, defense, since - resultLen, event);
+          return;
+        }
+        if (rebounder) {
+          rebounder.userData.tx = ball.position.x;
+          rebounder.userData.tz = ball.position.z;
+          rebounder.userData.pose = "run";
+          if (Math.hypot(rebounder.position.x - ball.position.x, rebounder.position.z - ball.position.z) < 1.9) {
+            holdBall(rebounder);
+          } else {
+            guideBall(ball.position.x, Math.max(BALL_RADIUS, ball.position.y), ball.position.z);
+          }
+        }
+      });
+      if (shooter) shooter.userData.jump = 0;
+      const hoop = sign > 0 ? hoopPos : hoopNeg;
+      if ((_a = hoop == null ? void 0 : hoop.userData) == null ? void 0 : _a.net) hoop.userData.net.scale.set(1, 1, 1);
+      if (periodIsOver(event, nextEvent)) freezePlay();
+      else if (event.attempt < event.fta && shooter) holdBall(shooter);
+      else if (!event.made && rebounder) holdBall(rebounder);
+    }
     async function playEvent(event, durationMs, timing = {}) {
       if (!home || !event) return;
+      liveEvent = event;
+      rimReached = false;
+      applyLineup(event);
+      const nextEvent = timing.nextEvent || null;
       const offense = event.offenseId === home.id ? home : away;
       const defense = offense === home ? away : home;
       const sign = event.type === "tip" || event.type === "period" || event.type === "period_end" || event.type === "game_end" ? 1 : attackSign(event);
@@ -31414,11 +32810,18 @@ void main() {
       const liveSec = timing.liveMs != null ? Math.max(0, timing.liveMs / 1e3) : totalSec;
       shotAnchor = null;
       for (const fig of figures.values()) fig.userData.jump = 0;
-      if (event.type === "tip" || event.type === "period") {
+      if (event.type === "period") {
         setCamera("sideline");
         parkPlayers();
-        const homeC = figures.get(home.players[4].id);
-        const awayC = figures.get(away.players[4].id);
+        await animate(durationMs, () => {
+        });
+        return;
+      }
+      if (event.type === "tip") {
+        setCamera("sideline");
+        parkPlayers();
+        const homeC = figures.get(onCourtId(home, event, "C"));
+        const awayC = figures.get(onCourtId(away, event, "C"));
         if (homeC) {
           homeC.userData.tx = -1.7;
           homeC.userData.tz = 0.2;
@@ -31450,15 +32853,67 @@ void main() {
         if (homeC) homeC.userData.jump = 0;
         if (awayC) awayC.userData.jump = 0;
         const tipTeam = event.offenseId === home.id ? home : away;
-        holdBall(figures.get(tipTeam.players[0].id));
+        holdBall(figures.get(onCourtId(tipTeam, event)));
         return;
       }
-      if (event.type === "period_end" || event.type === "game_end") {
+      if (event.type === "period_end" || event.type === "game_end" || event.type === "timeout") {
         setCamera("sideline");
-        parkPlayers();
-        const keeper = figures.get((event.offenseId === home.id ? home : away).players[0].id);
-        holdBall(keeper);
-        await animate(durationMs, (_u, elapsed) => startBreakMotion(elapsed / 1e3));
+        ballMode = "free";
+        dribbleOwner = null;
+        guideBall(ball.position.x, BALL_RADIUS, ball.position.z);
+        const halftime = event.type === "period_end" && event.period === 2;
+        const walk = event.type !== "game_end";
+        for (const fig of figures.values()) {
+          fig.userData.jump = 0;
+          if (fig.userData.sitting) {
+            fig.userData.pose = "sit";
+            continue;
+          }
+          const homeSide = fig.userData.team.id === home.id;
+          if (walk) {
+            fig.userData.tx = halftime ? homeSide ? -16 : 16 : -(COURT_W / 2 + 2.4);
+            fig.userData.tz = halftime ? homeSide ? BASELINE + 4 : -(BASELINE + 4) : homeSide ? -14 : 14;
+            fig.userData.pose = "run";
+          }
+        }
+        await animate(durationMs, (_u, elapsed) => {
+          if (!walk || elapsed >= 4500) freezePlay();
+        });
+        freezePlay();
+        return;
+      }
+      if (event.type === "substitution") {
+        setCamera("sideline");
+        ballMode = "free";
+        dribbleOwner = null;
+        guideBall(ball.position.x, BALL_RADIUS, ball.position.z);
+        const side = event.teamId === home.id ? home : away;
+        const signNow = event.attackPositiveZ ? 1 : -1;
+        const incoming = figures.get(event.inId);
+        const outgoing = figures.get(event.outId);
+        if (outgoing) {
+          outgoing.userData.pose = "run";
+        }
+        if (incoming) {
+          incoming.userData.sitting = false;
+          incoming.userData.pose = "run";
+          incoming.userData.tx = 0;
+          incoming.userData.tz = signNow * 8;
+        }
+        for (const spot of [...spots(offense, offense === side, signNow, event), ...spots(defense, defense === side, signNow, event)]) {
+          const fig = figures.get(spot.id);
+          if (!fig || fig === incoming) continue;
+          fig.userData.tx = spot.x;
+          fig.userData.tz = spot.z;
+          fig.userData.pose = "idle";
+        }
+        await animate(durationMs, () => {
+        });
+        if (periodIsOver(event, nextEvent) || (nextEvent == null ? void 0 : nextEvent.type) === "period_end") freezePlay();
+        return;
+      }
+      if (event.type === "freethrow") {
+        await playFreeThrow(event, durationMs, nextEvent, offense, defense, sign);
         return;
       }
       const offSpots = spots(offense, true, sign);
@@ -31475,14 +32930,19 @@ void main() {
       const shooter = figures.get(event.shooterId);
       const passer = figures.get(event.passerId) || shooter;
       const defender = figures.get(event.defenderId);
-      const thief = figures.get(event.stealerId) || (defense ? figures.get(defense.players[0].id) : null);
+      const thief = figures.get(event.stealerId) || (defense ? figures.get(onCourtId(defense, event)) : null);
       const rebounder = figures.get(event.rebounderId);
       const shotSpot = { x: 0, z: sign * 28 };
       if (shooter) {
-        const three = event.shotType === "three";
-        shotSpot.x = (event.shotType === "dunk" || event.shotType === "layup" ? 1.5 : three ? 11 : 4) * (shooter.position.x >= 0 ? 1 : -1);
-        if (Math.abs(shotSpot.x) < 0.2) shotSpot.x = three ? 10 : 3;
-        shotSpot.z = sign * (three ? 23.5 : event.shotType === "mid" ? 28 : 35.5);
+        if (event.shotSpot) {
+          shotSpot.x = event.shotSpot.x;
+          shotSpot.z = sign * (HOOP_Z - event.shotSpot.zFromHoop);
+        } else {
+          const three = event.shotType === "three";
+          const side = shooter.position.x >= 0 ? 1 : -1;
+          shotSpot.x = (event.shotType === "dunk" || event.shotType === "layup" ? 1.5 : three ? 18.2 : 8) * side;
+          shotSpot.z = sign * (HOOP_Z - (event.shotType === "dunk" || event.shotType === "layup" ? 2.4 : three ? 18.4 : 12.5));
+        }
         shooter.userData.tx = shotSpot.x;
         shooter.userData.tz = shotSpot.z;
       }
@@ -31500,13 +32960,21 @@ void main() {
       }
       setCamera("sideline");
       const bringFrom = passer ? { x: passer.position.x, z: passer.position.z } : { x: 0, z: 0 };
-      if (passer) {
-        setPose(passer, "dribble");
-        dribbleOwner = passer.userData.player.id;
+      const holder = dribbleOwner ? figures.get(dribbleOwner) : null;
+      const holderOnOffense = Boolean(holder && lineupIds(offense, event).includes(holder.userData.player.id));
+      if (holderOnOffense) {
         ballMode = "dribble";
+        holder.userData.pose = "dribble";
+      } else if (passer && Math.hypot(passer.position.x - ball.position.x, passer.position.z - ball.position.z) < 2.2) {
+        holdBall(passer);
+      } else {
+        ballMode = "free";
+        dribbleOwner = null;
       }
-      const rim = new Vector3(0, 10.05, sign * HOOP_Z);
-      const miss = rim.clone().add(new Vector3(event.made ? 0 : 1.5, event.made ? 0 : -0.5, event.made ? 0 : sign * 0.7));
+      const rim = new Vector3(0, 11.45, sign * HOOP_Z);
+      const missSide = (event.index || 0) % 2 === 0 ? 1 : -1;
+      const rimOut = (event.index || 0) % 3 !== 0;
+      const miss = rimOut ? new Vector3(missSide * 0.82, 10.02, sign * (HOOP_Z - 0.45)) : new Vector3(missSide * 1.7, 8.7, sign * (HOOP_Z - 2.1));
       const line = new Vector3(0, 3.4, sign * (BASELINE - 19));
       let phase = "";
       let phaseFrom = ball.position.clone();
@@ -31514,7 +32982,7 @@ void main() {
       const flightSec = shotFlightSeconds(event);
       const finishSec = 0.85;
       const gatherSec = 0.4;
-      const passSec = needsPass ? 0.48 : 0;
+      const passSec = needsPass ? 0.62 : 0;
       let actionSec = passSec + gatherSec + flightSec + finishSec;
       const liveWindow = Math.max(0.45, liveSec || totalSec);
       if (actionSec > liveWindow * 0.9) actionSec = liveWindow * 0.9;
@@ -31552,8 +33020,12 @@ void main() {
             setPose(rebounder, "run");
           }
           if (event.blocked) {
+            reactCrowd("block");
             const blocker = figures.get(event.blockerId);
-            if (blocker) setPose(blocker, "shoot");
+            if (blocker) {
+              setPose(blocker, "shoot");
+              blocker.userData.jump = 1.35;
+            }
           }
         } else if (name === "ftgather") {
           ballMode = "free";
@@ -31564,28 +33036,119 @@ void main() {
           phaseFrom = ball.position.clone();
         }
       };
+      const guardMan = () => {
+        const hoop = sign * HOOP_Z;
+        for (const spot of defSpots) {
+          const defenderFig = figures.get(spot.id);
+          if (!defenderFig) continue;
+          const manSpot = offSpots.find((item) => {
+            var _a;
+            return ((_a = figures.get(item.id)) == null ? void 0 : _a.userData.player.pos) === defenderFig.userData.player.pos;
+          });
+          const man = manSpot ? figures.get(manSpot.id) : null;
+          if (!man) {
+            defenderFig.userData.tx = spot.x;
+            defenderFig.userData.tz = spot.z;
+            continue;
+          }
+          const dx = 0 - man.position.x;
+          const dz = hoop - man.position.z;
+          const len = Math.hypot(dx, dz) || 1;
+          defenderFig.userData.tx = man.position.x + dx / len * 2.5;
+          defenderFig.userData.tz = man.position.z + dz / len * 2.5;
+          defenderFig.userData.pose = "run";
+          defenderFig.userData.faceYaw = Math.atan2(man.position.x - defenderFig.position.x, man.position.z - defenderFig.position.z);
+        }
+      };
       const bringUp = (t) => {
         if (!passer || event.type === "freethrow") return;
         const span = Math.max(1.1, actionStart * 0.72);
         const u = Math.min(1, t / span);
-        const sway = t < actionStart ? Math.sin(t * 1.35) * 0.7 : 0;
-        passer.userData.tx = bringFrom.x + (shotSpot.x - bringFrom.x) * u + sway;
-        passer.userData.tz = bringFrom.z + ((passer === shooter ? shotSpot.z : shotSpot.z - sign * 4) - bringFrom.z) * u;
+        const top = { x: 0.4, z: sign * (HOOP_Z - 27) };
         passer.userData.pose = "dribble";
+        let dest = top;
+        if (u < 0.45) {
+          const p = u / 0.45;
+          dest = {
+            x: bringFrom.x + (top.x - bringFrom.x) * p,
+            z: bringFrom.z + (top.z - bringFrom.z) * p
+          };
+        } else if (passer === shooter && event.shotType !== "dunk") {
+          const p = (u - 0.45) / 0.55;
+          dest = {
+            x: top.x + (shotSpot.x - top.x) * p,
+            z: top.z + (shotSpot.z - top.z) * p
+          };
+        }
+        if ((dest.z - passer.position.z) * sign < 0.15) {
+          dest = { x: passer.position.x + (dest.x - passer.position.x) * 0.35, z: passer.position.z + sign * 2.2 };
+        }
+        if ((dest.z - sign * HOOP_Z) * sign > 0) dest.z = sign * (HOOP_Z - 1.2);
+        if (Math.abs(passer.position.z - sign * HOOP_Z) < 7 && passer === shooter) {
+          dest = { x: passer.position.x, z: passer.position.z };
+          passer.userData.pose = "idle";
+        }
+        passer.userData.tx = dest.x;
+        passer.userData.tz = dest.z;
+        passer.userData.faceYaw = Math.atan2(dest.x - passer.position.x, dest.z - passer.position.z);
+        for (const spot of offSpots) {
+          const fig = figures.get(spot.id);
+          if (!fig || fig === passer) continue;
+          const pos = fig.userData.player.pos;
+          if (fig === shooter) {
+            fig.userData.tx = event.shotType === "dunk" ? shotSpot.x * 0.35 : shotSpot.x;
+            fig.userData.tz = event.shotType === "dunk" ? sign * (HOOP_Z - 2.3) : shotSpot.z;
+            fig.userData.pose = "run";
+            continue;
+          }
+          fig.userData.tx = spot.x;
+          fig.userData.tz = spot.z;
+          fig.userData.pose = Math.hypot(fig.position.x - spot.x, fig.position.z - spot.z) > 1.4 ? "run" : "idle";
+        }
+        guardMan();
       };
       await animate(durationMs, (_u, elapsed) => {
+        var _a;
         const t = elapsed / 1e3;
-        if (event.highlight && t >= actionStart) setCamera("tight");
-        if (t < actionStart) {
+        const passerHasBall = Boolean(passer && dribbleOwner === passer.userData.player.id);
+        const shooterHasBall = Boolean(shooter && dribbleOwner === shooter.userData.player.id);
+        const offenseHasBall = Boolean(dribbleOwner && lineupIds(offense, event).includes(dribbleOwner));
+        const shotUnderway = phase === "pass" || phase === "gather" || phase === "flight" || phase === "finish" || phase === "steal";
+        if (passer && !offenseHasBall && !shotUnderway && event.type !== "freethrow") {
+          const current = dribbleOwner ? figures.get(dribbleOwner) : null;
+          if (current && lineupIds(offense, event).includes(current.userData.player.id)) {
+            enter("pass");
+            const passU = Math.min(1, t / 0.62);
+            lerpBall(handPoint(current, 4.5), handPoint(passer, 4.4), passU, 1.5);
+            if (passU >= 1) holdBall(passer);
+          } else {
+            passer.userData.tx = ball.position.x;
+            passer.userData.tz = ball.position.z;
+            passer.userData.pose = "run";
+            if (Math.hypot(passer.position.x - ball.position.x, passer.position.z - ball.position.z) < 1.7) holdBall(passer);
+          }
+          guardMan();
+          return;
+        }
+        if (shooter && (event.type === "shot" || event.andOneMade) && t >= actionStart) {
+          shooter.userData.tx = event.shotType === "dunk" ? shotSpot.x * 0.3 : shotSpot.x;
+          shooter.userData.tz = event.shotType === "dunk" ? sign * (HOOP_Z - 2.2) : shotSpot.z;
+        }
+        const atSpot = !shooter || event.shotType === "dunk" ? !shooter || Math.hypot(shooter.position.x, shooter.position.z - sign * HOOP_Z) < 4.6 : Math.hypot(shooter.position.x - shotSpot.x, shooter.position.z - shotSpot.z) < 1.7;
+        const ballReady = event.type === "turnover" || event.type === "freethrow" || event.type === "foul" && !event.andOneMade || shooterHasBall || needsPass && passerHasBall;
+        const shooterReady = !shooter || event.type === "turnover" || event.type === "freethrow" || event.type === "foul" || atSpot && ballReady;
+        if (t < actionStart || !shooterReady && t < Math.max(actionStart, totalSec - 1.6)) {
           enter("dribble");
           bringUp(t);
-          for (const spot of [...offSpots, ...defSpots]) {
-            const fig = figures.get(spot.id);
-            if (!fig || fig === passer) continue;
-            fig.userData.tx = spot.x + Math.sin(t * 0.9 + spot.x) * 1.15;
-            fig.userData.tz = spot.z + Math.cos(t * 0.75 + spot.z) * 0.8;
-            fig.userData.pose = "run";
-          }
+          guardMan();
+          return;
+        }
+        guardMan();
+        if (!shooterHasBall && needsPass && passerHasBall && t < actionStart + Math.max(0.45, passLen)) {
+          enter("pass");
+          const passU = Math.min(1, (t - actionStart) / Math.max(0.35, passLen));
+          lerpBall(handPoint(passer, 4.6), handPoint(shooter, 4.4), passU, 1.7);
+          if (passU >= 1 && shooter) holdBall(shooter);
           return;
         }
         if (event.type === "turnover") {
@@ -31593,8 +33156,15 @@ void main() {
           const stealLen = Math.min(1.15, Math.max(0.45, liveWindow - actionStart));
           if (t < stealAt + stealLen) {
             enter("steal");
+            if (thief && passer) {
+              thief.userData.tx = passer.position.x;
+              thief.userData.tz = passer.position.z + sign * 1.2;
+              thief.userData.pose = "run";
+            }
             const end = thief ? handPoint(thief, 3.2) : new Vector3(2, 2, sign * 20);
             lerpBall(phaseFrom, end, Math.min(1, (t - stealAt) / stealLen), 0.8);
+          } else if (periodIsOver(event, nextEvent)) {
+            freezePlay();
           } else {
             holdBall(thief);
             if (thief) {
@@ -31604,36 +33174,15 @@ void main() {
           }
           return;
         }
-        if (event.type === "foul" || event.type === "freethrow") {
-          const gatherAt2 = event.type === "freethrow" ? Math.min(2.4, totalSec * 0.38) : actionStart;
-          const flightAt2 = gatherAt2 + 0.7;
-          const flightDone = flightAt2 + 1.05;
-          if (t < gatherAt2) {
-            enter("dribble");
-            bringUp(t);
-          } else if (t < flightAt2) {
-            enter("ftgather");
-            lerpBall(phaseFrom, line, Math.min(1, (t - gatherAt2) / 0.7), 0.3);
-          } else if (event.type === "freethrow" && t < flightDone) {
-            enter("ftflight");
-            const target = event.made ? rim : rim.clone().add(new Vector3(1.3, -0.6, -sign * 0.4));
-            lerpBall(phaseFrom, target, Math.min(1, (t - flightAt2) / 1.05), 3.4);
-          } else if (event.type === "freethrow" && event.made && t < flightDone + 0.55) {
-            const drop = Math.min(1, (t - flightDone) / 0.45);
-            ball.position.set(0, 10 - drop * 6.2, sign * HOOP_Z);
-          } else if (event.type === "freethrow") {
-            const last = event.attempt === event.fta;
-            if (event.made && last) {
-              sendUnit(defense, true, -sign, t);
-              sendUnit(offense, false, -sign, t);
-              holdBall(figures.get(defense.players[0].id));
-            } else if (!event.made && last) {
-              holdBall(rebounder || shooter);
-            } else {
-              holdBall(shooter);
-            }
-          } else {
-            holdBall(shooter);
+        if (event.type === "foul" && !event.andOneMade) {
+          if (shooter) {
+            shooter.userData.tx = 0;
+            shooter.userData.tz = sign * (BASELINE - 19.55);
+            shooter.userData.pose = "run";
+            shooter.userData.faceYaw = Math.atan2(0 - shooter.position.x, sign * HOOP_Z - shooter.position.z);
+            const hand = handPoint(shooter, 3.5);
+            if (ball.position.distanceTo(hand) > 1.6) guideBall(hand.x, Math.max(1.2, hand.y), hand.z);
+            else holdBall(shooter);
           }
           return;
         }
@@ -31643,28 +33192,102 @@ void main() {
         const finishAt = flightAt + flightLen;
         if (needsPass && t < gatherAt) {
           enter("pass");
-          lerpBall(phaseFrom, handPoint(shooter, 4.2), Math.min(1, (t - passAt) / Math.max(0.08, passLen)), 1.4);
+          const from = handPoint(passer, 4.6);
+          const to = handPoint(shooter, 4.4);
+          const passU = Math.min(1, (t - passAt) / Math.max(0.35, passLen));
+          lerpBall(from, to, passU, 1.7);
+          if (passU >= 1 && shooter) holdBall(shooter);
+          if (passer) passer.userData.faceYaw = Math.atan2(shooter.position.x - passer.position.x, shooter.position.z - passer.position.z);
+          if (shooter) shooter.userData.faceYaw = Math.atan2(passer.position.x - shooter.position.x, passer.position.z - shooter.position.z);
+        } else if (shooter && dribbleOwner !== shooter.userData.player.id && phase !== "gather" && phase !== "flight" && phase !== "finish") {
+          enter("dribble");
+          bringUp(t);
         } else if (t < flightAt) {
           enter("gather");
+          if (event.shotType === "dunk" && shooter) {
+            shooter.userData.tx = shotSpot.x * 0.35;
+            shooter.userData.tz = sign * (HOOP_Z - 2.4);
+          }
           const hold = handPoint(shooter, event.shotType === "dunk" ? 6.2 : 5.6);
           lerpBall(phaseFrom, hold, Math.min(1, (t - gatherAt) / Math.max(0.08, gatherLen)), 0.25);
         } else if (t < finishAt) {
           enter("flight");
           const shotU = Math.min(1, (t - flightAt) / Math.max(0.08, flightLen));
-          lerpBall(phaseFrom, event.made ? rim : miss, shotU, event.shotType === "three" ? 6.4 : event.shotType === "dunk" ? 1.2 : 4.2);
-          if (shooter && (event.shotType === "dunk" || event.shotType === "layup")) {
-            shooter.userData.jump = Math.sin(shotU * Math.PI) * (event.shotType === "dunk" ? 1.7 : 0.8);
+          if (event.shotType === "dunk" && shooter) {
+            shooter.userData.tx = shotSpot.x * (1 - shotU) * 0.25;
+            shooter.userData.tz = sign * (HOOP_Z - 1.05);
+            shooter.userData.jump = Math.sin(Math.min(1, shotU * 1.05) * Math.PI) * 2.15;
+            shooter.userData.pose = "dunk";
+            if (defender) {
+              defender.userData.tx = shooter.position.x * 0.4;
+              defender.userData.tz = sign * (HOOP_Z - 3.2);
+              defender.userData.pose = "run";
+            }
+            if (shotU < 0.58) {
+              const hand = handPoint(shooter, 9.2);
+              hand.y = Math.max(hand.y, 8.4 + shotU * 3.4);
+              ball.position.lerp(hand, 0.45);
+            } else if (event.made && !event.blocked) {
+              const drop = (shotU - 0.58) / 0.42;
+              const through = new Vector3(0, 10.85 - drop * 3.5, sign * HOOP_Z);
+              ball.position.lerp(through, 0.55);
+            } else {
+              const drop = (shotU - 0.58) / 0.42;
+              const away2 = new Vector3(missSide * (0.7 + drop * 1.4), 10.15 - drop * 2.2, sign * (HOOP_Z - 0.3 - drop * 1.6));
+              ball.position.lerp(away2, 0.55);
+            }
+          } else if (event.blocked) {
+            const blocker = figures.get(event.blockerId);
+            if (blocker && shooter) {
+              blocker.userData.tx = shooter.position.x * 0.45;
+              blocker.userData.tz = shooter.position.z + sign * 1.4;
+              blocker.userData.jump = Math.sin(shotU * Math.PI) * 1.55;
+              blocker.userData.pose = "shoot";
+            }
+            const contest = new Vector3(
+              ((shooter == null ? void 0 : shooter.position.x) || 0) * 0.4,
+              8.4,
+              ((shooter == null ? void 0 : shooter.position.z) || sign * 30) + sign * 1.1
+            );
+            if (shotU < 0.55) lerpBall(phaseFrom, contest, shotU / 0.55, 2.2);
+            else {
+              const away2 = contest.clone().add(new Vector3(shotU > 0.7 ? 3.2 : 1.4, -2.4, -sign * 2.2));
+              lerpBall(contest, away2, (shotU - 0.55) / 0.45, 0.4);
+            }
+          } else {
+            if (defender && shooter) {
+              defender.userData.tx = shooter.position.x + (0 - shooter.position.x) * 0.18;
+              defender.userData.tz = shooter.position.z + sign * 1.7;
+              defender.userData.jump = Math.sin(shotU * Math.PI) * 0.85;
+              defender.userData.pose = "shoot";
+            }
+            lerpBall(phaseFrom, event.made ? rim : miss, shotU, event.shotType === "three" ? 5.6 : 3.8);
+            if (shooter && event.shotType === "layup") shooter.userData.jump = Math.sin(shotU * Math.PI) * 0.8;
           }
         } else if (t < finishAt + finishLen) {
           enter("finish");
           if (shooter) shooter.userData.jump = 0;
           const endU = Math.min(1, (t - finishAt) / Math.max(0.08, finishLen));
-          if (event.made) {
-            ball.position.set(0, 10.05 - endU * 6.4, sign * HOOP_Z);
+          if (event.made && !event.blocked) {
+            const deepMake = event.shotType === "three" && event.shotSpot && Math.hypot(event.shotSpot.x, event.shotSpot.zFromHoop) >= 28;
+            reactCrowd(event.shotType === "dunk" ? "dunk" : deepMake ? "deep" : "make");
+            const startY = event.shotType === "dunk" ? 9.7 : 10.15;
+            const dropTo = new Vector3(0.15, Math.max(BALL_RADIUS, startY - endU * (startY - BALL_RADIUS)), sign * (HOOP_Z - 0.15));
+            ball.position.lerp(dropTo, 0.5);
+            const hoop = sign > 0 ? hoopPos : hoopNeg;
+            if ((_a = hoop == null ? void 0 : hoop.userData) == null ? void 0 : _a.net) {
+              const flare = 1 + Math.sin(endU * Math.PI) * 0.16;
+              hoop.userData.net.scale.set(flare, 1, flare);
+            }
+          } else if (endU < 0.42) {
+            const bounce = rimOut ? new Vector3(miss.x + missSide * 1.3, 8.4, miss.z - sign * 1.5) : new Vector3(miss.x, 6.6, miss.z - sign * 1.2);
+            lerpBall(phaseFrom, bounce, endU / 0.42, 0.5);
           } else {
             const end = rebounder ? handPoint(rebounder, 3.4) : new Vector3(2, 2.2, sign * 32);
-            lerpBall(phaseFrom, end, endU, 1.6);
+            lerpBall(phaseFrom, end, (endU - 0.42) / 0.58, 1.1);
           }
+        } else if (periodIsOver(event, nextEvent)) {
+          freezePlay();
         } else {
           setCamera("sideline");
           if (event.made || !event.offensiveRebound && rebounder) {
@@ -31673,8 +33296,13 @@ void main() {
             const nextDefense = nextOffense === offense ? defense : offense;
             sendUnit(nextOffense, true, nextSign, t);
             sendUnit(nextDefense, false, nextSign, t);
-            const carrier = event.made ? figures.get(defense.players[0].id) : rebounder;
-            holdBall(carrier);
+            if (event.made && (nextEvent == null ? void 0 : nextEvent.type) !== "freethrow") {
+              retrieveMadeBall(sign, defense, t - (finishAt + finishLen), event);
+            } else if (event.made) {
+              holdBall(shooter);
+            } else {
+              holdBall(rebounder);
+            }
           } else {
             holdBall(rebounder || shooter);
             sendUnit(offense, true, sign, t);
@@ -31683,7 +33311,9 @@ void main() {
         }
       });
       for (const fig of figures.values()) fig.userData.jump = 0;
-      if (!dribbleOwner) {
+      if (periodIsOver(event, nextEvent) || event.type === "period_end") {
+        freezePlay();
+      } else if (!dribbleOwner && !(event.made && (nextEvent == null ? void 0 : nextEvent.type) !== "freethrow") && !(event.type === "freethrow" && event.made && event.attempt === event.fta && (nextEvent == null ? void 0 : nextEvent.type) !== "freethrow")) {
         const carrier = rebounder || thief || passer || shooter;
         holdBall(carrier);
       }
@@ -31720,6 +33350,34 @@ void main() {
           visible: Math.abs(projected.x) < 0.86 && Math.abs(projected.y) < 0.82 && projected.z < 1 && !occluded && nearby >= 2
         };
       },
+      reactCrowd,
+      rimReached() {
+        return rimReached;
+      },
+      debugMotion() {
+        const players = [];
+        for (const fig of figures.values()) {
+          if (fig.userData.sitting) continue;
+          players.push({
+            id: fig.userData.player.id,
+            x: fig.position.x,
+            z: fig.position.z,
+            y: fig.position.y,
+            heightFt: fig.userData.heightFt,
+            pose: fig.userData.pose
+          });
+        }
+        return {
+          ball: ball.position.toArray(),
+          ballMode,
+          dribbleOwner,
+          eventType: (liveEvent == null ? void 0 : liveEvent.type) || null,
+          attempt: (liveEvent == null ? void 0 : liveEvent.attempt) || null,
+          fta: (liveEvent == null ? void 0 : liveEvent.fta) || null,
+          shooterId: (liveEvent == null ? void 0 : liveEvent.shooterId) || null,
+          players
+        };
+      },
       debugCamera() {
         return {
           option: cameraOption,
@@ -31739,6 +33397,190 @@ void main() {
         running = false;
         cancelAnimationFrame(raf);
         renderer.dispose();
+      }
+    };
+  }
+
+  // js/broadcast.js
+  var recent = [];
+  function pick(lines, seed) {
+    const line = lines[Math.abs(seed) % lines.length];
+    if (recent.includes(line) && lines.length > 1) return lines[(Math.abs(seed) + 1) % lines.length];
+    recent.push(line);
+    if (recent.length > 8) recent.shift();
+    return line;
+  }
+  function callFor(event, game) {
+    const shooter = event.shooterName || "The shooter";
+    const passer = event.passerName || "the passer";
+    const seed = (event.index || 0) * 17 + (event.period || 1) * 3;
+    const home = game.home.short;
+    const away = game.away.short;
+    const score = `${home} ${event.scoreHome}, ${away} ${event.scoreAway}`;
+    if (event.type === "tip") {
+      return {
+        play: pick([
+          `And we are underway in the Finals. ${event.winnerName} wins the tip.`,
+          `The ball is up, and ${event.winnerName} takes the opening possession.`
+        ], seed),
+        color: "Both benches are locked in. This one is going to be played in the half court and in transition."
+      };
+    }
+    if (event.type === "period") {
+      return {
+        play: event.period === 3 ? "We are back for the second half. The ball is live." : `${event.period <= 4 ? `Quarter ${event.period}` : "Overtime"} is underway.`,
+        color: event.period === 3 ? "Halftime adjustments matter now. Watch who comes out aggressive." : "Fresh legs, same basket, and the shot clock is live."
+      };
+    }
+    if (event.type === "period_end") {
+      return {
+        play: event.period === 2 ? `Halftime. ${score}.` : `That is the horn. End of the period. ${score}.`,
+        color: event.period === 2 ? "Time to reset. The teams head to the tunnel, and we will see who owns the third quarter." : "A short break, then they come right back out."
+      };
+    }
+    if (event.type === "game_end") {
+      return {
+        play: `That is the final horn. ${event.winnerName} wins it.`,
+        color: "A Finals game decided by the possessions that mattered, on both ends of the floor."
+      };
+    }
+    if (event.type === "substitution") {
+      return {
+        play: `${event.inName} checks in for ${event.outName}.`,
+        color: "A substitution with the clock stopped. The five on the floor has to stay organized."
+      };
+    }
+    if (event.type === "turnover") {
+      return {
+        play: event.steal ? pick([
+          `${shooter} has the ball, and ${event.stealerName} steals it.`,
+          `${event.stealerName} takes it from ${shooter}. The other side has the ball.`
+        ], seed) : `${shooter} loses the ball. The other team takes possession.`,
+        color: "That is what active hands do. You cannot be careless against this defense."
+      };
+    }
+    if (event.type === "foul") {
+      return {
+        play: event.andOneMade ? `${shooter} finishes through the foul and the basket counts.` : `${event.foulerName} fouls ${shooter}. Free throws coming.`,
+        color: event.andOneMade ? "He absorbed the contact and still finished. That is a tough two-possession swing if the free throw drops." : "The defense got there late. Now they have to defend without fouling."
+      };
+    }
+    if (event.type === "freethrow") {
+      return {
+        play: event.made ? `${shooter} at the line. Good. ${event.attempt} of ${event.fta}.` : `${shooter} misses the free throw. ${event.rebounderName || "The rebound"} comes down with it.`,
+        color: event.made ? "Routine, and the defense has to get back." : "A miss at the line gives the other side a chance to run."
+      };
+    }
+    if (event.type !== "shot") return null;
+    const atRim = (event.shotType === "layup" || event.shotType === "dunk") && (!event.shotSpot || event.shotSpot.zFromHoop <= 6);
+    const realThree = event.shotType === "three" && (!event.shotSpot || isThreePointSpot(event.shotSpot));
+    const deep = realThree && isDeepThree(event);
+    const where = realThree ? deep ? "deep three" : "three-pointer" : atRim ? "at the rim" : "from the midrange";
+    if (event.blocked) {
+      return {
+        play: pick([
+          `${shooter} shoots, and ${event.blockerName} blocks it. No basket.`,
+          `${event.blockerName} rejects the shot. ${event.rebounderName || "The defense"} comes up with the ball.`
+        ], seed),
+        color: "The contest was there the whole way. That is a defensive possession, not a free pass to the rim."
+      };
+    }
+    if (event.made && event.shotType === "dunk") {
+      return {
+        play: pick([
+          `${event.assist ? `${passer} passes to ${shooter}. ` : `${shooter} has the ball. `}${shooter} rises at the rim and slams it through. Two points.`,
+          `${shooter} finishes the dunk. It is good for two.`
+        ], seed),
+        color: "Two points, and the defense was a step late getting back to the rim."
+      };
+    }
+    if (event.made && realThree && deep) {
+      return {
+        play: pick([
+          `${event.assist ? `${passer} passes to ${shooter}. ` : ""}${shooter}, deep three. It is good. Three points.`,
+          `${shooter} for the deep three. Count it. Three points.`,
+          `Deep three, good for ${shooter}. Three points.`
+        ], seed),
+        color: "He was well beyond the arc, the closeout was late, and that one is worth three."
+      };
+    }
+    if (event.made && realThree) {
+      return {
+        play: pick([
+          `${event.assist ? `${passer} passes to ${shooter}. ` : ""}${shooter}, three-pointer. It is good. Three points.`,
+          `${shooter} from three. Count it.`,
+          `Three-pointer, good for ${shooter}. Three points.`
+        ], seed),
+        color: "He was behind the line, and that one is worth three."
+      };
+    }
+    if (event.made) {
+      return {
+        play: pick([
+          `${event.assist ? `${passer} passes to ${shooter}. ` : `${shooter} has the ball. `}${shooter} ${where}. Count it. Two points.`,
+          `${shooter} scores ${where}. Good. ${score}.`,
+          `Good for ${shooter} ${where}. Two points.`
+        ], seed),
+        color: atRim ? "He got all the way to the basket and finished. That is two." : "He got to his spot, the help was late, and he finished the possession."
+      };
+    }
+    return {
+      play: pick([
+        `${shooter} shoots ${where}. No good. ${event.rebounderName} rebounds.`,
+        deep ? `The deep three is off. ${event.rebounderName} comes down with the rebound.` : realThree ? `The three-pointer is off. ${event.rebounderName} comes down with the rebound.` : `The shot is short. ${event.rebounderName} comes down with the rebound.`
+      ], seed),
+      color: "The contest bothered it. Now the rebound decides the possession."
+    };
+  }
+  function createAnnouncer() {
+    let mode = "full";
+    const caption = () => document.getElementById("commentaryCaption");
+    function voice(role) {
+      var _a, _b;
+      const voices = ((_b = (_a = window.speechSynthesis) == null ? void 0 : _a.getVoices) == null ? void 0 : _b.call(_a)) || [];
+      const english = voices.filter((item) => /^en/i.test(item.lang));
+      if (!english.length) return null;
+      return role === "color" ? english[Math.min(1, english.length - 1)] : english[0];
+    }
+    function speak(text, role) {
+      if (!text || mode === "off" || !window.speechSynthesis) return;
+      if (mode === "play" && role === "color") return;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = role === "color" ? 0.98 : 1.06;
+      utterance.pitch = role === "color" ? 0.86 : 1.02;
+      const chosen = voice(role);
+      if (chosen) utterance.voice = chosen;
+      window.speechSynthesis.speak(utterance);
+    }
+    return {
+      setMode(next) {
+        var _a;
+        mode = next === "play" || next === "off" ? next : "full";
+        if (mode === "off") (_a = window.speechSynthesis) == null ? void 0 : _a.cancel();
+      },
+      mode() {
+        return mode;
+      },
+      stop() {
+        var _a;
+        (_a = window.speechSynthesis) == null ? void 0 : _a.cancel();
+      },
+      call(event, game) {
+        var _a;
+        const lines = callFor(event, game);
+        const node = caption();
+        if (!lines) {
+          if (node) node.hidden = true;
+          return;
+        }
+        if (node) {
+          node.hidden = mode === "off";
+          node.textContent = mode === "play" ? lines.play : `${lines.play} ${lines.color || ""}`.trim();
+        }
+        if (mode === "off") return;
+        (_a = window.speechSynthesis) == null ? void 0 : _a.cancel();
+        speak(lines.play, "play");
+        if (lines.color) speak(lines.color, "color");
       }
     };
   }
@@ -31769,13 +33611,28 @@ void main() {
     period: 1,
     review: null,
     cameraOption: "b",
-    pendingGame: null
+    pendingGame: null,
+    commentary: "full"
   };
+  var announcer = createAnnouncer();
+  function callGame(game, event) {
+    announcer.setMode(state.commentary);
+    announcer.call(event, game);
+  }
   function higher() {
     return teamById(DEMO_MATCHUP.higherSeedId);
   }
   function lower() {
     return teamById(DEMO_MATCHUP.lowerSeedId);
+  }
+  function namedScore(game, scoreHome = game.scoreHome, scoreAway = game.scoreAway) {
+    const crown = game.homeId === "crown" ? scoreHome : scoreAway;
+    const solstice = game.homeId === "solstice" ? scoreHome : scoreAway;
+    return { crown, solstice, text: `Crown ${crown}, Solstice ${solstice}` };
+  }
+  function winnerOf(game) {
+    if (game.scoreHome === game.scoreAway) return teamById(game.winnerId) || game.home;
+    return game.scoreHome > game.scoreAway ? game.home : game.away;
   }
   function show(name) {
     state.screen = name;
@@ -31790,9 +33647,23 @@ void main() {
     }
   }
   function lineupHtml(team, right = false) {
-    return `<ol class="lineup">${team.players.map(
-      (p) => right ? `<li><span class="pos">${p.pos}</span><span>${p.name}</span><span class="num">${p.num}</span></li>` : `<li><span class="num">${p.num}</span><span>${p.name}</span><span class="pos">${p.pos}</span></li>`
-    ).join("")}</ol>`;
+    return `<ol class="lineup">${team.players.map((p) => {
+      const role = p.starter ? p.pos : "BN";
+      return right ? `<li class="${p.starter ? "" : "bench"}"><span class="pos">${role}</span><span>${p.name}</span><span class="num">${p.num}</span></li>` : `<li class="${p.starter ? "" : "bench"}"><span class="num">${p.num}</span><span>${p.name}</span><span class="pos">${role}</span></li>`;
+    }).join("")}</ol>`;
+  }
+  function pct(made, att) {
+    if (!att) return "\u2014";
+    return `${Math.round(made / att * 100)}%`;
+  }
+  function trueShooting(line) {
+    const denom = 2 * (line.fga + 0.44 * line.fta);
+    if (!denom) return "\u2014";
+    return `${Math.round(line.pts / denom * 100)}%`;
+  }
+  function plusMinus(value) {
+    const n = value || 0;
+    return n > 0 ? `+${n}` : `${n}`;
   }
   function sideCard(team, right = false) {
     return `
@@ -31813,13 +33684,22 @@ void main() {
     screens.intro.innerHTML = `
     <div class="hero">
       <div class="kicker">${LEAGUE.seriesName} \xB7 Opening night</div>
-      <h2 class="hero-title">The Finals<span>Jordan Era vs LeBron Era</span></h2>
+      <h2 class="hero-title">The Finals<span>1990s vs 2010s</span></h2>
       <div class="match-card">
         ${sideCard(a)}
         <div class="versus"><div class="versus-badge">VS</div></div>
         ${sideCard(b, true)}
       </div>
       <p class="pattern">Home court 2-2-1-1-1 \xB7 Games 1, 2, 5, 7 at ${a.name} \xB7 Games 3, 4, 6 at ${b.name}</p>
+      <section class="tutorial" aria-label="How to watch">
+        <h3>How to watch</h3>
+        <ol>
+          <li>Press Enter the Finals to start the series.</li>
+          <li>Before each game, watch the full game or skip the entire game.</li>
+          <li>While watching, use Play and Pause. The game stays at real speed.</li>
+          <li>The scoreboard shows the score, quarter, and clocks. Play-by-play lists each possession. The box score shows points, rebounds, assists, shooting, and plus/minus.</li>
+        </ol>
+      </section>
       <div class="cta-row">
         <button class="btn-gold" id="btnEnter" type="button">Enter the Finals</button>
       </div>
@@ -31872,6 +33752,12 @@ void main() {
     <div class="hero">
       <div class="kicker">${LEAGUE.name} \xB7 Game ${n}</div>
       <h2 class="hero-title">Game ${n}<span>${home.name} home floor</span></h2>
+      <div class="commentary-choice" role="group" aria-label="Commentary">
+        <span>Commentary</span>
+        <button type="button" data-call="full">Play-by-play and color</button>
+        <button type="button" data-call="play">Play-by-play only</button>
+        <button type="button" data-call="off">No commentary</button>
+      </div>
       <div class="choice-row">
         <button class="choice-card" id="btnWatch" type="button">
           <strong>Watch full game</strong>
@@ -31892,6 +33778,16 @@ void main() {
     show("pregame");
     document.getElementById("btnWatch").onclick = () => beginLive();
     document.getElementById("btnSkipGame").onclick = () => skipEntireGame();
+    for (const button of screens.pregame.querySelectorAll("[data-call]")) {
+      button.classList.toggle("on", button.dataset.call === state.commentary);
+      button.onclick = () => {
+        state.commentary = button.dataset.call;
+        announcer.setMode(state.commentary);
+        for (const other of screens.pregame.querySelectorAll("[data-call]")) {
+          other.classList.toggle("on", other.dataset.call === state.commentary);
+        }
+      };
+    }
   }
   function ensureCourt() {
     var _a, _b, _c, _d;
@@ -31990,6 +33886,10 @@ void main() {
     var _a, _b;
     const game = state.series.games[state.gameIndex] || prepareGame();
     state.pendingGame = game;
+    state.score = { home: 0, away: 0 };
+    state.clock = 720;
+    state.shotClock = 24;
+    state.period = 1;
     ensureCourt();
     (_b = (_a = state.court).setCameraOption) == null ? void 0 : _b.call(_a, state.cameraOption);
     state.court.setMatchup(game.home, game.away);
@@ -31999,6 +33899,8 @@ void main() {
     renderScoreboard(game);
     document.getElementById("pbp").innerHTML = "";
     renderLiveBox(game);
+    const callMode = document.getElementById("callMode");
+    if (callMode) callMode.value = state.commentary;
     loopPlayback(game);
   }
   function renderScoreboard(game) {
@@ -32019,7 +33921,8 @@ void main() {
         <div class="period-pill" id="periodLabel">${periodLabel(state.period)}</div>
         <div class="game-clock" id="gameClock">${formatClock(state.clock)}</div>
         <div class="shot-clock" id="shotClock">${Math.ceil(state.shotClock)}</div>
-        <div class="series-pill">Series ${series.wins[higher().id]}\u2013${series.wins[lower().id]}</div>
+        <div class="series-pill" id="namedScore">${namedScore(game, state.score.home, state.score.away).text}</div>
+        <div class="series-pill">Series Crown ${series.wins.crown}, Solstice ${series.wins.solstice}</div>
       </div>
       <div class="sb-team away">
         <div class="sb-score" id="scoreAway">${state.score.away}</div>
@@ -32041,6 +33944,9 @@ void main() {
     if (!sh) return;
     sh.textContent = state.score.home;
     document.getElementById("scoreAway").textContent = state.score.away;
+    const named = document.getElementById("namedScore");
+    const game = state.pendingGame;
+    if (named && game) named.textContent = namedScore(game, state.score.home, state.score.away).text;
     document.getElementById("gameClock").textContent = formatClock(state.clock);
     document.getElementById("periodLabel").textContent = periodLabel(state.period);
     const sc = document.getElementById("shotClock");
@@ -32051,8 +33957,10 @@ void main() {
     const root = document.getElementById("pbp");
     const line = document.createElement("div");
     const scored = (event.points || 0) > 0 || event.type === "freethrow" && event.made;
+    const game = state.pendingGame;
+    const scoreText = game && event.scoreHome != null ? ` ${namedScore(game, event.scoreHome, event.scoreAway).text}.` : "";
     line.className = `pbp-line${scored ? " score" : ""}`;
-    line.innerHTML = `<span class="meta">${periodLabel(event.period)} \xB7 ${formatClock(event.clock)}</span>${event.text}`;
+    line.innerHTML = `<span class="meta">${periodLabel(event.period)} \xB7 ${formatClock(event.clock)}</span>${event.text}${scoreText}`;
     root.prepend(line);
   }
   function applyEventStats(game, event) {
@@ -32060,23 +33968,28 @@ void main() {
     const side = event.offenseId === game.homeId ? "home" : "away";
     const def = side === "home" ? "away" : "home";
     if (event.type === "shot" && event.made) {
-      state.liveBox[side][event.shooterId].pts += event.points;
-      if (event.assist) state.liveBox[side][event.passerId].ast += 1;
+      if (state.liveBox[side][event.shooterId]) state.liveBox[side][event.shooterId].pts += event.points;
+      if (event.assist && state.liveBox[side][event.passerId]) state.liveBox[side][event.passerId].ast += 1;
+    }
+    if (event.type === "foul" && event.andOneMade) {
+      if (state.liveBox[side][event.shooterId]) state.liveBox[side][event.shooterId].pts += event.points || 2;
     }
     if (event.type === "shot" && !event.made && event.rebounderId) {
       const rebSide = event.offensiveRebound ? side : def;
       state.liveBox[rebSide][event.rebounderId].reb += 1;
     }
-    if (event.type === "freethrow" && event.made) state.liveBox[side][event.shooterId].pts += 1;
+    if (event.type === "freethrow" && event.made && state.liveBox[side][event.shooterId]) state.liveBox[side][event.shooterId].pts += 1;
     if (event.type === "freethrow" && !event.made && event.rebounderId) {
       const rebSide = event.offensiveRebound ? side : def;
       state.liveBox[rebSide][event.rebounderId].reb += 1;
     }
     if (event.type === "turnover" && event.steal) state.liveBox[def][event.stealerId] && (state.liveBox[def][event.stealerId].reb += 0);
-    state.score.home = event.scoreHome;
-    state.score.away = event.scoreAway;
+    if (event.scoreHome != null && event.scoreAway != null) {
+      state.score.home = event.scoreHome;
+      state.score.away = event.scoreAway;
+    }
     state.clock = event.clock;
-    state.shotClock = (_b = (_a = event.shotClockStart) != null ? _a : event.shotClock) != null ? _b : 0;
+    state.shotClock = (_b = (_a = event.shotClockNext) != null ? _a : event.shotClock) != null ? _b : state.shotClock;
     state.period = event.period;
   }
   function renderLiveBox(game) {
@@ -32096,7 +34009,9 @@ void main() {
       banner.classList.remove("show");
       return;
     }
-    const team = event.offenseId === game.homeId ? game.home : game.away;
+    const defensive = event.highlight === "block";
+    const teamId = defensive ? event.defenseId : event.offenseId;
+    const team = teamId === game.homeId ? game.home : game.away;
     banner.classList.toggle("sol", team.id === "solstice");
     banner.classList.add("show");
     const labels = {
@@ -32107,8 +34022,9 @@ void main() {
       "lead-change": "Lead change",
       block: "Rejection"
     };
+    const name = defensive ? event.blockerName || "" : event.shooterName || "";
     document.getElementById("highlightTag").textContent = `${team.short} highlight`;
-    document.getElementById("highlightText").textContent = `${event.shooterName || ""} \xB7 ${labels[event.highlight] || "Key play"}`;
+    document.getElementById("highlightText").textContent = `${name} \xB7 ${labels[event.highlight] || "Key play"}`;
   }
   function waitFrame() {
     return new Promise((resolve) => requestAnimationFrame(resolve));
@@ -32119,13 +34035,13 @@ void main() {
     while (elapsed < durationMs && state.screen === "live") {
       await waitFrame();
       const now = performance.now();
-      if (!state.paused) elapsed += (now - last) * state.speed;
+      if (!state.paused) elapsed += Math.min(250, now - last) * state.speed;
       last = now;
       onTick == null ? void 0 : onTick(Math.min(durationMs, elapsed));
     }
   }
   async function loopPlayback(game) {
-    var _a, _b, _c;
+    var _a, _b, _c, _d, _e;
     while (state.eventIndex < game.events.length && state.screen === "live") {
       if (state.paused) {
         await waitFrame();
@@ -32140,29 +34056,53 @@ void main() {
       const startShot = (_c = (_b = event.shotClockStart) != null ? _b : event.shotClock) != null ? _c : state.shotClock;
       const bannerAt = event.highlight ? Math.max(0, liveMs - 2400) : Infinity;
       showHighlight(game, { highlight: null });
+      showBreak(event);
       state.clock = startClock;
-      if (event.startClock != null) state.shotClock = startShot;
+      state.shotClock = event.startClock != null ? startShot : (_e = (_d = event.shotClockNext) != null ? _d : event.shotClock) != null ? _e : state.shotClock;
       updateScoreboard();
-      const anim = state.court.playEvent(event, duration, { liveMs });
+      let booked = false;
+      let called = false;
+      const bookScore = () => {
+        var _a2, _b2;
+        if (booked) return;
+        booked = true;
+        applyEventStats(game, event);
+        updateScoreboard();
+        pushPbp(event);
+        renderLiveBox(game);
+        if (!called) {
+          called = true;
+          callGame(game, event);
+        }
+        if (event.made || event.andOneMade || event.blocked) {
+          const deepCrowd = event.shotType === "three" && event.shotSpot && Math.hypot(event.shotSpot.x, event.shotSpot.zFromHoop) >= 28;
+          (_b2 = (_a2 = state.court).reactCrowd) == null ? void 0 : _b2.call(_a2, event.blocked ? "block" : event.shotType === "dunk" ? "dunk" : deepCrowd ? "deep" : "make");
+        }
+      };
+      const scoringPlay = event.type === "shot" && event.made || event.type === "foul" && event.andOneMade || event.type === "freethrow" && event.made;
+      const resolveAt = liveMs > 0 ? Math.max(0, liveMs - 200) : Math.min(duration * 0.42, 1800);
+      const anim = state.court.playEvent(event, duration, { liveMs, nextEvent });
       const tickClock = playTimed(duration, (elapsed) => {
-        if (liveMs > 0) {
-          const liveElapsed = Math.min(liveMs, elapsed) / 1e3;
+        var _a2, _b2, _c2, _d2;
+        if (liveMs > 0 && elapsed < liveMs) {
+          const liveElapsed = elapsed / 1e3;
           state.clock = Math.max(event.clock, startClock - liveElapsed);
           state.shotClock = Math.max(0, startShot - liveElapsed);
         } else {
           state.clock = event.clock;
-          if (event.type === "freethrow") state.shotClock = 0;
+          state.shotClock = (_b2 = (_a2 = event.shotClockNext) != null ? _a2 : event.shotClock) != null ? _b2 : state.shotClock;
         }
+        if (event.type === "freethrow") {
+          if ((_d2 = (_c2 = state.court).rimReached) == null ? void 0 : _d2.call(_c2)) bookScore();
+        } else if (elapsed >= resolveAt) bookScore();
         if (event.highlight && elapsed >= bannerAt) showHighlight(game, event);
         updateScoreboard();
       });
       await Promise.all([anim, tickClock]);
-      applyEventStats(game, event);
-      updateScoreboard();
-      pushPbp(event);
-      renderLiveBox(game);
+      bookScore();
       state.eventIndex += 1;
       if (event.highlight) showHighlight(game, { highlight: null });
+      showBreak(null);
     }
     if (state.screen === "live" && state.eventIndex >= game.events.length) {
       state.pendingGame = game;
@@ -32172,11 +34112,21 @@ void main() {
   function finishGame(game) {
     state.playing = false;
     state.paused = true;
+    const winner = winnerOf(game);
+    game.winnerId = winner.id;
     state.series.games[state.gameIndex] = game;
-    state.series.wins[game.winnerId] += 1;
+    if (!game.winCounted) {
+      game.winCounted = true;
+      state.series.wins[winner.id] += 1;
+    }
     if (state.series.wins.crown === 4 || state.series.wins.solstice === 4) {
       state.series.championId = state.series.wins.crown === 4 ? "crown" : "solstice";
-      state.series.mvp = seriesMvp(state.series);
+      try {
+        state.series.mvp = seriesMvp(state.series);
+      } catch (err) {
+        console.warn("Series MVP unavailable", err);
+        state.series.mvp = null;
+      }
       renderFinale();
     } else {
       renderHub();
@@ -32187,7 +34137,7 @@ void main() {
     const box = game.box[side];
     const rows = team.players.map((p) => {
       const l = box.players[p.id];
-      return `<tr><td>${p.name}</td><td>${l.min}</td><td>${l.pts}</td><td>${l.reb}</td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.fgm}-${l.fga}</td><td>${l.tpm}-${l.tpa}</td><td>${l.ftm}-${l.fta}</td></tr>`;
+      return `<tr><td>${p.name}</td><td>${l.min}</td><td>${l.pts}</td><td>${l.reb}</td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.tov}</td><td>${l.fgm}-${l.fga}</td><td>${pct(l.fgm, l.fga)}</td><td>${l.tpm}-${l.tpa}</td><td>${pct(l.tpm, l.tpa)}</td><td>${l.ftm}-${l.fta}</td><td>${pct(l.ftm, l.fta)}</td><td>${trueShooting(l)}</td><td>${plusMinus(l.pm)}</td></tr>`;
     }).join("");
     const cards = team.players.map((p) => {
       const l = box.players[p.id];
@@ -32200,29 +34150,36 @@ void main() {
         <div><dt>AST</dt><dd>${l.ast}</dd></div>
         <div><dt>STL</dt><dd>${l.stl}</dd></div>
         <div><dt>BLK</dt><dd>${l.blk}</dd></div>
+        <div><dt>TOV</dt><dd>${l.tov}</dd></div>
         <div><dt>FG</dt><dd>${l.fgm}-${l.fga}</dd></div>
+        <div><dt>FG%</dt><dd>${pct(l.fgm, l.fga)}</dd></div>
         <div><dt>3P</dt><dd>${l.tpm}-${l.tpa}</dd></div>
+        <div><dt>3P%</dt><dd>${pct(l.tpm, l.tpa)}</dd></div>
         <div><dt>FT</dt><dd>${l.ftm}-${l.fta}</dd></div>
+        <div><dt>FT%</dt><dd>${pct(l.ftm, l.fta)}</dd></div>
+        <div><dt>TS%</dt><dd>${trueShooting(l)}</dd></div>
+        <div><dt>+/-</dt><dd>${plusMinus(l.pm)}</dd></div>
       </dl>
     </article>`;
     }).join("");
     return `<div class="panel box-wrap"><h4>${team.name} \xB7 ${box.pts}</h4>
-    <div class="box-scroll"><table class="box"><thead><tr><th>Player</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG</th><th>3P</th><th>FT</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="box-scroll"><table class="box"><thead><tr><th>Player</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TOV</th><th>FG</th><th>FG%</th><th>3P</th><th>3P%</th><th>FT</th><th>FT%</th><th>TS%</th><th>+/-</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="box-cards">${cards}</div></div>`;
   }
   function renderResult(game, { skipped = false } = {}) {
-    const winner = teamById(game.winnerId);
-    const winsAfter = { ...state.series.wins, [game.winnerId]: state.series.wins[game.winnerId] + 1 };
+    const winner = winnerOf(game);
+    const score = namedScore(game);
+    const winsAfter = { ...state.series.wins, [winner.id]: (state.series.wins[winner.id] || 0) + (game.winCounted ? 0 : 1) };
     const seriesOver = winsAfter.crown === 4 || winsAfter.solstice === 4;
     screens.result.innerHTML = `
     <div class="hub result-screen">
       <div class="kicker">${skipped ? "Skipped game" : "Final"} \xB7 Game ${game.gameNumber}</div>
-      <h2 class="result-title">${game.home.short} ${game.scoreHome} \xB7 ${game.away.short} ${game.scoreAway}</h2>
+      <h2 class="result-title">${score.text}</h2>
       <p class="pattern">${winner.name} wins${game.overtime ? ` \xB7 ${game.overtime}OT` : ""} \xB7 ${game.home.name} home</p>
       <div class="series-hero">
-        <div class="sb-team">${crestSvg(game.home, 64)}<div><small>${game.home.era} \xB7 Home</small><h3>${game.home.name}</h3></div></div>
-        <div class="series-score">${game.scoreHome}\u2013${game.scoreAway}</div>
-        <div class="sb-team away">${crestSvg(game.away, 64)}<div><small>${game.away.era} \xB7 Away</small><h3>${game.away.name}</h3></div></div>
+        <div class="sb-team">${crestSvg(game.home, 64)}<div><small>${game.home.name} \xB7 Home</small><h3>${game.scoreHome}</h3></div></div>
+        <div class="series-score">${score.crown}\u2013${score.solstice}</div>
+        <div class="sb-team away">${crestSvg(game.away, 64)}<div><small>${game.away.name} \xB7 Away</small><h3>${game.scoreAway}</h3></div></div>
       </div>
       ${boxTable(game, "home")}
       ${boxTable(game, "away")}
@@ -32242,7 +34199,9 @@ void main() {
       const g = series.games[n - 1];
       const host = resolveHomeAway(n, higher(), lower()).home;
       if (g) {
-        cards.push(`<article class="game-card done"><div class="gn">Game ${n} \xB7 ${host.abbr} home</div><div class="gs">${g.scoreHome}\u2013${g.scoreAway}</div><div>${g.home.abbr} vs ${g.away.abbr}</div><div>${teamById(g.winnerId).short} wins${g.overtime ? ` \xB7 ${g.overtime}OT` : ""}</div></article>`);
+        const score = namedScore(g);
+        const winner = winnerOf(g);
+        cards.push(`<article class="game-card done"><div class="gn">Game ${n} \xB7 ${host.abbr} home</div><div class="gs">${score.text}</div><div>${winner.short} wins${g.overtime ? ` \xB7 ${g.overtime}OT` : ""}</div></article>`);
       } else if (n === next && !series.championId) {
         cards.push(`<article class="game-card next"><div class="gn">Game ${n} \xB7 next</div><div class="gs">${host.short} home</div></article>`);
       } else {
@@ -32254,7 +34213,7 @@ void main() {
       <div class="kicker">Series hub</div>
       <div class="series-hero">
         <div class="sb-team">${crestSvg(higher(), 72)}<div><small>${higher().era}</small><h3>${higher().name}</h3></div></div>
-        <div class="series-score">${series.wins.crown}\u2013${series.wins.solstice}</div>
+        <div class="series-score">Crown ${series.wins.crown}, Solstice ${series.wins.solstice}</div>
         <div class="sb-team away">${crestSvg(lower(), 72)}<div><small>${lower().era}</small><h3>${lower().name}</h3></div></div>
       </div>
       <div class="game-grid">${cards.join("")}</div>
@@ -32271,9 +34230,16 @@ void main() {
   }
   function renderFinale() {
     const series = state.series;
-    const champ = teamById(series.championId);
+    const champ = teamById(series.championId) || (series.wins.crown >= series.wins.solstice ? higher() : lower());
     const mvp = series.mvp;
-    const mvpTeam = teamById(mvp.teamId);
+    const mvpTeam = mvp ? teamById(mvp.teamId) : null;
+    const games = (series.games || []).filter(Boolean);
+    let boxes = "";
+    try {
+      boxes = games.map((g) => boxTable(g, "home") + boxTable(g, "away")).join("");
+    } catch (err) {
+      console.warn("Series box score unavailable", err);
+    }
     screens.finale.innerHTML = `
     <canvas class="confetti" id="confetti"></canvas>
     <div class="finale">
@@ -32281,27 +34247,38 @@ void main() {
         ${trophySvg()}
         <div class="kicker">${LEAGUE.trophy} champions</div>
         <h2>${champ.name}</h2>
-        <p class="pattern">${champ.era} \xB7 ${higher().short} ${series.wins.crown}, ${lower().short} ${series.wins.solstice}</p>
+        <p class="pattern">${champ.name} wins the series. Crown ${series.wins.crown}, Solstice ${series.wins.solstice}.</p>
+        <div class="cta-row"><button class="btn-gold" id="btnAgain" type="button">New series</button></div>
       </div>
-      <div class="mvp-card">
+      ${mvp && mvpTeam ? `<div class="mvp-card">
         ${crestSvg(mvpTeam, 84)}
         <div>
           <div class="era">Finals MVP</div>
           <h3>${mvp.name}</h3>
-          <p>${mvp.ppg.toFixed(1)} PPG \xB7 ${mvp.rpg.toFixed(1)} RPG \xB7 ${mvp.apg.toFixed(1)} APG</p>
+          <p>${Number(mvp.ppg || 0).toFixed(1)} PPG \xB7 ${Number(mvp.rpg || 0).toFixed(1)} RPG \xB7 ${Number(mvp.apg || 0).toFixed(1)} APG</p>
         </div>
-      </div>
-      <div class="game-grid">${series.games.map((g) => `<article class="game-card done"><div class="gn">Game ${g.gameNumber}</div><div class="gs">${g.scoreHome}\u2013${g.scoreAway}</div><div>${teamById(g.winnerId).short}</div></article>`).join("")}</div>
-      ${series.games.map((g) => boxTable(g, "home") + boxTable(g, "away")).join("")}
-      <div class="cta-row"><button class="btn-gold" id="btnAgain" type="button">New series</button></div>
+      </div>` : ""}
+      <div class="game-grid">${games.map((g) => {
+      const score = namedScore(g);
+      const winner = winnerOf(g);
+      return `<article class="game-card done"><div class="gn">Game ${g.gameNumber}</div><div class="gs">${score.text}</div><div>${winner.short} wins</div></article>`;
+    }).join("")}</div>
+      ${boxes}
+      <div class="cta-row"><button class="btn-gold" id="btnAgainBottom" type="button">New series</button></div>
     </div>`;
     show("finale");
-    runConfetti(champ.colors.primary);
-    document.getElementById("btnAgain").onclick = () => {
+    try {
+      runConfetti(champ.colors.primary);
+    } catch (err) {
+      console.warn("Confetti unavailable", err);
+    }
+    const startOver = () => {
       state.seed = state.seed + 97 >>> 0;
       renderIntro();
       show("intro");
     };
+    document.getElementById("btnAgain").onclick = startOver;
+    document.getElementById("btnAgainBottom").onclick = startOver;
   }
   function runConfetti(color) {
     const canvas = document.getElementById("confetti");
@@ -32333,13 +34310,33 @@ void main() {
     };
     draw();
   }
+  function showBreak(event) {
+    const card = document.getElementById("breakCard");
+    if (!card) return;
+    if (!event || event.type !== "period_end" && event.type !== "game_end") {
+      card.hidden = true;
+      return;
+    }
+    const title = event.type === "game_end" ? "Final" : event.period === 2 ? "Halftime" : `End of quarter ${event.period}`;
+    card.hidden = false;
+    card.innerHTML = `<strong>${title}</strong><span>${event.scoreHome} \u2013 ${event.scoreAway}</span>`;
+  }
   function bindControls() {
     document.getElementById("btnPlay").onclick = () => {
       state.paused = false;
     };
     document.getElementById("btnPause").onclick = () => {
       state.paused = true;
+      announcer.stop();
     };
+    const callMode = document.getElementById("callMode");
+    if (callMode) {
+      callMode.value = state.commentary;
+      callMode.onchange = () => {
+        state.commentary = callMode.value;
+        announcer.setMode(state.commentary);
+      };
+    }
     state.speed = 1;
   }
   function jumpReview(mode) {
@@ -32373,10 +34370,10 @@ void main() {
       updateScoreboard();
       renderLiveBox(game);
       const ev = game.events[stop];
-      showHighlight(game, mode === "highlight" ? { ...ev, highlight: ev.highlight || "poster", shooterName: ev.shooterName || game.home.players[1].short } : ev);
+      showHighlight(game, mode === "highlight" ? { ...ev, highlight: ev.highlight || "poster", shooterName: ev.shooterName || game.home.players[1].short, blockerName: ev.blockerName } : ev);
       (_d = (_c = state.court).setCameraOption) == null ? void 0 : _d.call(_c, state.cameraOption);
       state.court.playEvent(ev, 700).then(() => {
-        state.court.setCamera(mode === "highlight" ? "tight" : "sideline", void 0);
+        state.court.setCamera("sideline");
       });
       state.paused = true;
       return;
@@ -32394,7 +34391,7 @@ void main() {
         if (state.series.wins.crown === 4 || state.series.wins.solstice === 4) break;
         state.gameIndex = n - 1;
         const g = prepareGame();
-        state.series.wins[g.winnerId] += 1;
+        state.series.wins[winnerOf(g).id] += 1;
       }
       state.series.championId = state.series.wins.crown === 4 ? "crown" : "solstice";
       state.series.mvp = seriesMvp(state.series);

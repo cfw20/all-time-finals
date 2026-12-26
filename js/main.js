@@ -5,6 +5,7 @@ import { resolveHomeAway, seriesMvp, HOME_PATTERN } from "./series.js";
 import { hashSeed } from "./rng.js";
 import { crestSvg, trophySvg } from "./logos.js";
 import { createCourt } from "./court.js";
+import { createAnnouncer } from "./broadcast.js";
 
 const screens = {
   intro: document.getElementById("screenIntro"),
@@ -33,10 +34,29 @@ const state = {
   review: null,
   cameraOption: "b",
   pendingGame: null,
+  commentary: "full",
 };
+const announcer = createAnnouncer();
+
+function callGame(game, event) {
+  announcer.setMode(state.commentary);
+  announcer.call(event, game);
+}
 
 function higher() { return teamById(DEMO_MATCHUP.higherSeedId); }
 function lower() { return teamById(DEMO_MATCHUP.lowerSeedId); }
+
+function namedScore(game, scoreHome = game.scoreHome, scoreAway = game.scoreAway) {
+  const crown = game.homeId === "crown" ? scoreHome : scoreAway;
+  const solstice = game.homeId === "solstice" ? scoreHome : scoreAway;
+  return { crown, solstice, text: `Crown ${crown}, Solstice ${solstice}` };
+}
+
+function winnerOf(game) {
+  // The winner is the team with the higher final score, even when that team is the road side.
+  if (game.scoreHome === game.scoreAway) return teamById(game.winnerId) || game.home;
+  return game.scoreHome > game.scoreAway ? game.home : game.away;
+}
 
 function show(name) {
   state.screen = name;
@@ -52,10 +72,28 @@ function show(name) {
 }
 
 function lineupHtml(team, right = false) {
-  return `<ol class="lineup">${team.players.map((p) => right
-    ? `<li><span class="pos">${p.pos}</span><span>${p.name}</span><span class="num">${p.num}</span></li>`
-    : `<li><span class="num">${p.num}</span><span>${p.name}</span><span class="pos">${p.pos}</span></li>`
-  ).join("")}</ol>`;
+  return `<ol class="lineup">${team.players.map((p) => {
+    const role = p.starter ? p.pos : "BN";
+    return right
+      ? `<li class="${p.starter ? "" : "bench"}"><span class="pos">${role}</span><span>${p.name}</span><span class="num">${p.num}</span></li>`
+      : `<li class="${p.starter ? "" : "bench"}"><span class="num">${p.num}</span><span>${p.name}</span><span class="pos">${role}</span></li>`;
+  }).join("")}</ol>`;
+}
+
+function pct(made, att) {
+  if (!att) return "—";
+  return `${Math.round((made / att) * 100)}%`;
+}
+
+function trueShooting(line) {
+  const denom = 2 * (line.fga + 0.44 * line.fta);
+  if (!denom) return "—";
+  return `${Math.round((line.pts / denom) * 100)}%`;
+}
+
+function plusMinus(value) {
+  const n = value || 0;
+  return n > 0 ? `+${n}` : `${n}`;
 }
 
 function sideCard(team, right = false) {
@@ -78,13 +116,22 @@ function renderIntro() {
   screens.intro.innerHTML = `
     <div class="hero">
       <div class="kicker">${LEAGUE.seriesName} · Opening night</div>
-      <h2 class="hero-title">The Finals<span>Jordan Era vs LeBron Era</span></h2>
+      <h2 class="hero-title">The Finals<span>1990s vs 2010s</span></h2>
       <div class="match-card">
         ${sideCard(a)}
         <div class="versus"><div class="versus-badge">VS</div></div>
         ${sideCard(b, true)}
       </div>
       <p class="pattern">Home court 2-2-1-1-1 · Games 1, 2, 5, 7 at ${a.name} · Games 3, 4, 6 at ${b.name}</p>
+      <section class="tutorial" aria-label="How to watch">
+        <h3>How to watch</h3>
+        <ol>
+          <li>Press Enter the Finals to start the series.</li>
+          <li>Before each game, watch the full game or skip the entire game.</li>
+          <li>While watching, use Play and Pause. The game stays at real speed.</li>
+          <li>The scoreboard shows the score, quarter, and clocks. Play-by-play lists each possession. The box score shows points, rebounds, assists, shooting, and plus/minus.</li>
+        </ol>
+      </section>
       <div class="cta-row">
         <button class="btn-gold" id="btnEnter" type="button">Enter the Finals</button>
       </div>
@@ -142,6 +189,12 @@ function renderPregame() {
     <div class="hero">
       <div class="kicker">${LEAGUE.name} · Game ${n}</div>
       <h2 class="hero-title">Game ${n}<span>${home.name} home floor</span></h2>
+      <div class="commentary-choice" role="group" aria-label="Commentary">
+        <span>Commentary</span>
+        <button type="button" data-call="full">Play-by-play and color</button>
+        <button type="button" data-call="play">Play-by-play only</button>
+        <button type="button" data-call="off">No commentary</button>
+      </div>
       <div class="choice-row">
         <button class="choice-card" id="btnWatch" type="button">
           <strong>Watch full game</strong>
@@ -162,6 +215,16 @@ function renderPregame() {
   show("pregame");
   document.getElementById("btnWatch").onclick = () => beginLive();
   document.getElementById("btnSkipGame").onclick = () => skipEntireGame();
+  for (const button of screens.pregame.querySelectorAll("[data-call]")) {
+    button.classList.toggle("on", button.dataset.call === state.commentary);
+    button.onclick = () => {
+      state.commentary = button.dataset.call;
+      announcer.setMode(state.commentary);
+      for (const other of screens.pregame.querySelectorAll("[data-call]")) {
+        other.classList.toggle("on", other.dataset.call === state.commentary);
+      }
+    };
+  }
 }
 
 function ensureCourt() {
@@ -248,6 +311,10 @@ function skipEntireGame() {
 function beginLive() {
   const game = state.series.games[state.gameIndex] || prepareGame();
   state.pendingGame = game;
+  state.score = { home: 0, away: 0 };
+  state.clock = 720;
+  state.shotClock = 24;
+  state.period = 1;
   ensureCourt();
   state.court.setCameraOption?.(state.cameraOption);
   state.court.setMatchup(game.home, game.away);
@@ -257,6 +324,8 @@ function beginLive() {
   renderScoreboard(game);
   document.getElementById("pbp").innerHTML = "";
   renderLiveBox(game);
+  const callMode = document.getElementById("callMode");
+  if (callMode) callMode.value = state.commentary;
   loopPlayback(game);
 }
 
@@ -278,7 +347,8 @@ function renderScoreboard(game) {
         <div class="period-pill" id="periodLabel">${periodLabel(state.period)}</div>
         <div class="game-clock" id="gameClock">${formatClock(state.clock)}</div>
         <div class="shot-clock" id="shotClock">${Math.ceil(state.shotClock)}</div>
-        <div class="series-pill">Series ${series.wins[higher().id]}–${series.wins[lower().id]}</div>
+        <div class="series-pill" id="namedScore">${namedScore(game, state.score.home, state.score.away).text}</div>
+        <div class="series-pill">Series Crown ${series.wins.crown}, Solstice ${series.wins.solstice}</div>
       </div>
       <div class="sb-team away">
         <div class="sb-score" id="scoreAway">${state.score.away}</div>
@@ -301,6 +371,9 @@ function updateScoreboard() {
   if (!sh) return;
   sh.textContent = state.score.home;
   document.getElementById("scoreAway").textContent = state.score.away;
+  const named = document.getElementById("namedScore");
+  const game = state.pendingGame;
+  if (named && game) named.textContent = namedScore(game, state.score.home, state.score.away).text;
   document.getElementById("gameClock").textContent = formatClock(state.clock);
   document.getElementById("periodLabel").textContent = periodLabel(state.period);
   const sc = document.getElementById("shotClock");
@@ -312,8 +385,10 @@ function pushPbp(event) {
   const root = document.getElementById("pbp");
   const line = document.createElement("div");
   const scored = (event.points || 0) > 0 || (event.type === "freethrow" && event.made);
+  const game = state.pendingGame;
+  const scoreText = game && event.scoreHome != null ? ` ${namedScore(game, event.scoreHome, event.scoreAway).text}.` : "";
   line.className = `pbp-line${scored ? " score" : ""}`;
-  line.innerHTML = `<span class="meta">${periodLabel(event.period)} · ${formatClock(event.clock)}</span>${event.text}`;
+  line.innerHTML = `<span class="meta">${periodLabel(event.period)} · ${formatClock(event.clock)}</span>${event.text}${scoreText}`;
   root.prepend(line);
 }
 
@@ -321,23 +396,29 @@ function applyEventStats(game, event) {
   const side = event.offenseId === game.homeId ? "home" : "away";
   const def = side === "home" ? "away" : "home";
   if (event.type === "shot" && event.made) {
-    state.liveBox[side][event.shooterId].pts += event.points;
-    if (event.assist) state.liveBox[side][event.passerId].ast += 1;
+    if (state.liveBox[side][event.shooterId]) state.liveBox[side][event.shooterId].pts += event.points;
+    if (event.assist && state.liveBox[side][event.passerId]) state.liveBox[side][event.passerId].ast += 1;
+  }
+  if (event.type === "foul" && event.andOneMade) {
+    if (state.liveBox[side][event.shooterId]) state.liveBox[side][event.shooterId].pts += event.points || 2;
   }
   if (event.type === "shot" && !event.made && event.rebounderId) {
     const rebSide = event.offensiveRebound ? side : def;
     state.liveBox[rebSide][event.rebounderId].reb += 1;
   }
-  if (event.type === "freethrow" && event.made) state.liveBox[side][event.shooterId].pts += 1;
+  if (event.type === "freethrow" && event.made && state.liveBox[side][event.shooterId]) state.liveBox[side][event.shooterId].pts += 1;
   if (event.type === "freethrow" && !event.made && event.rebounderId) {
     const rebSide = event.offensiveRebound ? side : def;
     state.liveBox[rebSide][event.rebounderId].reb += 1;
   }
   if (event.type === "turnover" && event.steal) state.liveBox[def][event.stealerId] && (state.liveBox[def][event.stealerId].reb += 0);
-  state.score.home = event.scoreHome;
-  state.score.away = event.scoreAway;
+  // The board, the play-by-play, and the box all read the points on this event.
+  if (event.scoreHome != null && event.scoreAway != null) {
+    state.score.home = event.scoreHome;
+    state.score.away = event.scoreAway;
+  }
   state.clock = event.clock;
-  state.shotClock = event.shotClockStart ?? event.shotClock ?? 0;
+  state.shotClock = event.shotClockNext ?? event.shotClock ?? state.shotClock;
   state.period = event.period;
 }
 
@@ -359,7 +440,9 @@ function showHighlight(game, event) {
     banner.classList.remove("show");
     return;
   }
-  const team = event.offenseId === game.homeId ? game.home : game.away;
+  const defensive = event.highlight === "block";
+  const teamId = defensive ? event.defenseId : event.offenseId;
+  const team = teamId === game.homeId ? game.home : game.away;
   banner.classList.toggle("sol", team.id === "solstice");
   banner.classList.add("show");
   const labels = {
@@ -370,8 +453,9 @@ function showHighlight(game, event) {
     "lead-change": "Lead change",
     block: "Rejection",
   };
+  const name = defensive ? (event.blockerName || "") : (event.shooterName || "");
   document.getElementById("highlightTag").textContent = `${team.short} highlight`;
-  document.getElementById("highlightText").textContent = `${event.shooterName || ""} · ${labels[event.highlight] || "Key play"}`;
+  document.getElementById("highlightText").textContent = `${name} · ${labels[event.highlight] || "Key play"}`;
 }
 
 function waitFrame() {
@@ -385,7 +469,8 @@ async function hold(ms) {
   while (elapsed < ms) {
     await waitFrame();
     const now = performance.now();
-    if (!state.paused) elapsed += (now - last) * state.speed;
+    // A hitch must not skip the play or the clock.
+    if (!state.paused) elapsed += Math.min(250, now - last) * state.speed;
     last = now;
     if (state.screen !== "live") return;
   }
@@ -397,7 +482,8 @@ async function playTimed(durationMs, onTick) {
   while (elapsed < durationMs && state.screen === "live") {
     await waitFrame();
     const now = performance.now();
-    if (!state.paused) elapsed += (now - last) * state.speed;
+    // A hitch must not skip the play or book the score before the shot.
+    if (!state.paused) elapsed += Math.min(250, now - last) * state.speed;
     last = now;
     onTick?.(Math.min(durationMs, elapsed));
   }
@@ -419,29 +505,59 @@ async function loopPlayback(game) {
     // Keep the highlight banner off the long live dribble. Show it as the shot goes up.
     const bannerAt = event.highlight ? Math.max(0, liveMs - 2400) : Infinity;
     showHighlight(game, { highlight: null });
+    showBreak(event);
     state.clock = startClock;
-    if (event.startClock != null) state.shotClock = startShot;
+    state.shotClock = event.startClock != null ? startShot : (event.shotClockNext ?? event.shotClock ?? state.shotClock);
     updateScoreboard();
-    const anim = state.court.playEvent(event, duration, { liveMs });
+    let booked = false;
+    let called = false;
+    const bookScore = () => {
+      if (booked) return;
+      booked = true;
+      applyEventStats(game, event);
+      updateScoreboard();
+      pushPbp(event);
+      renderLiveBox(game);
+      if (!called) {
+        called = true;
+        callGame(game, event);
+      }
+      if (event.made || event.andOneMade || event.blocked) {
+        const deepCrowd = event.shotType === "three" && event.shotSpot && Math.hypot(event.shotSpot.x, event.shotSpot.zFromHoop) >= 28;
+        state.court.reactCrowd?.(event.blocked ? "block" : event.shotType === "dunk" ? "dunk" : deepCrowd ? "deep" : "make");
+      }
+    };
+    const scoringPlay = (event.type === "shot" && event.made)
+      || (event.type === "foul" && event.andOneMade)
+      || (event.type === "freethrow" && event.made);
+    // The line appears when the play happens, not after the stoppage that follows.
+    // A free throw is called when the ball reaches the rim, after the shooter has actually shot.
+    const resolveAt = liveMs > 0 ? Math.max(0, liveMs - 200) : Math.min(duration * 0.42, 1800);
+    const anim = state.court.playEvent(event, duration, { liveMs, nextEvent });
     const tickClock = playTimed(duration, (elapsed) => {
-      if (liveMs > 0) {
-        const liveElapsed = Math.min(liveMs, elapsed) / 1000;
+      if (liveMs > 0 && elapsed < liveMs) {
+        const liveElapsed = elapsed / 1000;
         state.clock = Math.max(event.clock, startClock - liveElapsed);
+        // Shot clock and game clock run down together while the game clock is live.
         state.shotClock = Math.max(0, startShot - liveElapsed);
       } else {
         state.clock = event.clock;
-        if (event.type === "freethrow") state.shotClock = 0;
+        // The game clock has stopped. Hold the shot clock, and show the reset as soon as the other team has the ball.
+        state.shotClock = event.shotClockNext ?? event.shotClock ?? state.shotClock;
       }
+      // Count the basket and write the play when it happens, not after the stoppage that follows.
+      // A free throw is booked when the ball reaches the rim, not on a timer that can beat the shot.
+      if (event.type === "freethrow") {
+        if (state.court.rimReached?.()) bookScore();
+      } else if (elapsed >= resolveAt) bookScore();
       if (event.highlight && elapsed >= bannerAt) showHighlight(game, event);
       updateScoreboard();
     });
     await Promise.all([anim, tickClock]);
-    applyEventStats(game, event);
-    updateScoreboard();
-    pushPbp(event);
-    renderLiveBox(game);
+    bookScore();
     state.eventIndex += 1;
     if (event.highlight) showHighlight(game, { highlight: null });
+    showBreak(null);
   }
   if (state.screen === "live" && state.eventIndex >= game.events.length) {
     state.pendingGame = game;
@@ -452,11 +568,21 @@ async function loopPlayback(game) {
 function finishGame(game) {
   state.playing = false;
   state.paused = true;
+  const winner = winnerOf(game);
+  game.winnerId = winner.id;
   state.series.games[state.gameIndex] = game;
-  state.series.wins[game.winnerId] += 1;
+  if (!game.winCounted) {
+    game.winCounted = true;
+    state.series.wins[winner.id] += 1;
+  }
   if (state.series.wins.crown === 4 || state.series.wins.solstice === 4) {
     state.series.championId = state.series.wins.crown === 4 ? "crown" : "solstice";
-    state.series.mvp = seriesMvp(state.series);
+    try {
+      state.series.mvp = seriesMvp(state.series);
+    } catch (err) {
+      console.warn("Series MVP unavailable", err);
+      state.series.mvp = null;
+    }
     renderFinale();
   } else {
     renderHub();
@@ -468,7 +594,7 @@ function boxTable(game, side) {
   const box = game.box[side];
   const rows = team.players.map((p) => {
     const l = box.players[p.id];
-    return `<tr><td>${p.name}</td><td>${l.min}</td><td>${l.pts}</td><td>${l.reb}</td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.fgm}-${l.fga}</td><td>${l.tpm}-${l.tpa}</td><td>${l.ftm}-${l.fta}</td></tr>`;
+    return `<tr><td>${p.name}</td><td>${l.min}</td><td>${l.pts}</td><td>${l.reb}</td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.tov}</td><td>${l.fgm}-${l.fga}</td><td>${pct(l.fgm, l.fga)}</td><td>${l.tpm}-${l.tpa}</td><td>${pct(l.tpm, l.tpa)}</td><td>${l.ftm}-${l.fta}</td><td>${pct(l.ftm, l.fta)}</td><td>${trueShooting(l)}</td><td>${plusMinus(l.pm)}</td></tr>`;
   }).join("");
   const cards = team.players.map((p) => {
     const l = box.players[p.id];
@@ -481,30 +607,37 @@ function boxTable(game, side) {
         <div><dt>AST</dt><dd>${l.ast}</dd></div>
         <div><dt>STL</dt><dd>${l.stl}</dd></div>
         <div><dt>BLK</dt><dd>${l.blk}</dd></div>
+        <div><dt>TOV</dt><dd>${l.tov}</dd></div>
         <div><dt>FG</dt><dd>${l.fgm}-${l.fga}</dd></div>
+        <div><dt>FG%</dt><dd>${pct(l.fgm, l.fga)}</dd></div>
         <div><dt>3P</dt><dd>${l.tpm}-${l.tpa}</dd></div>
+        <div><dt>3P%</dt><dd>${pct(l.tpm, l.tpa)}</dd></div>
         <div><dt>FT</dt><dd>${l.ftm}-${l.fta}</dd></div>
+        <div><dt>FT%</dt><dd>${pct(l.ftm, l.fta)}</dd></div>
+        <div><dt>TS%</dt><dd>${trueShooting(l)}</dd></div>
+        <div><dt>+/-</dt><dd>${plusMinus(l.pm)}</dd></div>
       </dl>
     </article>`;
   }).join("");
   return `<div class="panel box-wrap"><h4>${team.name} · ${box.pts}</h4>
-    <div class="box-scroll"><table class="box"><thead><tr><th>Player</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG</th><th>3P</th><th>FT</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="box-scroll"><table class="box"><thead><tr><th>Player</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TOV</th><th>FG</th><th>FG%</th><th>3P</th><th>3P%</th><th>FT</th><th>FT%</th><th>TS%</th><th>+/-</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="box-cards">${cards}</div></div>`;
 }
 
 function renderResult(game, { skipped = false } = {}) {
-  const winner = teamById(game.winnerId);
-  const winsAfter = { ...state.series.wins, [game.winnerId]: state.series.wins[game.winnerId] + 1 };
+  const winner = winnerOf(game);
+  const score = namedScore(game);
+  const winsAfter = { ...state.series.wins, [winner.id]: (state.series.wins[winner.id] || 0) + (game.winCounted ? 0 : 1) };
   const seriesOver = winsAfter.crown === 4 || winsAfter.solstice === 4;
   screens.result.innerHTML = `
     <div class="hub result-screen">
       <div class="kicker">${skipped ? "Skipped game" : "Final"} · Game ${game.gameNumber}</div>
-      <h2 class="result-title">${game.home.short} ${game.scoreHome} · ${game.away.short} ${game.scoreAway}</h2>
+      <h2 class="result-title">${score.text}</h2>
       <p class="pattern">${winner.name} wins${game.overtime ? ` · ${game.overtime}OT` : ""} · ${game.home.name} home</p>
       <div class="series-hero">
-        <div class="sb-team">${crestSvg(game.home, 64)}<div><small>${game.home.era} · Home</small><h3>${game.home.name}</h3></div></div>
-        <div class="series-score">${game.scoreHome}–${game.scoreAway}</div>
-        <div class="sb-team away">${crestSvg(game.away, 64)}<div><small>${game.away.era} · Away</small><h3>${game.away.name}</h3></div></div>
+        <div class="sb-team">${crestSvg(game.home, 64)}<div><small>${game.home.name} · Home</small><h3>${game.scoreHome}</h3></div></div>
+        <div class="series-score">${score.crown}–${score.solstice}</div>
+        <div class="sb-team away">${crestSvg(game.away, 64)}<div><small>${game.away.name} · Away</small><h3>${game.scoreAway}</h3></div></div>
       </div>
       ${boxTable(game, "home")}
       ${boxTable(game, "away")}
@@ -525,7 +658,9 @@ function renderHub() {
     const g = series.games[n - 1];
     const host = resolveHomeAway(n, higher(), lower()).home;
     if (g) {
-      cards.push(`<article class="game-card done"><div class="gn">Game ${n} · ${host.abbr} home</div><div class="gs">${g.scoreHome}–${g.scoreAway}</div><div>${g.home.abbr} vs ${g.away.abbr}</div><div>${teamById(g.winnerId).short} wins${g.overtime ? ` · ${g.overtime}OT` : ""}</div></article>`);
+      const score = namedScore(g);
+      const winner = winnerOf(g);
+      cards.push(`<article class="game-card done"><div class="gn">Game ${n} · ${host.abbr} home</div><div class="gs">${score.text}</div><div>${winner.short} wins${g.overtime ? ` · ${g.overtime}OT` : ""}</div></article>`);
     } else if (n === next && !series.championId) {
       cards.push(`<article class="game-card next"><div class="gn">Game ${n} · next</div><div class="gs">${host.short} home</div></article>`);
     } else {
@@ -537,7 +672,7 @@ function renderHub() {
       <div class="kicker">Series hub</div>
       <div class="series-hero">
         <div class="sb-team">${crestSvg(higher(), 72)}<div><small>${higher().era}</small><h3>${higher().name}</h3></div></div>
-        <div class="series-score">${series.wins.crown}–${series.wins.solstice}</div>
+        <div class="series-score">Crown ${series.wins.crown}, Solstice ${series.wins.solstice}</div>
         <div class="sb-team away">${crestSvg(lower(), 72)}<div><small>${lower().era}</small><h3>${lower().name}</h3></div></div>
       </div>
       <div class="game-grid">${cards.join("")}</div>
@@ -555,9 +690,16 @@ function renderHub() {
 
 function renderFinale() {
   const series = state.series;
-  const champ = teamById(series.championId);
+  const champ = teamById(series.championId) || (series.wins.crown >= series.wins.solstice ? higher() : lower());
   const mvp = series.mvp;
-  const mvpTeam = teamById(mvp.teamId);
+  const mvpTeam = mvp ? teamById(mvp.teamId) : null;
+  const games = (series.games || []).filter(Boolean);
+  let boxes = "";
+  try {
+    boxes = games.map((g) => boxTable(g, "home") + boxTable(g, "away")).join("");
+  } catch (err) {
+    console.warn("Series box score unavailable", err);
+  }
   screens.finale.innerHTML = `
     <canvas class="confetti" id="confetti"></canvas>
     <div class="finale">
@@ -565,27 +707,34 @@ function renderFinale() {
         ${trophySvg()}
         <div class="kicker">${LEAGUE.trophy} champions</div>
         <h2>${champ.name}</h2>
-        <p class="pattern">${champ.era} · ${higher().short} ${series.wins.crown}, ${lower().short} ${series.wins.solstice}</p>
+        <p class="pattern">${champ.name} wins the series. Crown ${series.wins.crown}, Solstice ${series.wins.solstice}.</p>
+        <div class="cta-row"><button class="btn-gold" id="btnAgain" type="button">New series</button></div>
       </div>
-      <div class="mvp-card">
+      ${mvp && mvpTeam ? `<div class="mvp-card">
         ${crestSvg(mvpTeam, 84)}
         <div>
           <div class="era">Finals MVP</div>
           <h3>${mvp.name}</h3>
-          <p>${mvp.ppg.toFixed(1)} PPG · ${mvp.rpg.toFixed(1)} RPG · ${mvp.apg.toFixed(1)} APG</p>
+          <p>${Number(mvp.ppg || 0).toFixed(1)} PPG · ${Number(mvp.rpg || 0).toFixed(1)} RPG · ${Number(mvp.apg || 0).toFixed(1)} APG</p>
         </div>
-      </div>
-      <div class="game-grid">${series.games.map((g) => `<article class="game-card done"><div class="gn">Game ${g.gameNumber}</div><div class="gs">${g.scoreHome}–${g.scoreAway}</div><div>${teamById(g.winnerId).short}</div></article>`).join("")}</div>
-      ${series.games.map((g) => boxTable(g, "home") + boxTable(g, "away")).join("")}
-      <div class="cta-row"><button class="btn-gold" id="btnAgain" type="button">New series</button></div>
+      </div>` : ""}
+      <div class="game-grid">${games.map((g) => {
+        const score = namedScore(g);
+        const winner = winnerOf(g);
+        return `<article class="game-card done"><div class="gn">Game ${g.gameNumber}</div><div class="gs">${score.text}</div><div>${winner.short} wins</div></article>`;
+      }).join("")}</div>
+      ${boxes}
+      <div class="cta-row"><button class="btn-gold" id="btnAgainBottom" type="button">New series</button></div>
     </div>`;
   show("finale");
-  runConfetti(champ.colors.primary);
-  document.getElementById("btnAgain").onclick = () => {
+  try { runConfetti(champ.colors.primary); } catch (err) { console.warn("Confetti unavailable", err); }
+  const startOver = () => {
     state.seed = (state.seed + 97) >>> 0;
     renderIntro();
     show("intro");
   };
+  document.getElementById("btnAgain").onclick = startOver;
+  document.getElementById("btnAgainBottom").onclick = startOver;
 }
 
 function runConfetti(color) {
@@ -616,9 +765,32 @@ function runConfetti(color) {
   draw();
 }
 
+function showBreak(event) {
+  const card = document.getElementById("breakCard");
+  if (!card) return;
+  if (!event || (event.type !== "period_end" && event.type !== "game_end")) {
+    card.hidden = true;
+    return;
+  }
+  const title = event.type === "game_end" ? "Final" : event.period === 2 ? "Halftime" : `End of quarter ${event.period}`;
+  card.hidden = false;
+  card.innerHTML = `<strong>${title}</strong><span>${event.scoreHome} – ${event.scoreAway}</span>`;
+}
+
 function bindControls() {
   document.getElementById("btnPlay").onclick = () => { state.paused = false; };
-  document.getElementById("btnPause").onclick = () => { state.paused = true; };
+  document.getElementById("btnPause").onclick = () => {
+    state.paused = true;
+    announcer.stop();
+  };
+  const callMode = document.getElementById("callMode");
+  if (callMode) {
+    callMode.value = state.commentary;
+    callMode.onchange = () => {
+      state.commentary = callMode.value;
+      announcer.setMode(state.commentary);
+    };
+  }
   state.speed = 1;
 }
 
@@ -655,10 +827,10 @@ function jumpReview(mode) {
     updateScoreboard();
     renderLiveBox(game);
     const ev = game.events[stop];
-    showHighlight(game, mode === "highlight" ? { ...ev, highlight: ev.highlight || "poster", shooterName: ev.shooterName || game.home.players[1].short } : ev);
+    showHighlight(game, mode === "highlight" ? { ...ev, highlight: ev.highlight || "poster", shooterName: ev.shooterName || game.home.players[1].short, blockerName: ev.blockerName } : ev);
     state.court.setCameraOption?.(state.cameraOption);
     state.court.playEvent(ev, 700).then(() => {
-      state.court.setCamera(mode === "highlight" ? "tight" : "sideline", undefined);
+      state.court.setCamera("sideline");
     });
     state.paused = true;
     return;
@@ -677,7 +849,7 @@ function jumpReview(mode) {
       if (state.series.wins.crown === 4 || state.series.wins.solstice === 4) break;
       state.gameIndex = n - 1;
       const g = prepareGame();
-      state.series.wins[g.winnerId] += 1;
+      state.series.wins[winnerOf(g).id] += 1;
     }
     state.series.championId = state.series.wins.crown === 4 ? "crown" : "solstice";
     state.series.mvp = seriesMvp(state.series);
