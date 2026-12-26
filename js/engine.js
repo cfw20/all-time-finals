@@ -260,7 +260,8 @@ function commentary(event, teams) {
           ? (event.shotType === "dunk" ? "with the dunk at the rim" : "at the rim")
           : "from the midrange";
       if (event.made) {
-        const setup = event.assist ? `${passer} passes to ${shooter}. ` : `${shooter} has the ball. `;
+        const passed = event.passerId && event.shooterId && event.passerId !== event.shooterId;
+        const setup = passed ? `${passer} passes to ${shooter}. ` : "";
         const bang = event.shotType === "dunk"
           ? "Hammered home."
           : event.shotType === "three"
@@ -269,12 +270,14 @@ function commentary(event, teams) {
         const worth = event.points === 3 ? "Three points." : "Two points.";
         return `${setup}${shooter} ${where}. ${bang} ${worth}`;
       }
-      if (event.blocked) return `${shooter} shoots ${where}. ${event.blockerName} blocks it. ${event.rebounderName || "The defense"} takes the rebound.`;
-      return `${shooter} shoots ${where}. No good. ${event.rebounderName} ${event.offensiveRebound ? "keeps it alive" : "cleans the glass"} for ${event.offensiveRebound ? off.short : def.short}.`;
+      const passed = event.passerId && event.shooterId && event.passerId !== event.shooterId;
+      const setup = passed ? `${passer} passes to ${shooter}. ` : "";
+      if (event.blocked) return `${setup}${shooter} shoots ${where}. ${event.blockerName} blocks it. ${event.rebounderName || "The defense"} takes the rebound.`;
+      return `${setup}${shooter} shoots ${where}. No good. ${event.rebounderName} ${event.offensiveRebound ? "keeps it alive" : "cleans the glass"} for ${event.offensiveRebound ? off.short : def.short}.`;
     }
     case "turnover":
       return event.steal
-        ? `${shooter} has the ball. ${event.stealerName} steals it. ${def.short} ball.`
+        ? `${event.stealerName} steals it from ${shooter}. ${def.short} ball.`
         : `${event.badPass ? `${event.passerName} throws the pass away.` : `${shooter} loses the ball.`} ${def.short} takes possession.`;
     case "foul":
       return event.andOneMade
@@ -653,6 +656,7 @@ export function simulateGame({ home, away, seed, gameNumber = 1 }) {
       scoreHome: game.score.home,
       scoreAway: game.score.away,
       duration: period === 1 ? 1.6 : 2.2,
+      attackPositiveZ: attacksPositive(offenseKey),
       key: true,
     });
 

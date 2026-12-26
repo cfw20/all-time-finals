@@ -238,7 +238,7 @@ button, .btn {
 .pos { color: var(--muted); font-size: 16px; letter-spacing: 0.1em; font-weight: 700; }
 
 .tutorial {
-  margin: 18px auto 0;
+  margin: 4px auto 0;
   max-width: 760px;
   padding: 16px 18px;
   border-radius: 16px;
@@ -613,9 +613,10 @@ button, .btn {
 }
 .live-box-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 12px;
 }
+.live-box-scroll { overflow-x: auto; }
 .mini-box {
   width: 100%;
   border-collapse: collapse;

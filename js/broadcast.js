@@ -68,7 +68,7 @@ export function callFor(event, game) {
     return {
       play: event.steal
         ? pick([
-          `${shooter} has the ball, and ${event.stealerName} steals it.`,
+          `${event.stealerName} steals it from ${shooter}.`,
           `${event.stealerName} takes it from ${shooter}. The other side has the ball.`,
         ], seed)
         : `${shooter} loses the ball. The other team takes possession.`,
@@ -103,11 +103,13 @@ export function callFor(event, game) {
       ? "at the rim"
       : "from the midrange";
 
+  const passed = Boolean(event.passerId && event.shooterId && event.passerId !== event.shooterId);
+  const setup = passed ? `${passer} passes to ${shooter}. ` : "";
   if (event.blocked) {
     return {
       play: pick([
-        `${shooter} shoots, and ${event.blockerName} blocks it. No basket.`,
-        `${event.blockerName} rejects the shot. ${event.rebounderName || "The defense"} comes up with the ball.`,
+        `${setup}${shooter} shoots, and ${event.blockerName} blocks it. No basket.`,
+        `${setup}${event.blockerName} rejects the shot. ${event.rebounderName || "The defense"} comes up with the ball.`,
       ], seed),
       color: "The contest was there the whole way. That is a defensive possession, not a free pass to the rim.",
     };
@@ -115,8 +117,8 @@ export function callFor(event, game) {
   if (event.made && event.shotType === "dunk") {
     return {
       play: pick([
-        `${event.assist ? `${passer} passes to ${shooter}. ` : `${shooter} has the ball. `}${shooter} rises at the rim and slams it through. Two points.`,
-        `${shooter} finishes the dunk. It is good for two.`,
+        `${setup}${shooter} rises at the rim and slams it through. Two points.`,
+        `${setup}${shooter} finishes the dunk. It is good for two.`,
       ], seed),
       color: "Two points, and the defense was a step late getting back to the rim.",
     };
@@ -124,9 +126,9 @@ export function callFor(event, game) {
   if (event.made && realThree && deep) {
     return {
       play: pick([
-        `${event.assist ? `${passer} passes to ${shooter}. ` : ""}${shooter}, deep three. It is good. Three points.`,
-        `${shooter} for the deep three. Count it. Three points.`,
-        `Deep three, good for ${shooter}. Three points.`,
+        `${setup}${shooter}, deep three. It is good. Three points.`,
+        `${setup}${shooter} for the deep three. Count it. Three points.`,
+        `${setup}Deep three, good for ${shooter}. Three points.`,
       ], seed),
       color: "He was well beyond the arc, the closeout was late, and that one is worth three.",
     };
@@ -134,9 +136,9 @@ export function callFor(event, game) {
   if (event.made && realThree) {
     return {
       play: pick([
-        `${event.assist ? `${passer} passes to ${shooter}. ` : ""}${shooter}, three-pointer. It is good. Three points.`,
-        `${shooter} from three. Count it.`,
-        `Three-pointer, good for ${shooter}. Three points.`,
+        `${setup}${shooter}, three-pointer. It is good. Three points.`,
+        `${setup}${shooter} from three. Count it.`,
+        `${setup}Three-pointer, good for ${shooter}. Three points.`,
       ], seed),
       color: "He was behind the line, and that one is worth three.",
     };
@@ -144,9 +146,9 @@ export function callFor(event, game) {
   if (event.made) {
     return {
       play: pick([
-        `${event.assist ? `${passer} passes to ${shooter}. ` : `${shooter} has the ball. `}${shooter} ${where}. Count it. Two points.`,
-        `${shooter} scores ${where}. Good. ${score}.`,
-        `Good for ${shooter} ${where}. Two points.`,
+        `${setup}${shooter} ${where}. Count it. Two points.`,
+        `${setup}${shooter} scores ${where}. Good. ${score}.`,
+        `${setup}Good for ${shooter} ${where}. Two points.`,
       ], seed),
       color: atRim
         ? "He got all the way to the basket and finished. That is two."
@@ -155,12 +157,10 @@ export function callFor(event, game) {
   }
   return {
     play: pick([
-      `${shooter} shoots ${where}. No good. ${event.rebounderName} rebounds.`,
-      deep
-        ? `The deep three is off. ${event.rebounderName} comes down with the rebound.`
-        : realThree
-          ? `The three-pointer is off. ${event.rebounderName} comes down with the rebound.`
-          : `The shot is short. ${event.rebounderName} comes down with the rebound.`,
+      `${setup}${shooter} shoots ${where}. No good. ${event.rebounderName} rebounds.`,
+      realThree
+        ? `${setup}The three-pointer is no good. ${event.rebounderName} comes down with the rebound.`
+        : `${setup}The shot is no good. ${event.rebounderName} comes down with the rebound.`,
     ], seed),
     color: "The contest bothered it. Now the rebound decides the possession.",
   };
@@ -191,7 +191,11 @@ export function createAnnouncer() {
   return {
     setMode(next) {
       mode = next === "play" || next === "off" ? next : "full";
-      if (mode === "off") window.speechSynthesis?.cancel();
+      if (mode === "off") {
+        window.speechSynthesis?.cancel();
+        const node = caption();
+        if (node) node.hidden = true;
+      }
     },
     mode() { return mode; },
     stop() { window.speechSynthesis?.cancel(); },
@@ -204,12 +208,12 @@ export function createAnnouncer() {
       }
       if (node) {
         node.hidden = mode === "off";
-        node.textContent = mode === "play" ? lines.play : `${lines.play} ${lines.color || ""}`.trim();
+        // The call describes the play that happened. Extra color lines are not added.
+        node.textContent = lines.play;
       }
       if (mode === "off") return;
       window.speechSynthesis?.cancel();
       speak(lines.play, "play");
-      if (lines.color) speak(lines.color, "color");
     },
   };
 }

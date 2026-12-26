@@ -100,7 +100,15 @@ test("the broadcast page has play and pause and no mid-game skip-to-result contr
   assert.match(court, /rawDt \* playbackRate\(\)/);
   assert.match(court, /17 \* dt/);
   assert.match(court, /moveSpeed/);
-  assert.match(court, /const moving = speed > 0\.38/);
+  assert.match(court, /data\.stepped/);
+  assert.match(court, /speed > 2\.6/);
+  assert.match(court, /travelWindow/);
+  assert.match(court, /net > 1\.05/);
+  assert.match(court, /showMadeShot/);
+  assert.match(court, /face-project/);
+  assert.match(main, /shown.passerId === event.passerId/);
+  assert.match(court, /dropThroughRim/);
+  assert.match(court, /finishMake/);
   assert.doesNotMatch(court, /const moving = speed > 0\.12/);
   assert.match(court, /elbowBend = moving \? -1\.18 : -0\.78/);
   assert.doesNotMatch(court, /elbowL = 0\.48/);
@@ -151,8 +159,19 @@ test("each free throw is its own attempt and the court shoots it at the line", (
   assert.match(court, /event\.type === "freethrow"/);
   const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   assert.match(main, /event\.type === "freethrow"/);
-  assert.match(main, /rimReached/);
+  assert.match(main, /makeShown/);
+  assert.match(main, /finishMake/);
+  assert.doesNotMatch(main, /elapsed >= resolveAt/);
   assert.match(court, /rimReached/);
+  assert.match(court, /function placeTip/);
+  assert.match(court, /gearSide/);
+  assert.match(court, /layoutInbound/);
+  assert.match(court, /closeOnVictim/);
+  assert.match(court, /stealGap > 2\.35/);
+  assert.match(court, /event\?\.attackPositiveZ === true/);
+  assert.match(court, /attackDir = signNow/);
+  const period = game.events.find((event) => event.type === "period" && event.period === 1);
+  assert.equal(period.attackPositiveZ, period.offenseId === game.homeId);
 });
 
 test("free throws and period breaks are clock stoppages", () => {

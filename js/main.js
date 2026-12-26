@@ -38,9 +38,25 @@ const state = {
 };
 const announcer = createAnnouncer();
 
+function shownEvent(event) {
+  // The call may name a pass only when that pass was shown on the floor.
+  const shown = state.court?.shownAction?.();
+  if (!event || !event.passerId || !event.shooterId || event.passerId === event.shooterId) return event;
+  if (shown?.passShown && shown.passerId === event.passerId) return event;
+  let text = String(event.text || "");
+  if (event.passerName && event.shooterName) {
+    text = text.replace(`${event.passerName} passes to ${event.shooterName}. `, "");
+  }
+  if (shown?.passShown && shown.passerName && shown.passerId !== event.passerId) {
+    text = `${shown.passerName} passes to ${event.shooterName}. ${text}`;
+    return { ...event, passerId: shown.passerId, passerName: shown.passerName, text };
+  }
+  return { ...event, passerId: event.shooterId, passerName: event.shooterName, text };
+}
+
 function callGame(game, event) {
   announcer.setMode(state.commentary);
-  announcer.call(event, game);
+  announcer.call(shownEvent(event), game);
 }
 
 function higher() { return teamById(DEMO_MATCHUP.higherSeedId); }
@@ -117,12 +133,6 @@ function renderIntro() {
     <div class="hero">
       <div class="kicker">${LEAGUE.seriesName} · Opening night</div>
       <h2 class="hero-title">The Finals<span>1990s vs 2010s</span></h2>
-      <div class="match-card">
-        ${sideCard(a)}
-        <div class="versus"><div class="versus-badge">VS</div></div>
-        ${sideCard(b, true)}
-      </div>
-      <p class="pattern">Home court 2-2-1-1-1 · Games 1, 2, 5, 7 at ${a.name} · Games 3, 4, 6 at ${b.name}</p>
       <section class="tutorial" aria-label="How to watch">
         <h3>How to watch</h3>
         <ol>
@@ -135,6 +145,12 @@ function renderIntro() {
       <div class="cta-row">
         <button class="btn-gold" id="btnEnter" type="button">Enter the Finals</button>
       </div>
+      <div class="match-card">
+        ${sideCard(a)}
+        <div class="versus"><div class="versus-badge">VS</div></div>
+        ${sideCard(b, true)}
+      </div>
+      <p class="pattern">Home court 2-2-1-1-1 · Games 1, 2, 5, 7 at ${a.name} · Games 3, 4, 6 at ${b.name}</p>
     </div>`;
   document.getElementById("btnEnter").onclick = () => {
     startSeries();
@@ -176,9 +192,34 @@ function prepareGame() {
 function emptyLiveBox(game) {
   const box = { home: {}, away: {} };
   for (const side of ["home", "away"]) {
-    for (const p of game[side].players) box[side][p.id] = { name: p.short, pts: 0, reb: 0, ast: 0 };
+    for (const p of game[side].players) {
+      box[side][p.id] = { name: p.short, pts: 0, reb: 0, ast: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0, tov: 0, pm: 0 };
+    }
   }
   return box;
+}
+
+function livePct(made, att) {
+  if (!att) return "—";
+  return `${Math.round((made / att) * 100)}%`;
+}
+
+function liveTrueShooting(line) {
+  const denom = 2 * (line.fga + 0.44 * line.fta);
+  if (!denom) return "—";
+  return `${Math.round((line.pts / denom) * 100)}%`;
+}
+
+function bumpLivePlusMinus(game, event, points) {
+  if (!points || !event.lineup) return;
+  const offense = event.offenseId === game.homeId ? "home" : "away";
+  const defense = offense === "home" ? "away" : "home";
+  for (const id of event.lineup[offense] || []) {
+    if (state.liveBox[offense][id]) state.liveBox[offense][id].pm += points;
+  }
+  for (const id of event.lineup[defense] || []) {
+    if (state.liveBox[defense][id]) state.liveBox[defense][id].pm -= points;
+  }
 }
 
 function renderPregame() {
@@ -388,49 +429,81 @@ function pushPbp(event) {
   const game = state.pendingGame;
   const scoreText = game && event.scoreHome != null ? ` ${namedScore(game, event.scoreHome, event.scoreAway).text}.` : "";
   line.className = `pbp-line${scored ? " score" : ""}`;
-  line.innerHTML = `<span class="meta">${periodLabel(event.period)} · ${formatClock(event.clock)}</span>${event.text}${scoreText}`;
+  line.innerHTML = `<span class="meta">${periodLabel(event.period)} · ${formatClock(event.clock)}</span>${shownEvent(event).text}${scoreText}`;
   root.prepend(line);
 }
 
 function applyEventStats(game, event) {
   const side = event.offenseId === game.homeId ? "home" : "away";
   const def = side === "home" ? "away" : "home";
-  if (event.type === "shot" && event.made) {
-    if (state.liveBox[side][event.shooterId]) state.liveBox[side][event.shooterId].pts += event.points;
-    if (event.assist && state.liveBox[side][event.passerId]) state.liveBox[side][event.passerId].ast += 1;
+  const shooterLine = state.liveBox[side][event.shooterId];
+  if (event.type === "shot" && shooterLine) {
+    shooterLine.fga += 1;
+    if (event.points === 3 || event.shotType === "three") shooterLine.tpa += 1;
+    if (event.made) {
+      shooterLine.fgm += 1;
+      shooterLine.pts += event.points;
+      if (event.points === 3 || event.shotType === "three") shooterLine.tpm += 1;
+      bumpLivePlusMinus(game, event, event.points);
+    }
+    if (event.assist && event.made && state.liveBox[side][event.passerId]) state.liveBox[side][event.passerId].ast += 1;
   }
-  if (event.type === "foul" && event.andOneMade) {
-    if (state.liveBox[side][event.shooterId]) state.liveBox[side][event.shooterId].pts += event.points || 2;
+  if (event.type === "foul" && event.andOneMade && shooterLine) {
+    const andOnePoints = event.points || 2;
+    shooterLine.fga += 1;
+    shooterLine.fgm += 1;
+    if (andOnePoints === 3) {
+      shooterLine.tpa += 1;
+      shooterLine.tpm += 1;
+    }
+    shooterLine.pts += andOnePoints;
+    bumpLivePlusMinus(game, event, andOnePoints);
   }
   if (event.type === "shot" && !event.made && event.rebounderId) {
     const rebSide = event.offensiveRebound ? side : def;
-    state.liveBox[rebSide][event.rebounderId].reb += 1;
+    if (state.liveBox[rebSide][event.rebounderId]) state.liveBox[rebSide][event.rebounderId].reb += 1;
   }
-  if (event.type === "freethrow" && event.made && state.liveBox[side][event.shooterId]) state.liveBox[side][event.shooterId].pts += 1;
+  if (event.type === "freethrow" && shooterLine) {
+    shooterLine.fta += 1;
+    if (event.made) {
+      shooterLine.ftm += 1;
+      shooterLine.pts += 1;
+      bumpLivePlusMinus(game, event, 1);
+    }
+  }
   if (event.type === "freethrow" && !event.made && event.rebounderId) {
     const rebSide = event.offensiveRebound ? side : def;
-    state.liveBox[rebSide][event.rebounderId].reb += 1;
+    if (state.liveBox[rebSide][event.rebounderId]) state.liveBox[rebSide][event.rebounderId].reb += 1;
   }
-  if (event.type === "turnover" && event.steal) state.liveBox[def][event.stealerId] && (state.liveBox[def][event.stealerId].reb += 0);
+  if (event.type === "turnover" && shooterLine) shooterLine.tov += 1;
+  if (event.type === "turnover" && event.steal && state.liveBox[def][event.stealerId]) {
+    state.liveBox[def][event.stealerId].stl = (state.liveBox[def][event.stealerId].stl || 0) + 1;
+  }
   // The board, the play-by-play, and the box all read the points on this event.
   if (event.scoreHome != null && event.scoreAway != null) {
     state.score.home = event.scoreHome;
     state.score.away = event.scoreAway;
   }
-  state.clock = event.clock;
-  state.shotClock = event.shotClockNext ?? event.shotClock ?? state.shotClock;
+  // A watched play owns the clock. Booking the score must not jump the clock backward.
+  const liveWatch = state.playing && state.screen === "live" && !state.review;
+  if (!liveWatch) {
+    state.clock = event.clock;
+    state.shotClock = event.shotClockNext ?? event.shotClock ?? state.shotClock;
+  }
   state.period = event.period;
 }
 
 function renderLiveBox(game) {
   const rows = (side) => game[side].players.map((p) => {
     const line = state.liveBox[side][p.id];
-    return `<tr><td>${p.short}</td><td>${line.pts}</td><td>${line.reb}</td><td>${line.ast}</td></tr>`;
+    const pm = line.pm > 0 ? `+${line.pm}` : `${line.pm}`;
+    return `<tr><td>${p.short}</td><td>${line.pts}</td><td>${line.fgm}-${line.fga}</td><td>${livePct(line.fgm, line.fga)}</td><td>${line.tpm}-${line.tpa}</td><td>${line.ftm}-${line.fta}</td><td>${line.reb}</td><td>${line.ast}</td><td>${line.tov}</td><td>${liveTrueShooting(line)}</td><td>${pm}</td></tr>`;
   }).join("");
+  const head = `<thead><tr><th>Player</th><th>PTS</th><th>FG</th><th>FG%</th><th>3P</th><th>FT</th><th>REB</th><th>AST</th><th>TOV</th><th>TS%</th><th>+/-</th></tr></thead>`;
   document.getElementById("liveBox").innerHTML = `
     <div class="live-box-grid">
-      <table class="mini-box"><thead><tr><th>${game.home.abbr}</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${rows("home")}</tbody></table>
-      <table class="mini-box"><thead><tr><th>${game.away.abbr}</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead><tbody>${rows("away")}</tbody></table>
+      <div class="live-box-scroll"><table class="mini-box">${head}<tbody>${rows("home")}</tbody></table></div>
+      <div class="live-box-scroll"><table class="mini-box">${head}<tbody>${rows("away")}</tbody></table></div>
     </div>`;
 }
 
@@ -506,9 +579,13 @@ async function loopPlayback(game) {
     const bannerAt = event.highlight ? Math.max(0, liveMs - 2400) : Infinity;
     showHighlight(game, { highlight: null });
     showBreak(event);
-    state.clock = startClock;
+    // A new possession must not put time back on the clock. Quarter starts still reset to 12:00.
+    const quarterReset = event.type === "period" || event.type === "tip" || event.period !== state.period;
+    state.clock = quarterReset ? startClock : Math.min(state.clock, startClock);
     state.shotClock = event.startClock != null ? startShot : (event.shotClockNext ?? event.shotClock ?? state.shotClock);
     updateScoreboard();
+    const caption = document.getElementById("commentaryCaption");
+    if (caption) caption.hidden = true;
     let booked = false;
     let called = false;
     const bookScore = () => {
@@ -530,31 +607,86 @@ async function loopPlayback(game) {
     const scoringPlay = (event.type === "shot" && event.made)
       || (event.type === "foul" && event.andOneMade)
       || (event.type === "freethrow" && event.made);
-    // The line appears when the play happens, not after the stoppage that follows.
-    // A free throw is called when the ball reaches the rim, after the shooter has actually shot.
-    const resolveAt = liveMs > 0 ? Math.max(0, liveMs - 200) : Math.min(duration * 0.42, 1800);
-    const anim = state.court.playEvent(event, duration, { liveMs, nextEvent });
+    // A score changes only after the made shot or free throw is shown going in.
+    let animDone = false;
+    const anim = state.court.playEvent(event, duration, { liveMs, nextEvent }).catch((err) => {
+      console.warn("play animation failed", err);
+    }).finally(() => {
+      animDone = true;
+    });
     const tickClock = playTimed(duration, (elapsed) => {
-      if (liveMs > 0 && elapsed < liveMs) {
+      const inboundOpen = Boolean(state.court.debugMotion?.().inboundPending);
+      const madeStop = scoringPlay && state.court.makeShown?.();
+      if (madeStop) {
+        // A made basket stops the clock. The inbound that follows is a dead ball.
+        // Stopping the clock must not put time back on the board.
+        state.clock = Math.min(state.clock, event.clock);
+      } else if (inboundOpen && liveMs > 0 && elapsed < liveMs) {
+        // A leftover inbound is a dead ball. Do not run this possession's clock until the ball is inbounded.
+      } else if (liveMs > 0 && elapsed < liveMs) {
         const liveElapsed = elapsed / 1000;
-        state.clock = Math.max(event.clock, startClock - liveElapsed);
+        state.clock = Math.min(state.clock, Math.max(event.clock, startClock - liveElapsed));
         // Shot clock and game clock run down together while the game clock is live.
         state.shotClock = Math.max(0, startShot - liveElapsed);
       } else {
-        state.clock = event.clock;
+        state.clock = Math.min(state.clock, event.clock);
         // The game clock has stopped. Hold the shot clock, and show the reset as soon as the other team has the ball.
         state.shotClock = event.shotClockNext ?? event.shotClock ?? state.shotClock;
       }
-      // Count the basket and write the play when it happens, not after the stoppage that follows.
-      // A free throw is booked when the ball reaches the rim, not on a timer that can beat the shot.
-      if (event.type === "freethrow") {
-        if (state.court.rimReached?.()) bookScore();
-      } else if (elapsed >= resolveAt) bookScore();
+      if (scoringPlay) {
+        if (state.court.makeShown?.()) {
+          bookScore();
+          // The basket is in. The old shot-clock count is over.
+          state.shotClock = event.shotClockNext ?? 24;
+        }
+      } else if (state.court.playShown?.()) {
+        bookScore();
+      }
+      if (caption && state.commentary !== "off") {
+        const live = state.court.liveLine?.();
+        // Keep the caption on the play that is on the floor. A stale line describes the wrong moment.
+        if (!booked) {
+          if (live) {
+            caption.hidden = false;
+            caption.textContent = live;
+          } else {
+            caption.hidden = true;
+          }
+        } else if (live) {
+          caption.hidden = false;
+          caption.textContent = live;
+        }
+      }
       if (event.highlight && elapsed >= bannerAt) showHighlight(game, event);
       updateScoreboard();
     });
-    await Promise.all([anim, tickClock]);
-    bookScore();
+    await tickClock;
+    // The inbound pass can finish after the possession clock. Keep the caption on that play.
+    while (!animDone && state.screen === "live") {
+      if (caption && state.commentary !== "off") {
+        const live = state.court.liveLine?.();
+        if (live) {
+          caption.hidden = false;
+          caption.textContent = live;
+        }
+      }
+      await waitFrame();
+    }
+    await anim;
+    if (scoringPlay && !state.court.makeShown?.()) {
+      // The timer ending is not a made basket. Finish the drop through the rim before the score can change.
+      await state.court.finishMake?.();
+    }
+    if (scoringPlay) {
+      if (!state.court.makeShown?.()) await state.court.finishMake?.();
+      if (state.court.makeShown?.()) bookScore();
+    } else if (state.court.playShown?.()) {
+      bookScore();
+    } else if (!scoringPlay && !["shot", "block", "turnover", "foul", "freethrow"].includes(event.type)) {
+      bookScore();
+    } else if (!scoringPlay && state.court.playShown?.()) {
+      bookScore();
+    }
     state.eventIndex += 1;
     if (event.highlight) showHighlight(game, { highlight: null });
     showBreak(null);
