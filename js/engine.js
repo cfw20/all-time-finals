@@ -67,9 +67,10 @@ function addStat(box, playerId, key, amount = 1) {
   if (key in box && key !== "id" && key !== "name") box[key] += amount;
 }
 
-function offenseEnds(period) {
-  // Home attacks +Z in odd periods, away attacks +Z in even periods.
-  return period % 2 === 1 ? "home" : "away";
+function offenseEnds() {
+  // Each team attacks the same basket for the whole game.
+  // No switch between quarters, at halftime, in overtime, or during a possession.
+  return "home";
 }
 
 function chooseShooter(rng, team, passer) {

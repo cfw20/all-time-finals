@@ -1031,18 +1031,9 @@ export function createCourt(canvas, labelRoot, options = {}) {
     // A stays low on the sideline. B sits just above the players. Both look across at the ball.
     const camY = raised ? (narrow ? 5.65 : 6.15) : (narrow ? 2.15 : 2.05);
     const subjectX = focusFig ? focusFig.position.x : ball.position.x;
-    // Switch sidelines only after the ball has clearly stayed on the other side.
-    // Flipping as soon as it crosses mid-floor jumps the camera across the court.
-    if (ball.position.x > 7 || ball.position.x < -7) {
-      const want = ball.position.x > 0 ? 1 : -1;
-      if (want !== camSide) {
-        camSideHold += Math.max(dt, 0);
-        if (dt <= 0 || camSideHold > 0.4) {
-          camSide = want;
-          camSideHold = 0;
-        }
-      } else camSideHold = 0;
-    } else camSideHold = 0;
+    // Stay on one sideline for the whole game, including during a dribble.
+    camSide = 1;
+    camSideHold = 0;
 
     const nearSide = Math.abs(subjectX) > 10 && Math.sign(subjectX) === camSide;
     let outside = opening ? 6.2 : nearSide ? 6.4 : shooting ? (narrow ? 3.8 : 3.0) : (narrow ? 5.0 : 4.2);

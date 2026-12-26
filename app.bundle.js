@@ -390,8 +390,8 @@
     box.players[playerId][key] += amount;
     if (key in box && key !== "id" && key !== "name") box[key] += amount;
   }
-  function offenseEnds(period) {
-    return period % 2 === 1 ? "home" : "away";
+  function offenseEnds() {
+    return "home";
   }
   function chooseShooter(rng, team, passer) {
     return rng.weighted(team.players, (p) => {
@@ -31094,16 +31094,8 @@ void main() {
       const chestY = (focusFig ? focusFig.position.y : 0) + 4.15;
       const camY = raised ? narrow ? 5.65 : 6.15 : narrow ? 2.15 : 2.05;
       const subjectX = focusFig ? focusFig.position.x : ball.position.x;
-      if (ball.position.x > 7 || ball.position.x < -7) {
-        const want = ball.position.x > 0 ? 1 : -1;
-        if (want !== camSide) {
-          camSideHold += Math.max(dt, 0);
-          if (dt <= 0 || camSideHold > 0.4) {
-            camSide = want;
-            camSideHold = 0;
-          }
-        } else camSideHold = 0;
-      } else camSideHold = 0;
+      camSide = 1;
+      camSideHold = 0;
       const nearSide = Math.abs(subjectX) > 10 && Math.sign(subjectX) === camSide;
       let outside = opening ? 6.2 : nearSide ? 6.4 : shooting ? narrow ? 3.8 : 3 : narrow ? 5 : 4.2;
       const sideX = (side) => side * (COURT_W / 2 + outside);

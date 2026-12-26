@@ -124,6 +124,19 @@ test("free throws and period breaks are clock stoppages", () => {
   assert.ok(quarter.stop >= 60);
 });
 
+test("each team attacks the same basket for the whole game", () => {
+  const game = simulateGame({ home: TEAMS.crown, away: TEAMS.solstice, seed: 20261224, gameNumber: 1 });
+  const directed = game.events.filter((event) => event.attackPositiveZ != null);
+  assert.ok(directed.length > 20);
+  for (const event of directed) {
+    const homeAttacksPositive = event.offenseId === game.homeId ? event.attackPositiveZ : !event.attackPositiveZ;
+    assert.equal(homeAttacksPositive, true, `period ${event.period} changed ends`);
+  }
+  const court = readFileSync(new URL("../js/court.js", import.meta.url), "utf8");
+  assert.match(court, /camSide = 1/);
+  assert.doesNotMatch(court, /camSide = want/);
+});
+
 test("a watched regulation game is 48 minutes of clock plus stoppages", () => {
   const game = simulateGame({ home: TEAMS.crown, away: TEAMS.solstice, seed: 20261224, gameNumber: 1 });
   const watch = gameWatchSeconds(game);
