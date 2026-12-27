@@ -614,47 +614,76 @@ function jerseyDecal(team, player, back) {
 
 function makeHand(material, side, H) {
   const hand = new THREE.Group();
-  // A human hand: wide palm, four thick fingers held together, and a thumb beside the palm.
-  // Thin separated rods read as claws.
-  const parts = [
-    placePart(new THREE.CylinderGeometry(H * 0.02, H * 0.023, H * 0.034, 12), 0, H * 0.012, 0, 1.15, 1, 0.86),
-    placePart(new THREE.SphereGeometry(H * 0.04, 16, 12), 0, -H * 0.01, H * 0.006, 1.55, 0.7, 0.92),
-    placePart(new THREE.SphereGeometry(H * 0.028, 12, 8), 0, -H * 0.03, H * 0.01, 1.48, 0.62, 0.8),
-  ];
-  const lengths = [0.032, 0.037, 0.034, 0.027];
-  const spreads = [-0.0092, -0.0031, 0.0031, 0.0092];
-  const nail = new THREE.Color(0xe7c2ae);
+  // A palm with separate fingers. One fused blob reads as a mitten.
+  const palm = mergedMesh([
+    placePart(new THREE.CylinderGeometry(H * 0.016, H * 0.02, H * 0.03, 12), 0, H * 0.01, 0, 1.2, 1, 0.82),
+    placePart(new THREE.SphereGeometry(H * 0.034, 14, 10), 0, -H * 0.008, H * 0.004, 1.42, 0.62, 0.78),
+    placePart(new THREE.SphereGeometry(H * 0.022, 10, 8), 0, -H * 0.026, H * 0.008, 1.28, 0.55, 0.7),
+  ], material);
+  hand.add(palm);
+  const lengths = [0.042, 0.048, 0.044, 0.036];
+  const spreads = [-0.0135, -0.0045, 0.0045, 0.0135];
+  const nailMat = new THREE.MeshStandardMaterial({ color: 0xe7c2ae, roughness: 0.38, metalness: 0 });
+  const fingers = [];
   for (let i = 0; i < 4; i++) {
-    const x = spreads[i] * H;
+    const finger = new THREE.Group();
     const len = H * lengths[i];
-    const thick = H * (i === 3 ? 0.0124 : 0.0136);
-    // Fingers stay together and curl toward the palm. Separated rods read as claws.
-    parts.push(placePart(new THREE.SphereGeometry(thick * 1.08, 10, 8), x, -H * 0.032, H * 0.01, 1.08, 0.92, 0.9));
-    parts.push(placePart(new THREE.CylinderGeometry(thick * 0.94, thick, len * 0.42, 10), x, -H * 0.032 - len * 0.14, H * 0.016, 1, 1, 0.92, 0.72, 0, 0));
-    parts.push(placePart(new THREE.SphereGeometry(thick * 0.92, 8, 6), x, -H * 0.026 - len * 0.3, H * 0.026, 1.04, 0.9, 0.88));
-    parts.push(placePart(new THREE.CylinderGeometry(thick * 0.8, thick * 0.88, len * 0.28, 10), x, -H * 0.016 - len * 0.36, H * 0.036, 1, 1, 0.9, 1.05, 0, 0));
-    parts.push(placePart(new THREE.SphereGeometry(thick * 0.8, 8, 6), x, -H * 0.006 - len * 0.4, H * 0.042, 1.04, 0.84, 0.88));
-    parts.push(placePart(new THREE.CylinderGeometry(thick * 0.68, thick * 0.76, len * 0.18, 8), x, H * 0.004 - len * 0.42, H * 0.04, 1, 1, 0.88, 1.28, 0, 0));
-    parts.push(placePart(new THREE.SphereGeometry(thick * 0.72, 8, 6), x, H * 0.01 - len * 0.44, H * 0.034, 1.06, 0.8, 0.9));
+    const thick = H * (i === 3 ? 0.0092 : 0.0102);
+    finger.position.set(spreads[i] * H, -H * 0.03, H * 0.006);
+    const knuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 1.15, 8, 6), material);
+    knuckle.position.y = 0;
+    const prox = new THREE.Mesh(new THREE.CylinderGeometry(thick * 0.92, thick, len * 0.42, 8), material);
+    prox.position.set(0, -len * 0.2, H * 0.002);
+    const midJoint = new THREE.Group();
+    midJoint.position.set(0, -len * 0.4, H * 0.004);
+    const mid = new THREE.Mesh(new THREE.CylinderGeometry(thick * 0.78, thick * 0.88, len * 0.3, 8), material);
+    mid.position.y = -len * 0.14;
+    const tipJoint = new THREE.Group();
+    tipJoint.position.set(0, -len * 0.28, 0);
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(thick * 0.62, thick * 0.74, len * 0.22, 8), material);
+    tip.position.y = -len * 0.1;
+    const nail = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.55, 6, 4), nailMat);
+    nail.scale.set(1.05, 0.38, 0.7);
+    nail.position.set(0, -len * 0.2, thick * 0.35);
+    tipJoint.add(tip, nail);
+    midJoint.add(mid, tipJoint);
+    finger.add(knuckle, prox, midJoint);
+    finger.userData.mid = midJoint;
+    finger.userData.tip = tipJoint;
+    hand.add(finger);
+    fingers.push(finger);
   }
-  parts.push(placePart(new THREE.SphereGeometry(H * 0.014, 10, 8), side * H * 0.028, -H * 0.006, H * 0.012, 1.15, 0.86, 0.9));
-  parts.push(placePart(new THREE.CylinderGeometry(H * 0.01, H * 0.0115, H * 0.028, 10), side * H * 0.036, -H * 0.018, H * 0.02, 1, 1, 0.9, 0.42, 0, side * 0.38));
-  parts.push(placePart(new THREE.SphereGeometry(H * 0.01, 8, 6), side * H * 0.038, -H * 0.032, H * 0.03, 1.05, 0.86, 0.84));
-  parts.push(placePart(new THREE.CylinderGeometry(H * 0.0082, H * 0.0092, H * 0.02, 8), side * H * 0.034, -H * 0.042, H * 0.038, 1, 1, 0.88, 0.82, 0, side * 0.08));
-  parts.push(placePart(new THREE.SphereGeometry(H * 0.0084, 8, 6), side * H * 0.03, -H * 0.048, H * 0.044, 1.06, 0.8, 0.88));
-  const mesh = mergedMesh(parts, material);
-  mesh.scale.setScalar(1.08);
-  hand.add(mesh);
-  const nailMat = new THREE.MeshStandardMaterial({ color: nail, roughness: 0.38, metalness: 0 });
-  for (let i = 0; i < 4; i++) {
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(H * 0.0044, 6, 4), nailMat);
-    tip.scale.set(1.15, 0.42, 0.7);
-    tip.position.set(spreads[i] * H * 1.08, (H * 0.012 - H * lengths[i] * 0.5) * 1.08, H * 0.04);
-    hand.add(tip);
-  }
+  const thumb = new THREE.Group();
+  thumb.position.set(side * H * 0.028, -H * 0.004, H * 0.01);
+  thumb.rotation.z = side * 0.85;
+  thumb.rotation.x = 0.35;
+  const thumbBase = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.0072, H * 0.0084, H * 0.028, 8), material);
+  thumbBase.position.y = -H * 0.012;
+  const thumbTip = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.0056, H * 0.0066, H * 0.02, 8), material);
+  thumbTip.position.set(side * H * 0.002, -H * 0.032, H * 0.006);
+  thumbTip.rotation.x = 0.45;
+  thumb.add(thumbBase, thumbTip);
+  hand.add(thumb);
+  hand.userData.fingers = fingers;
+  hand.userData.thumb = thumb;
+  hand.userData.side = side;
   // The ball meets the finger pads. A point behind the palm leaves a gap.
-  hand.userData.palm = new THREE.Vector3(0, -H * 0.02, H * 0.046);
+  hand.userData.palm = new THREE.Vector3(0, -H * 0.028, H * 0.04);
   return hand;
+}
+
+function curlHand(hand, amount) {
+  if (!hand?.userData?.fingers) return;
+  for (const finger of hand.userData.fingers) {
+    finger.rotation.x = 0.18 + amount * 0.72;
+    if (finger.userData.mid) finger.userData.mid.rotation.x = 0.12 + amount * 0.85;
+    if (finger.userData.tip) finger.userData.tip.rotation.x = 0.08 + amount * 0.7;
+  }
+  if (hand.userData.thumb) {
+    const side = hand.userData.side || 1;
+    hand.userData.thumb.rotation.z = side * (0.7 + amount * 0.25);
+    hand.userData.thumb.rotation.x = 0.25 + amount * 0.45;
+  }
 }
 
 function ballTexture() {
@@ -781,12 +810,11 @@ function hairLine(headR, style, x, z) {
   const front = Math.max(0, z / headR);
   const back = Math.max(0, -z / headR);
   const side = Math.abs(x / headR);
-  const wave = Math.sin(x * 16 + z * 8) * headR * 0.035 + Math.sin(x * 6 - z * 11) * headR * 0.022;
+  const wave = Math.sin(x * 22 + z * 9) * headR * 0.055 + Math.sin(x * 7 - z * 15) * headR * 0.04 + Math.sin(x * 31 + z * 4) * headR * 0.02;
   // A crop sits on the forehead with a broken hairline. A straight cap line reads as a helmet.
-  // A large wave turns that hairline into spikes.
-  const temple = side > 0.48 ? (side - 0.48) * headR * 0.16 : 0;
-  const widow = front > 0.55 && side < 0.18 ? headR * 0.028 : 0;
-  return headR * (crop ? 0.78 : 0.64)
+  const temple = side > 0.42 ? (side - 0.42) * headR * 0.22 : 0;
+  const widow = front > 0.5 && side < 0.2 ? headR * 0.045 : 0;
+  return headR * (crop ? 0.7 : 0.56)
     + front * headR * 0.01
     - back * headR * 0.42
     - side * headR * (fade ? 0.22 : 0.12)
@@ -814,8 +842,8 @@ function hairScalp(headR, style) {
     const ny = nrm.getY(i);
     const nz = nrm.getZ(i);
     if (y >= lineY) {
-      const bump = Math.abs(Math.sin(x * 28 + z * 17)) * headR * 0.042 + Math.abs(Math.cos(y * 19 + x * 9)) * headR * 0.03;
-      const crown = Math.max(0, y / headR) * headR * (crop ? 0.045 : 0.07);
+      const bump = Math.abs(Math.sin(x * 34 + z * 19)) * headR * 0.07 + Math.abs(Math.cos(y * 23 + x * 11)) * headR * 0.05 + Math.abs(Math.sin(x * 9 - z * 27)) * headR * 0.035;
+      const crown = Math.max(0, y / headR) * headR * (crop ? 0.06 : 0.09);
       // Lift away from the skull. A normal that points inward opens skin-colored holes in the hair.
       const len = Math.hypot(x, y, z) || 1;
       const push = lift + bump + crown;
@@ -941,8 +969,8 @@ function addHair(hips, player, headR, H) {
       const side = Math.abs(x) / headR;
       const shortSide = look.style === "fade" && side > 0.42;
       const room = Math.max(headR * 0.035, y - lineY);
-      const len = Math.min(Math.max(room * 1.15, headR * 0.11), headR * (crop ? (shortSide ? 0.22 : 0.36) : 0.48) * (0.88 + rand() * 0.22));
-      const wide = headR * (crop ? 0.2 : 0.22) * (0.9 + rand() * 0.16);
+      const len = Math.min(Math.max(room * 1.35, headR * 0.16), headR * (crop ? (shortSide ? 0.28 : 0.46) : 0.62) * (0.82 + rand() * 0.36));
+      const wide = headR * (crop ? 0.15 : 0.17) * (0.75 + rand() * 0.4);
       const normal = new THREE.Vector3(x, y * 0.92, z).normalize();
       // Locks follow the skull and break the outline. Upright cards read as scratches.
       const growth = crop
@@ -953,7 +981,7 @@ function addHair(hips, player, headR, H) {
       if (growth.lengthSq() < 1e-6) growth.set(0, 0, -1);
       growth.normalize();
       const across = new THREE.Vector3().crossVectors(growth, normal).normalize();
-      const origin = normal.clone().multiplyScalar(headR * (crop ? 1.14 : 1.18));
+      const origin = normal.clone().multiplyScalar(headR * (crop ? 1.2 : 1.26));
       if (z > headR * 0.28 && y < lineY + headR * 0.08) continue;
       pushCard(origin, across, growth, normal, wide, len);
     }
@@ -968,8 +996,8 @@ function addHair(hips, player, headR, H) {
     const z = Math.sin(yaw) * ring;
     const lineY = hairLine(headR, look.style, x, z);
     if (y < lineY) continue;
-    const len = headR * (crop ? 0.24 : 0.32) * (0.85 + rand() * 0.25);
-    const wide = headR * (crop ? 0.16 : 0.18);
+    const len = headR * (crop ? 0.34 : 0.46) * (0.75 + rand() * 0.45);
+    const wide = headR * (crop ? 0.12 : 0.14);
     const normal = new THREE.Vector3(x, y, z).normalize();
     const growth = crop
       ? new THREE.Vector3((rand() - 0.5) * 0.35, 0.25, -0.7)
@@ -979,7 +1007,7 @@ function addHair(hips, player, headR, H) {
     if (growth.lengthSq() < 1e-6) growth.set(0, -1, 0);
     growth.normalize();
     const across = new THREE.Vector3().crossVectors(growth, normal).normalize();
-    pushCard(normal.clone().multiplyScalar(headR * 1.15), across, growth, normal, wide, len);
+    pushCard(normal.clone().multiplyScalar(headR * 1.24), across, growth, normal, wide, len);
   }
   // A broken fringe along the hairline. A straight cap edge reads as a helmet.
   if (!bald) {
@@ -987,7 +1015,7 @@ function addHair(hips, player, headR, H) {
       const yaw = -1.15 + (i / 35) * 2.3;
       const x = Math.sin(yaw) * headR * 0.72;
       const z = Math.cos(yaw) * headR * 0.82;
-      const hang = headR * (0.018 + ((i * 5) % 7) * 0.006);
+      const hang = headR * (0.04 + ((i * 5) % 7) * 0.012);
       const y = hairLine(headR, look.style, x, z) + headR * 0.01;
       const origin = new THREE.Vector3(x, y, z);
       pushCard(
@@ -1187,10 +1215,10 @@ function sculptShoe(H, upper, sole, accent) {
 function sculptNose(headR, material) {
   // A bridge, a tip, and two nostril wings. A painted smear reads as a doll nose.
   return mergedMesh([
-    placePart(new THREE.CylinderGeometry(headR * 0.03, headR * 0.05, headR * 0.28, 10), 0, headR * 0.04, headR * 0.03, 0.72, 1, 0.58, 0.16, 0, 0),
-    placePart(new THREE.SphereGeometry(headR * 0.05, 12, 8), 0, -headR * 0.12, headR * 0.085, 0.95, 0.66, 0.82),
-    placePart(new THREE.SphereGeometry(headR * 0.026, 8, 6), -headR * 0.04, -headR * 0.145, headR * 0.05, 1.05, 0.64, 0.72),
-    placePart(new THREE.SphereGeometry(headR * 0.026, 8, 6), headR * 0.04, -headR * 0.145, headR * 0.05, 1.05, 0.64, 0.72),
+    placePart(new THREE.CylinderGeometry(headR * 0.028, headR * 0.048, headR * 0.32, 10), 0, headR * 0.05, headR * 0.04, 0.7, 1, 0.62, 0.2, 0, 0),
+    placePart(new THREE.SphereGeometry(headR * 0.055, 12, 8), 0, -headR * 0.13, headR * 0.11, 0.92, 0.7, 0.9),
+    placePart(new THREE.SphereGeometry(headR * 0.028, 8, 6), -headR * 0.042, -headR * 0.15, headR * 0.07, 1.05, 0.64, 0.78),
+    placePart(new THREE.SphereGeometry(headR * 0.028, 8, 6), headR * 0.042, -headR * 0.15, headR * 0.07, 1.05, 0.64, 0.78),
   ], material);
 }
 
@@ -1209,18 +1237,18 @@ function addEyesAndMouth(face, headR, skinMat, irisHex, lipHex, hairHex) {
     const eye = new THREE.Group();
     // The eye sits in the socket, under the brow. A bead on the cheek reads as a doll.
     // Sit the eye in the socket. A ball stuck on the cheek reads as a doll.
-    eye.position.set(side * headR * 0.24, headR * 0.05, headR * 0.99);
-    eye.rotation.y = side * -0.06;
-    const socket = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.07, 12, 8), socketMat);
-    socket.scale.set(1.2, 0.62, 0.28);
-    socket.position.z = -headR * 0.016;
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.05, 18, 14), white);
-    ball.scale.set(1.22, 0.78, 0.52);
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.03, 14, 10), irisMat);
-    iris.position.z = headR * 0.03;
-    iris.scale.set(1.02, 1.04, 0.42);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.017, 10, 8), pupilMat);
-    pupil.position.z = headR * 0.04;
+    eye.position.set(side * headR * 0.23, headR * 0.045, headR * 0.9);
+    eye.rotation.y = side * -0.08;
+    const socket = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.062, 12, 8), socketMat);
+    socket.scale.set(1.15, 0.55, 0.26);
+    socket.position.z = -headR * 0.02;
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.038, 18, 14), white);
+    ball.scale.set(1.28, 0.72, 0.48);
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.022, 14, 10), irisMat);
+    iris.position.z = headR * 0.024;
+    iris.scale.set(1.02, 1.02, 0.4);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.012, 10, 8), pupilMat);
+    pupil.position.z = headR * 0.032;
     const glint = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.004, 6, 4), glintMat);
     glint.position.set(-headR * 0.006, headR * 0.006, headR * 0.03);
     const lid = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.05, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), skinMat);
@@ -1247,14 +1275,14 @@ function addEyesAndMouth(face, headR, skinMat, irisHex, lipHex, hairHex) {
   }
   // Lips and a mouth line stay readable in a close view.
   const upper = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.13, 16, 10), lipMat);
-  upper.scale.set(1.85, 0.58, 0.48);
-  upper.position.set(0, -headR * 0.312, headR * 1.02);
+  upper.scale.set(2.05, 0.5, 0.42);
+  upper.position.set(0, -headR * 0.3, headR * 0.98);
   const lower = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.12, 16, 10), lipMat);
-  lower.scale.set(1.78, 0.62, 0.46);
-  lower.position.set(0, -headR * 0.378, headR * 1.0);
+  lower.scale.set(1.95, 0.55, 0.4);
+  lower.position.set(0, -headR * 0.36, headR * 0.96);
   const mouth = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.1, 12, 6), lineMat);
-  mouth.scale.set(1.85, 0.28, 0.18);
-  mouth.position.set(0, -headR * 0.346, headR * 1.06);
+  mouth.scale.set(2.05, 0.22, 0.16);
+  mouth.position.set(0, -headR * 0.332, headR * 1.02);
   face.add(upper, lower, mouth);
 }
 
@@ -1313,7 +1341,7 @@ function sculptHead(radius) {
     if (z > 0 && Math.abs(nx) < 0.14 && ny > -0.28 && ny < 0.22) {
       const bridge = 1 - Math.abs(nx) / 0.14;
       const along = 1 - Math.abs(ny - 0.0) / 0.28;
-      z += Math.max(0, bridge * along) * radius * 0.16;
+      z += Math.max(0, bridge * along) * radius * 0.22;
     }
     if (z > 0 && Math.abs(nx) < 0.1 && ny > -0.36 && ny < -0.06) z += radius * 0.08;
     // Nostril wings. A single spike reads as a doll nose.
@@ -1398,7 +1426,7 @@ function makePlayer(team, player) {
         float hairW = smoothstep(line, line + uHeadR * 0.08, vFaceP.y);
         float strand = 0.7 + 0.3 * sin(vFaceP.x * 64.0 + vFaceP.y * 18.0) * sin(vFaceP.z * 36.0);
         // A light scalp shadow under the locks. A solid painted cap reads as a helmet.
-        diffuseColor.rgb = mix(diffuseColor.rgb, uHairColor * strand, hairW * (uCropHair > 0.5 ? 0.28 : 0.2));
+        diffuseColor.rgb = mix(diffuseColor.rgb, uHairColor * strand, hairW * (uCropHair > 0.5 ? 0.16 : 0.12));
       }`
     );
   };
@@ -1525,8 +1553,8 @@ function makePlayer(team, player) {
   earHoleR.position.set(headR * 0.86, -headR * 0.02, headR * 0.01);
   face.add(earL, earR, earHoleL, earHoleR);
   const nose = sculptNose(headR, skin);
-  nose.position.set(0, -headR * 0.02, headR * 1.02);
-  nose.scale.set(1.02, 1.08, 1.12);
+  nose.position.set(0, -headR * 0.01, headR * 0.98);
+  nose.scale.set(1.05, 1.12, 1.28);
   face.add(nose);
   const nostrilMat = new THREE.MeshLambertMaterial({ color: new THREE.Color(skinFor(player)).offsetHSL(0, 0.02, -0.16) });
   const nostrilL = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.014, 8, 6), nostrilMat);
@@ -2130,22 +2158,25 @@ function crowdFaceTexture() {
 }
 
 function crowdHeadGeometry() {
-  const geo = new THREE.SphereGeometry(0.118, 18, 14);
+  const geo = new THREE.SphereGeometry(0.118, 20, 16);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     let y = pos.getY(i);
     let z = pos.getZ(i);
     const ny = y / 0.118;
-    x *= 0.78;
-    z *= 0.9;
-    y *= 1.16;
-    if (ny < -0.02) x *= 1 - Math.min(1, (-ny - 0.02) / 0.72) * 0.26;
-    if (ny > 0.16 && ny < 0.4 && Math.abs(x) < 0.07 && z > 0) z += 0.014;
-    if (z > 0 && ny > -0.22 && ny < 0.18 && Math.abs(x) < 0.035) z += 0.02;
-    if (z > 0 && ny > -0.02 && ny < 0.12 && Math.abs(x) > 0.018 && Math.abs(x) < 0.062) z -= 0.016;
-    if (ny < -0.42) y += 0.008;
-    if (z < 0) z *= 0.92;
+    const nx = x / 0.118;
+    x *= 0.74;
+    z *= 0.88;
+    y *= 1.2;
+    if (ny < -0.02) x *= 1 - Math.min(1, (-ny - 0.02) / 0.72) * 0.3;
+    if (ny > 0.16 && ny < 0.42 && Math.abs(x) < 0.07 && z > 0) z += 0.018;
+    if (z > 0 && ny > -0.22 && ny < 0.18 && Math.abs(x) < 0.03) z += 0.028;
+    if (z > 0 && ny > -0.02 && ny < 0.12 && Math.abs(x) > 0.016 && Math.abs(x) < 0.06) z -= 0.02;
+    if (ny < -0.42) y += 0.01;
+    if (z < 0) z *= 0.9;
+    // Ears break the ball outline. A smooth oval reads as a peg.
+    if (Math.abs(nx) > 0.72 && ny > -0.15 && ny < 0.28) x += Math.sign(x) * 0.016;
     pos.setXYZ(i, x, y, z);
   }
   geo.computeVertexNormals();
@@ -2153,18 +2184,22 @@ function crowdHeadGeometry() {
 }
 
 function crowdHairGeometry() {
-  const geo = new THREE.SphereGeometry(0.128, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.7);
+  const geo = new THREE.SphereGeometry(0.13, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     let y = pos.getY(i);
     let z = pos.getZ(i);
-    x *= 0.9;
-    z *= 0.96;
+    x *= 0.86;
+    z *= 0.92;
+    const clump = Math.sin(x * 48 + z * 31) * 0.012 + Math.cos(y * 36 + x * 22) * 0.01;
+    x += Math.sign(x || 1) * Math.abs(clump);
+    y += Math.abs(clump) * 0.6;
+    z += clump;
     // A hairline above the brow. A cap that covers the forehead reads as a helmet.
-    if (z > 0.01 && y < 0.045) y += 0.04;
-    if (z > 0.03) z *= 0.88;
-    if (Math.abs(x) > 0.07 && y < 0.02) y -= 0.01;
+    if (z > 0.01 && y < 0.05) y += 0.055;
+    if (z > 0.03) z *= 0.84;
+    if (Math.abs(x) > 0.06 && y < 0.03) y -= 0.016;
     pos.setXYZ(i, x, y, z);
   }
   geo.computeVertexNormals();
@@ -2455,8 +2490,8 @@ function buildCrowd(scene) {
     dummy.position.set(seat[0], seat[1] + 0.68, seat[2]);
     dummy.rotation.set(lean, seat[3], 0);
     const front = seat[4] < 2 ? 2.55 : seat[4] < 5 ? 1.95 : 1.45;
-    const build = (0.94 + ((seat[4] * 5 + seat[5] * 3) % 13) * 0.03) * front;
-    dummy.scale.set(build * (0.9 + (i % 7) * 0.035), build * (0.94 + (i % 9) * 0.028), build * (0.84 + (i % 6) * 0.035));
+    const build = (0.88 + ((seat[4] * 5 + seat[5] * 3) % 13) * 0.045) * front;
+    dummy.scale.set(build * (0.82 + (i % 7) * 0.05), build * (0.9 + (i % 9) * 0.04), build * (0.78 + (i % 6) * 0.05));
     dummy.updateMatrix();
     torsos.setMatrixAt(i, dummy.matrix);
     torsos.setColorAt(i, shirt);
@@ -2471,14 +2506,14 @@ function buildCrowd(scene) {
     necks.setMatrixAt(i, dummy.matrix);
     necks.setColorAt(i, new THREE.Color(skins[(seat[5] * 5 + seat[4]) % skins.length]));
     dummy.position.y = seat[1] + 1.22 * build;
-    dummy.scale.set(0.92 * build, 1.18 * build, 0.88 * build);
+    dummy.scale.set((0.86 + (i % 5) * 0.04) * build, (1.12 + (i % 4) * 0.05) * build, (0.82 + (i % 3) * 0.04) * build);
     dummy.updateMatrix();
     heads.setMatrixAt(i, dummy.matrix);
     const skinTone = new THREE.Color(skins[(seat[5] * 5 + seat[4]) % skins.length]);
     heads.setColorAt(i, skinTone);
     const longHair = (seat[4] + seat[5]) % 4 === 0;
     dummy.position.y = seat[1] + (longHair ? 1.26 : 1.3) * build;
-    dummy.scale.set((longHair ? 1.02 : 0.94) * build, (longHair ? 0.98 : 0.72) * build, (longHair ? 1.0 : 0.92) * build);
+    dummy.scale.set((longHair ? 1.08 : 0.9) * build, (longHair ? 1.12 : 0.62) * build, (longHair ? 1.06 : 0.88) * build);
     dummy.updateMatrix();
     hairs.setMatrixAt(i, dummy.matrix);
     hairs.setColorAt(i, new THREE.Color(hairsColors[(seat[4] + seat[5] * 2) % hairsColors.length]));
@@ -3294,6 +3329,17 @@ export function createCourt(canvas, labelRoot, options = {}) {
       lookX = 7.2;
       lookY = 4.4;
       lookZ = retrieveSign * (BASELINE + 0.8);
+    } else if (liveEvent?.shotType === "three" && liveEvent.shooterId && (!shotReleased || (figures.get(liveEvent.shooterId) && ball.position.distanceTo(figures.get(liveEvent.shooterId).position) < 7))) {
+      // Hold the frame on the shooter and the arc until the ball is clearly away.
+      // Following the ball into the paint makes a deep three look like a shot from inside the arc.
+      const shooter = figures.get(liveEvent.shooterId);
+      const shotZ = shooter ? shooter.position.z : ball.position.z;
+      const hoopZ = (attackDir || 1) * HOOP_Z;
+      targetZ = THREE.MathUtils.clamp(shotZ, -38, 38);
+      lookX = shooter ? shooter.position.x * 0.35 : ball.position.x;
+      lookY = 5.2;
+      // Keep the shooter and the arc in the same frame. Aiming at the paint hides the deep shot.
+      lookZ = shotZ * 0.72 + hoopZ * 0.28;
     } else if (livePass?.fromId && livePass?.toId) {
       // Frame the passer and the receiver. Following only the ball leaves the pass as a loose ball in the air.
       const from = figures.get(livePass.fromId);
@@ -3476,6 +3522,9 @@ export function createCourt(canvas, labelRoot, options = {}) {
         data.handR.rotation.z = ease(data.handR.rotation.z, holding ? -0.28 : -0.08, dt, 12);
       }
     }
+    const curl = holding ? 0.85 : 0.28;
+    curlHand(data.handL, curl);
+    curlHand(data.handR, curl);
 
     const bob = moving ? Math.abs(Math.sin(data.gait * 2)) * 0.07 : Math.sin(t * 2.2 + fig.position.x) * 0.014;
     fig.position.y = bob + (data.jump || 0);
@@ -5659,6 +5708,19 @@ export function createCourt(canvas, labelRoot, options = {}) {
         shooter.userData.faceYaw = Math.atan2(0 - shooter.position.x, sign * HOOP_Z - shooter.position.z);
         const spotGap = Math.hypot(shooter.position.x - tx, shooter.position.z - tz);
         const arrive = rimFinish ? 1.7 : 1.15;
+        const hoopDist = Math.hypot(shooter.position.x, shooter.position.z - sign * HOOP_Z);
+        const depth = Math.abs(sign * HOOP_Z - shooter.position.z);
+        const corner = depth < 14 && Math.abs(shooter.position.x) > 22.15;
+        const behindArc = corner || hoopDist > 24.15;
+        // A three has to be behind the line on the floor. Standing near the paint is the wrong shot.
+        if (event.shotType === "three" && !behindArc) {
+          holdBall(shooter);
+          shooter.userData.pose = "run";
+          shooter.userData.tx = tx;
+          shooter.userData.tz = tz;
+          guardMan();
+          return;
+        }
         // The shot waits until the shooter is on the recorded spot. A release on the way out is the wrong shot.
         if (spotGap > arrive) {
           holdBall(shooter);
@@ -5801,7 +5863,10 @@ export function createCourt(canvas, labelRoot, options = {}) {
         const tx = rimFinish ? shotSpot.x * 0.35 : shotSpot.x;
         const tz = rimFinish ? sign * (HOOP_Z - 2.4) : shotSpot.z;
         const spotGap = shooter ? Math.hypot(shooter.position.x - tx, shooter.position.z - tz) : 0;
-        if (!shotReleased && shooter && spotGap > (rimFinish ? 1.7 : 1.15)) {
+        const lateDepth = shooter ? Math.abs(sign * HOOP_Z - shooter.position.z) : 99;
+        const lateHoop = shooter ? Math.hypot(shooter.position.x, shooter.position.z - sign * HOOP_Z) : 0;
+        const lateBehind = (lateDepth < 14 && Math.abs(shooter?.position.x || 0) > 22.15) || lateHoop > 24.15;
+        if (!shotReleased && shooter && (spotGap > (rimFinish ? 1.7 : 1.15) || (event.shotType === "three" && !lateBehind))) {
           holdBall(shooter);
           shooter.userData.pose = "run";
           shooter.userData.tx = tx;
@@ -6006,6 +6071,15 @@ export function createCourt(canvas, labelRoot, options = {}) {
       // Describe only what is on the floor right now. Do not call a result that has not happened.
       const shooterFig = liveEvent?.shooterId ? figures.get(liveEvent.shooterId) : null;
       const stopScore = liveEvent?.scoreHome != null ? ` ${liveEvent.scoreHome}-${liveEvent.scoreAway}.` : "";
+      if (liveEvent?.type === "tip") {
+        if (dribbleOwner) {
+          const catcher = figures.get(dribbleOwner)?.userData.player?.short;
+          const winner = liveEvent.winnerName || "The winner";
+          return catcher ? `${winner} wins the tip. ${catcher} has the ball.` : `${winner} wins the tip.`;
+        }
+        if (ball.position.y > 4.2) return "The ball is up for the tip.";
+        return "The centers are at the circle for the tip.";
+      }
       if (liveEvent?.type === "timeout") return `Timeout.${stopScore} The players are stopped.`;
       if (liveEvent?.type === "period_end") {
         return liveEvent.period === 2
@@ -6100,9 +6174,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
         fig.userData.armL.userData.elbow.rotation.x = -0.35;
         fig.userData.armR.userData.elbow.rotation.x = -0.35;
         if (fig.userData.handL) {
-          // Hands hang with the fingers together. A palm aimed at the lens reads as a claw.
+          // Hands hang with the fingers visible. A palm aimed at the lens reads as a claw.
           fig.userData.handL.rotation.set(0.12, 0.55, 0.18);
           fig.userData.handR.rotation.set(0.12, -0.55, -0.18);
+          curlHand(fig.userData.handL, 0.22);
+          curlHand(fig.userData.handR, 0.22);
         }
       }
       if (fig.userData.legL && fig.userData.legR) {

@@ -27,10 +27,7 @@ export function callFor(event, game) {
 
   if (event.type === "tip") {
     return {
-      play: pick([
-        `And we are underway in the Finals. ${event.winnerName} wins the tip.`,
-        `The ball is up, and ${event.winnerName} takes the opening possession.`,
-      ], seed),
+      play: event.text || `Tip-off. ${event.winnerName} wins the tap and takes the first possession.`,
       color: "Both benches are locked in. This one is going to be played in the half court and in transition.",
     };
   }
@@ -207,14 +204,15 @@ export function createAnnouncer() {
         if (node) node.hidden = true;
         return;
       }
+      const play = event.text || lines.play;
       if (node) {
         node.hidden = mode === "off";
         // The call describes the play that happened. Extra color lines are not added.
-        node.textContent = lines.play;
+        node.textContent = play;
       }
       if (mode === "off") return;
       window.speechSynthesis?.cancel();
-      speak(lines.play, "play");
+      speak(play, "play");
     },
   };
 }

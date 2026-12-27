@@ -606,6 +606,7 @@ async function loopPlayback(game) {
     if (caption) caption.hidden = true;
     let booked = false;
     let called = false;
+    let heldCall = "";
     const bookScore = () => {
       if (booked) return;
       booked = true;
@@ -613,6 +614,7 @@ async function loopPlayback(game) {
       updateScoreboard();
       pushPbp(event);
       renderLiveBox(game);
+      heldCall = shownEvent(event).text || "";
       if (!called) {
         called = true;
         callGame(game, event);
@@ -662,17 +664,13 @@ async function loopPlayback(game) {
       }
       if (caption && state.commentary !== "off") {
         const live = state.court.liveLine?.();
-        // Keep the caption on the play that is on the floor. A stale line describes the wrong moment.
-        if (!booked) {
-          if (live) {
-            caption.hidden = false;
-            caption.textContent = live;
-          } else {
-            caption.hidden = true;
-          }
-        } else if (live) {
+        // After the play is booked, the caption stays on the same line as the call and the play-by-play.
+        const line = booked && heldCall ? heldCall : live;
+        if (line) {
           caption.hidden = false;
-          caption.textContent = live;
+          caption.textContent = line;
+        } else {
+          caption.hidden = true;
         }
       }
       if (event.highlight && elapsed >= bannerAt) showHighlight(game, event);
@@ -682,7 +680,7 @@ async function loopPlayback(game) {
     // The inbound pass can finish after the possession clock. Keep the caption on that play.
     while (!animDone && state.screen === "live") {
       if (caption && state.commentary !== "off") {
-        const live = state.court.liveLine?.();
+        const live = booked && heldCall ? heldCall : state.court.liveLine?.();
         if (live) {
           caption.hidden = false;
           caption.textContent = live;
