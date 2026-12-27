@@ -31465,18 +31465,29 @@ void main() {
     g.textBaseline = "middle";
     g.lineJoin = "round";
     const label = back ? player2.short.toUpperCase() : (team.jerseyFront || team.name).toUpperCase();
-    g.font = back ? "800 62px sans-serif" : "800 36px sans-serif";
-    g.lineWidth = back ? 8 : 5;
     g.strokeStyle = team.colors.secondary;
     g.fillStyle = team.colors.ink;
-    const labelY = back ? 82 : 42;
-    const labelW = back ? 172 : 228;
+    const longBack = back && label.length > 6;
+    const veryLong = back && label.length > 10;
+    const labelY = back ? veryLong ? 70 : longBack ? 72 : 82 : 42;
+    const labelW = back ? veryLong ? 226 : longBack ? 214 : 172 : 228;
+    let labelSize = back ? veryLong ? 74 : longBack ? 72 : 62 : 36;
+    g.font = `800 ${labelSize}px sans-serif`;
+    if (longBack) {
+      const fit = labelW * 0.98;
+      const floor = veryLong ? 66 : 64;
+      while (labelSize > floor && g.measureText(label).width > fit) {
+        labelSize -= 1;
+        g.font = `800 ${labelSize}px sans-serif`;
+      }
+    }
+    g.lineWidth = back ? Math.max(4, labelSize * 0.12) : 5;
     g.strokeText(label, 128, labelY, labelW);
     g.fillText(label, 128, labelY, labelW);
     g.font = "800 156px sans-serif";
     g.lineWidth = 12;
     const num = String(player2.num);
-    const numY = back ? 238 : 190;
+    const numY = back ? veryLong ? 228 : longBack ? 232 : 238 : 190;
     g.strokeText(num, 128, numY);
     g.fillText(num, 128, numY);
     const tex = new CanvasTexture(c);
@@ -31484,51 +31495,75 @@ void main() {
     tex.anisotropy = 8;
     return tex;
   }
-  function makeHand(material, side, H) {
+  function sculptPalm(H, side) {
+    const geo = new SphereGeometry(1, 36, 28);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      const along = MathUtils.clamp((1 - y) * 0.5, 0, 1);
+      const halfW = H * (0.022 + along * 0.028);
+      const halfL = H * 0.04;
+      const halfT = H * (0.011 + along * 6e-3);
+      const edge = Math.pow(Math.max(0, 1 - x * x), 0.5);
+      const px = Math.sign(x) * Math.pow(Math.abs(x), 0.78) * halfW;
+      const py = Math.sign(y) * Math.pow(Math.abs(y), 0.84) * halfL;
+      let pz = z * halfT * (0.62 + edge * 0.38);
+      if (pz < 0) pz *= 0.62;
+      const mound = side * px > H * 3e-3 && along > 0.2 && along < 0.68 ? 1 : 0;
+      if (pz > 0) pz += mound * H * 5e-3 * (1 - Math.abs(along - 0.44) / 0.26);
+      if (along > 0.7) pz += (along - 0.7) / 0.3 * H * 7e-3 * edge;
+      pos.setXYZ(i, px, py, pz);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function makeHand(material, side, H, skinHex = 12880490) {
     const hand = new Group();
-    const palm = mergedMesh([
-      placePart(new SphereGeometry(H * 0.016, 16, 12), 0, -H * 8e-3, 0, 2.35, 1.42, 0.7),
-      placePart(new SphereGeometry(H * 0.012, 12, 10), 0, H * 0.016, -H * 1e-3, 1.2, 0.72, 0.68),
-      placePart(new SphereGeometry(H * 0.011, 12, 8), side * H * 0.015, -H * 2e-3, H * 3e-3, 1.05, 1.18, 0.68),
-      placePart(new SphereGeometry(H * 9e-3, 10, 8), -side * H * 0.016, -H * 0.01, 0, 0.88, 1.05, 0.58),
-      placePart(new SphereGeometry(H * 0.01, 12, 8), 0, -H * 0.03, H * 1e-3, 2.05, 0.38, 0.64),
-      placePart(new SphereGeometry(H * 8e-3, 10, 8), 0, H * 0.03, 0, 0.82, 0.62, 0.58)
-    ], material);
+    const palm = new Mesh(sculptPalm(H, side), material);
+    palm.castShadow = true;
     hand.add(palm);
-    const lengths = [0.062, 0.072, 0.068, 0.052];
-    const spreads = [-0.024, -8e-3, 8e-3, 0.023];
-    const nailMat = new MeshStandardMaterial({ color: 15256504, roughness: 0.38, metalness: 0 });
+    const lengths = [0.068, 0.08, 0.074, 0.06];
+    const spreads = [-0.018, -6e-3, 6e-3, 0.018];
+    const thicks = [88e-4, 92e-4, 88e-4, 8e-3];
     const fingers = [];
     for (let i = 0; i < 4; i++) {
       const finger = new Group();
       const len = H * lengths[i];
-      const thick = H * (i === 3 ? 66e-4 : 74e-4);
-      finger.position.set(spreads[i] * H, -H * 0.032, H * 1e-3);
-      finger.rotation.z = (i - 1.5) * -0.22;
-      const knuckle = new Mesh(new SphereGeometry(thick * 1.18, 10, 8), material);
-      knuckle.scale.set(1.12, 0.72, 0.86);
-      const prox = new Mesh(new CapsuleGeometry(thick, len * 0.3, 4, 10), material);
+      const thick = H * thicks[i];
+      finger.position.set(spreads[i] * H, -H * 0.028, H * 3e-3);
+      finger.rotation.z = (i - 1.5) * -0.035;
+      finger.rotation.x = 0.28;
+      const knuckle = new Mesh(new SphereGeometry(thick * 0.92, 14, 10), material);
+      knuckle.scale.set(1.04, 0.55, 0.78);
+      const prox = new Mesh(new CapsuleGeometry(thick * 0.96, len * 0.28, 6, 14), material);
       prox.position.set(0, -len * 0.22, 0);
-      prox.scale.set(1, 1, 0.82);
+      prox.scale.set(1.02, 1, 0.78);
       const midJoint = new Group();
-      midJoint.position.set(0, -len * 0.46, 0);
-      const midKnuckle = new Mesh(new SphereGeometry(thick * 0.92, 8, 6), material);
-      midKnuckle.scale.set(1.06, 0.78, 0.84);
-      const mid = new Mesh(new CapsuleGeometry(thick * 0.8, len * 0.2, 3, 8), material);
-      mid.position.y = -len * 0.15;
-      mid.scale.set(1, 1, 0.8);
+      midJoint.position.set(0, -len * 0.42, 0);
+      midJoint.rotation.x = 0.16;
+      const midKnuckle = new Mesh(new SphereGeometry(thick * 0.88, 12, 8), material);
+      midKnuckle.scale.set(1, 0.52, 0.72);
+      const mid = new Mesh(new CapsuleGeometry(thick * 0.88, len * 0.18, 5, 12), material);
+      mid.position.y = -len * 0.13;
+      mid.scale.set(1, 1, 0.74);
       const tipJoint = new Group();
-      tipJoint.position.set(0, -len * 0.3, 0);
-      const tip = new Mesh(new CapsuleGeometry(thick * 0.64, len * 0.14, 3, 8), material);
-      tip.position.y = -len * 0.11;
-      tip.scale.set(1, 1, 0.78);
-      const pad = new Mesh(new SphereGeometry(thick * 0.62, 8, 6), material);
-      pad.scale.set(1.04, 0.7, 0.78);
-      pad.position.set(0, -len * 0.2, thick * 0.08);
-      const nail = new Mesh(new SphereGeometry(thick * 0.38, 8, 6), nailMat);
-      nail.scale.set(1.05, 0.22, 0.48);
-      nail.position.set(0, -len * 0.15, thick * 0.28);
-      tipJoint.add(tip, pad, nail);
+      tipJoint.position.set(0, -len * 0.26, 0);
+      tipJoint.rotation.x = 0.12;
+      const tip = new Mesh(new CapsuleGeometry(thick * 0.78, len * 0.12, 5, 12), material);
+      tip.position.y = -len * 0.09;
+      tip.scale.set(0.96, 1, 0.8);
+      const tipRound = new Mesh(new SphereGeometry(thick * 0.8, 14, 10), material);
+      tipRound.position.y = -len * 0.16;
+      tipRound.scale.set(1, 1.05, 0.82);
+      const nail = new Mesh(
+        new SphereGeometry(thick * 0.42, 8, 6),
+        new MeshLambertMaterial({ color: new Color(skinHex).offsetHSL(0.02, -0.12, 0.14) })
+      );
+      nail.scale.set(0.85, 0.28, 0.55);
+      nail.position.set(0, -len * 0.15, thick * 0.42);
+      tipJoint.add(tip, tipRound, nail);
       midJoint.add(midKnuckle, mid, tipJoint);
       finger.add(knuckle, prox, midJoint);
       finger.userData.mid = midJoint;
@@ -31537,43 +31572,39 @@ void main() {
       fingers.push(finger);
     }
     const thumb = new Group();
-    thumb.position.set(side * H * 0.018, -H * 4e-3, H * 4e-3);
-    thumb.rotation.z = side * 0.78;
-    thumb.rotation.x = 0.22;
-    const thumbBase = new Mesh(new CapsuleGeometry(H * 84e-4, H * 0.024, 4, 8), material);
-    thumbBase.position.y = -H * 0.014;
-    thumbBase.scale.set(1.02, 1, 0.82);
-    const thumbJoint = new Mesh(new SphereGeometry(H * 8e-3, 8, 6), material);
-    thumbJoint.position.y = -H * 0.032;
-    const thumbTip = new Mesh(new CapsuleGeometry(H * 66e-4, H * 0.018, 3, 8), material);
-    thumbTip.position.set(side * H * 2e-3, -H * 0.046, H * 3e-3);
-    thumbTip.rotation.x = 0.36;
-    const thumbPad = new Mesh(new SphereGeometry(H * 72e-4, 8, 6), material);
-    thumbPad.scale.set(1.02, 0.7, 0.76);
-    thumbPad.position.set(side * H * 2e-3, -H * 0.054, H * 6e-3);
-    const thumbNail = new Mesh(new SphereGeometry(H * 4e-3, 8, 6), nailMat);
-    thumbNail.scale.set(1.02, 0.22, 0.46);
-    thumbNail.position.set(side * H * 2e-3, -H * 0.05, H * 8e-3);
-    thumb.add(thumbBase, thumbJoint, thumbTip, thumbPad, thumbNail);
+    thumb.position.set(side * H * 0.032, H * 0, H * 8e-3);
+    thumb.rotation.z = side * 0.92;
+    thumb.rotation.x = 0.34;
+    const thumbBase = new Mesh(new CapsuleGeometry(H * 0.012, H * 0.026, 4, 10), material);
+    thumbBase.position.y = -H * 0.012;
+    thumbBase.scale.set(1.05, 1, 0.9);
+    const thumbJoint = new Mesh(new SphereGeometry(H * 9e-3, 10, 8), material);
+    thumbJoint.position.y = -H * 0.03;
+    thumbJoint.scale.set(1, 0.82, 0.92);
+    const thumbTip = new Mesh(new CapsuleGeometry(H * 82e-4, H * 0.016, 4, 8), material);
+    thumbTip.position.set(side * H * 2e-3, -H * 0.044, H * 3e-3);
+    const thumbRound = new Mesh(new SphereGeometry(H * 84e-4, 10, 8), material);
+    thumbRound.position.set(side * H * 2e-3, -H * 0.056, H * 3e-3);
+    thumb.add(thumbBase, thumbJoint, thumbTip, thumbRound);
     hand.add(thumb);
     hand.userData.fingers = fingers;
     hand.userData.thumb = thumb;
     hand.userData.side = side;
-    hand.userData.palm = new Vector3(0, -H * 0.046, H * 0.022);
+    hand.userData.palm = new Vector3(0, -H * 0.038, H * 0.014);
     return hand;
   }
   function curlHand(hand, amount) {
     var _a;
     if (!((_a = hand == null ? void 0 : hand.userData) == null ? void 0 : _a.fingers)) return;
     for (const finger of hand.userData.fingers) {
-      finger.rotation.x = 0.08 + amount * 0.42;
-      if (finger.userData.mid) finger.userData.mid.rotation.x = 0.06 + amount * 0.48;
-      if (finger.userData.tip) finger.userData.tip.rotation.x = 0.04 + amount * 0.36;
+      finger.rotation.x = 0.1 + amount * 0.42;
+      if (finger.userData.mid) finger.userData.mid.rotation.x = 0.08 + amount * 0.38;
+      if (finger.userData.tip) finger.userData.tip.rotation.x = 0.06 + amount * 0.3;
     }
     if (hand.userData.thumb) {
       const side = hand.userData.side || 1;
-      hand.userData.thumb.rotation.z = side * (0.7 + amount * 0.25);
-      hand.userData.thumb.rotation.x = 0.25 + amount * 0.45;
+      hand.userData.thumb.rotation.z = side * (0.72 + amount * 0.16);
+      hand.userData.thumb.rotation.x = 0.2 + amount * 0.22;
     }
   }
   function ballTexture() {
@@ -32391,11 +32422,12 @@ ${shader.fragmentShader}`.replace(
         new MeshBasicMaterial({ map: jerseyDecal(team, player2, false), transparent: true, depthWrite: false })
       );
       frontDecal.position.set(0, H * 0.148, H * 0.064);
+      const backWide = (player2.short || "").length > 10 ? H * 0.2 : (player2.short || "").length > 6 ? H * 0.188 : H * 0.17;
       const backDecal = new Mesh(
-        new PlaneGeometry(H * 0.17, H * 0.2),
+        new PlaneGeometry(backWide, H * 0.2),
         new MeshBasicMaterial({ map: jerseyDecal(team, player2, true), transparent: true, depthWrite: false })
       );
-      backDecal.position.set(0, H * 0.152, -H * 0.06);
+      backDecal.position.set(0, H * 0.15, -H * 0.06);
       backDecal.rotation.y = Math.PI;
       hips.add(frontDecal, backDecal);
     }
@@ -32475,8 +32507,8 @@ ${shader.fragmentShader}`.replace(
       elbow.position.y = -H * 0.168;
       const forearm = limb(H * 0.022, H * 0.146, skin, false);
       forearm.position.y = -H * 0.08;
-      const wrist = new Mesh(new CylinderGeometry(H * 0.014, H * 0.017, H * 0.034, 12), skin);
-      wrist.position.y = -H * 0.15;
+      const wrist = new Mesh(new CylinderGeometry(H * 0.013, H * 0.015, H * 0.036, 14), skin);
+      wrist.position.y = -H * 0.152;
       wrist.castShadow = true;
       if (wearSleeve) {
         const armSleeve = new Mesh(new CylinderGeometry(H * 0.03, H * 0.026, H * 0.12, 12), gearMat);
@@ -32492,12 +32524,12 @@ ${shader.fragmentShader}`.replace(
         band.userData.gear = "wrist";
         elbow.add(band);
       }
-      const hand = makeHand(skin, side, H);
-      hand.scale.setScalar(1.12);
-      hand.position.y = -H * 0.158;
-      hand.rotation.y = side * 0.72;
-      hand.rotation.x = 0.1;
-      hand.rotation.z = side * 0.08;
+      const hand = makeHand(skin, side, H, skinTone);
+      hand.scale.setScalar(1.04);
+      hand.position.y = -H * 0.168;
+      hand.rotation.y = side * 0.1;
+      hand.rotation.x = 0.06;
+      hand.rotation.z = side * 0.02;
       elbow.add(forearm, wrist, hand);
       shoulder.add(sleeve, delt, upper, jerseySleeve, elbow);
       shoulder.userData.hand = hand;
@@ -34317,15 +34349,15 @@ ${shader.fragmentShader}`.replace(
           held.userData.armL.userData.elbow.rotation.set(0.12, 0, 0);
           held.userData.armR.userData.elbow.rotation.set(0.12, 0, 0);
           if (held.userData.handL) {
-            held.userData.handL.rotation.set(0.1, 0.72, 0.08);
-            held.userData.handR.rotation.set(0.1, -0.72, -0.08);
-            curlHand(held.userData.handL, 0.16);
-            curlHand(held.userData.handR, 0.16);
+            held.userData.handL.rotation.set(0.02, 0.08, 0.04);
+            held.userData.handR.rotation.set(0.02, -0.08, -0.04);
+            curlHand(held.userData.handL, 0.22);
+            curlHand(held.userData.handR, 0.22);
             (_b = held.userData.handL.userData.fingers) == null ? void 0 : _b.forEach((finger, i) => {
-              finger.rotation.z = (i - 1.5) * -0.22;
+              finger.rotation.z = (i - 1.5) * -0.04;
             });
             (_c = held.userData.handR.userData.fingers) == null ? void 0 : _c.forEach((finger, i) => {
-              finger.rotation.z = (i - 1.5) * -0.22;
+              finger.rotation.z = (i - 1.5) * -0.04;
             });
           }
         }
@@ -36973,15 +37005,15 @@ ${shader.fragmentShader}`.replace(
           fig.userData.armL.userData.elbow.rotation.set(0.12, 0, 0);
           fig.userData.armR.userData.elbow.rotation.set(0.12, 0, 0);
           if (fig.userData.handL) {
-            fig.userData.handL.rotation.set(0.1, 0.72, 0.08);
-            fig.userData.handR.rotation.set(0.1, -0.72, -0.08);
-            curlHand(fig.userData.handL, 0.16);
-            curlHand(fig.userData.handR, 0.16);
+            fig.userData.handL.rotation.set(0.06, 0.28, 0.06);
+            fig.userData.handR.rotation.set(0.06, -0.28, -0.06);
+            curlHand(fig.userData.handL, 0.36);
+            curlHand(fig.userData.handR, 0.36);
             (_a = fig.userData.handL.userData.fingers) == null ? void 0 : _a.forEach((finger, i) => {
-              finger.rotation.z = (i - 1.5) * -0.22;
+              finger.rotation.z = (i - 1.5) * -0.07;
             });
             (_b = fig.userData.handR.userData.fingers) == null ? void 0 : _b.forEach((finger, i) => {
-              finger.rotation.z = (i - 1.5) * -0.22;
+              finger.rotation.z = (i - 1.5) * -0.07;
             });
           }
         }

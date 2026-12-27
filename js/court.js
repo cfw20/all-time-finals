@@ -665,20 +665,35 @@ function jerseyDecal(team, player, back) {
   g.textBaseline = "middle";
   g.lineJoin = "round";
   const label = back ? player.short.toUpperCase() : (team.jerseyFront || team.name).toUpperCase();
-  g.font = back ? "800 62px sans-serif" : "800 36px sans-serif";
-  g.lineWidth = back ? 8 : 5;
   g.strokeStyle = team.colors.secondary;
   g.fillStyle = team.colors.ink;
-  // The back name stays on the shirt, above the number. A long name scales down before it reaches the shoulder.
-  const labelY = back ? 82 : 42;
-  const labelW = back ? 172 : 228;
+  // Short back names keep the approved size. A long name uses the shirt width,
+  // stays below the collar, and stays above the number.
+  const longBack = back && label.length > 6;
+  const veryLong = back && label.length > 10;
+  // Long names sit on the red shirt, below the collar and above the number. A high name lands on the gold trim.
+  const labelY = back ? (veryLong ? 70 : longBack ? 72 : 82) : 42;
+  // Keep the word inside the back panel. A name that reaches the armhole is hidden by the arm.
+  const labelW = back ? (veryLong ? 226 : longBack ? 214 : 172) : 228;
+  let labelSize = back ? (veryLong ? 74 : longBack ? 72 : 62) : 36;
+  g.font = `800 ${labelSize}px sans-serif`;
+  if (longBack) {
+    // Keep the letters as tall as JORDAN. Condense before the name runs off the shirt.
+    const fit = labelW * 0.98;
+    const floor = veryLong ? 66 : 64;
+    while (labelSize > floor && g.measureText(label).width > fit) {
+      labelSize -= 1;
+      g.font = `800 ${labelSize}px sans-serif`;
+    }
+  }
+  g.lineWidth = back ? Math.max(4, labelSize * 0.12) : 5;
   g.strokeText(label, 128, labelY, labelW);
   g.fillText(label, 128, labelY, labelW);
   g.font = "800 156px sans-serif";
   g.lineWidth = 12;
   const num = String(player.num);
   // The back number sits lower so the larger name can stay on the shirt without covering it.
-  const numY = back ? 238 : 190;
+  const numY = back ? (veryLong ? 228 : longBack ? 232 : 238) : 190;
   g.strokeText(num, 128, numY);
   g.fillText(num, 128, numY);
   const tex = new THREE.CanvasTexture(c);
@@ -687,53 +702,85 @@ function jerseyDecal(team, player, back) {
   return tex;
 }
 
-function makeHand(material, side, H) {
+function sculptPalm(H, side) {
+  // A palm is a thick rounded wedge: narrow at the wrist, broad at the knuckles.
+  // A flattened sphere shows its rings and reads as a waffle paddle.
+  const geo = new THREE.SphereGeometry(1, 36, 28);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const along = THREE.MathUtils.clamp((1 - y) * 0.5, 0, 1);
+    const halfW = H * (0.022 + along * 0.028);
+    const halfL = H * 0.04;
+    const halfT = H * (0.011 + along * 0.006);
+    const edge = Math.pow(Math.max(0, 1 - x * x), 0.5);
+    // A palm is wider at the knuckles and thinner than a ball. A round blob reads as a mitten.
+    const px = Math.sign(x) * Math.pow(Math.abs(x), 0.78) * halfW;
+    const py = Math.sign(y) * Math.pow(Math.abs(y), 0.84) * halfL;
+    let pz = z * halfT * (0.62 + edge * 0.38);
+    // The palm side is fuller than the back. A paper-thin edge reads as a paddle.
+    if (pz < 0) pz *= 0.62;
+    const mound = side * px > H * 0.003 && along > 0.2 && along < 0.68 ? 1 : 0;
+    if (pz > 0) pz += mound * H * 0.005 * (1 - Math.abs(along - 0.44) / 0.26);
+    // A knuckle ridge. A smooth pad reads as a paddle.
+    if (along > 0.7) pz += ((along - 0.7) / 0.3) * H * 0.007 * edge;
+    pos.setXYZ(i, px, py, pz);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function makeHand(material, side, H, skinHex = 0xc48a6a) {
   const hand = new THREE.Group();
-  // A hand is a wide palm, a knuckle ridge, and four separate fingers.
-  // A flat disk with stick fingers reads as a paddle.
-  const palm = mergedMesh([
-    placePart(new THREE.SphereGeometry(H * 0.016, 16, 12), 0, -H * 0.008, 0, 2.35, 1.42, 0.7),
-    placePart(new THREE.SphereGeometry(H * 0.012, 12, 10), 0, H * 0.016, -H * 0.001, 1.2, 0.72, 0.68),
-    placePart(new THREE.SphereGeometry(H * 0.011, 12, 8), side * H * 0.015, -H * 0.002, H * 0.003, 1.05, 1.18, 0.68),
-    placePart(new THREE.SphereGeometry(H * 0.009, 10, 8), -side * H * 0.016, -H * 0.01, 0, 0.88, 1.05, 0.58),
-    placePart(new THREE.SphereGeometry(H * 0.01, 12, 8), 0, -H * 0.03, H * 0.001, 2.05, 0.38, 0.64),
-    placePart(new THREE.SphereGeometry(H * 0.008, 10, 8), 0, H * 0.03, 0, 0.82, 0.62, 0.58),
-  ], material);
+  const palm = new THREE.Mesh(sculptPalm(H, side), material);
+  palm.castShadow = true;
   hand.add(palm);
-  const lengths = [0.062, 0.072, 0.068, 0.052];
-  const spreads = [-0.024, -0.008, 0.008, 0.023];
-  const nailMat = new THREE.MeshStandardMaterial({ color: 0xe8cbb8, roughness: 0.38, metalness: 0 });
+  // Finger length is several times the thickness. Short thick tubes read as sausages, and points read as sticks.
+  // Thin separated fingers read as sticks on a paddle. The portrait has to see the finger width.
+  const lengths = [0.068, 0.08, 0.074, 0.06];
+  const spreads = [-0.018, -0.006, 0.006, 0.018];
+  const thicks = [0.0088, 0.0092, 0.0088, 0.008];
   const fingers = [];
   for (let i = 0; i < 4; i++) {
     const finger = new THREE.Group();
     const len = H * lengths[i];
-    const thick = H * (i === 3 ? 0.0066 : 0.0074);
-    finger.position.set(spreads[i] * H, -H * 0.032, H * 0.001);
-    finger.rotation.z = (i - 1.5) * -0.22;
-    const knuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 1.18, 10, 8), material);
-    knuckle.scale.set(1.12, 0.72, 0.86);
-    const prox = new THREE.Mesh(new THREE.CapsuleGeometry(thick, len * 0.3, 4, 10), material);
+    const thick = H * thicks[i];
+    finger.position.set(spreads[i] * H, -H * 0.028, H * 0.003);
+    finger.rotation.z = (i - 1.5) * -0.035;
+    finger.rotation.x = 0.28;
+    // Joints stay close to the shaft thickness. A bead at each joint reads as a wooden rod.
+    const knuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.92, 14, 10), material);
+    knuckle.scale.set(1.04, 0.55, 0.78);
+    const prox = new THREE.Mesh(new THREE.CapsuleGeometry(thick * 0.96, len * 0.28, 6, 14), material);
     prox.position.set(0, -len * 0.22, 0);
-    prox.scale.set(1.0, 1, 0.82);
+    prox.scale.set(1.02, 1, 0.78);
     const midJoint = new THREE.Group();
-    midJoint.position.set(0, -len * 0.46, 0);
-    const midKnuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.92, 8, 6), material);
-    midKnuckle.scale.set(1.06, 0.78, 0.84);
-    const mid = new THREE.Mesh(new THREE.CapsuleGeometry(thick * 0.8, len * 0.2, 3, 8), material);
-    mid.position.y = -len * 0.15;
-    mid.scale.set(1, 1, 0.8);
+    midJoint.position.set(0, -len * 0.42, 0);
+    midJoint.rotation.x = 0.16;
+    const midKnuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.88, 12, 8), material);
+    midKnuckle.scale.set(1.0, 0.52, 0.72);
+    const mid = new THREE.Mesh(new THREE.CapsuleGeometry(thick * 0.88, len * 0.18, 5, 12), material);
+    mid.position.y = -len * 0.13;
+    mid.scale.set(1.0, 1, 0.74);
     const tipJoint = new THREE.Group();
-    tipJoint.position.set(0, -len * 0.3, 0);
-    const tip = new THREE.Mesh(new THREE.CapsuleGeometry(thick * 0.64, len * 0.14, 3, 8), material);
-    tip.position.y = -len * 0.11;
-    tip.scale.set(1, 1, 0.78);
-    const pad = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.62, 8, 6), material);
-    pad.scale.set(1.04, 0.7, 0.78);
-    pad.position.set(0, -len * 0.2, thick * 0.08);
-    const nail = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.38, 8, 6), nailMat);
-    nail.scale.set(1.05, 0.22, 0.48);
-    nail.position.set(0, -len * 0.15, thick * 0.28);
-    tipJoint.add(tip, pad, nail);
+    tipJoint.position.set(0, -len * 0.26, 0);
+    tipJoint.rotation.x = 0.12;
+    const tip = new THREE.Mesh(new THREE.CapsuleGeometry(thick * 0.78, len * 0.12, 5, 12), material);
+    tip.position.y = -len * 0.09;
+    tip.scale.set(0.96, 1, 0.8);
+    // A round pad. A tapered point reads as a stick, and a square end reads as a block.
+    const tipRound = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.8, 14, 10), material);
+    tipRound.position.y = -len * 0.16;
+    tipRound.scale.set(1.0, 1.05, 0.82);
+    const nail = new THREE.Mesh(
+      new THREE.SphereGeometry(thick * 0.42, 8, 6),
+      new THREE.MeshLambertMaterial({ color: new THREE.Color(skinHex).offsetHSL(0.02, -0.12, 0.14) })
+    );
+    nail.scale.set(0.85, 0.28, 0.55);
+    nail.position.set(0, -len * 0.15, thick * 0.42);
+    tipJoint.add(tip, tipRound, nail);
     midJoint.add(midKnuckle, mid, tipJoint);
     finger.add(knuckle, prox, midJoint);
     finger.userData.mid = midJoint;
@@ -742,44 +789,40 @@ function makeHand(material, side, H) {
     fingers.push(finger);
   }
   const thumb = new THREE.Group();
-  thumb.position.set(side * H * 0.018, -H * 0.004, H * 0.004);
-  thumb.rotation.z = side * 0.78;
-  thumb.rotation.x = 0.22;
-  const thumbBase = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.0084, H * 0.024, 4, 8), material);
-  thumbBase.position.y = -H * 0.014;
-  thumbBase.scale.set(1.02, 1, 0.82);
-  const thumbJoint = new THREE.Mesh(new THREE.SphereGeometry(H * 0.008, 8, 6), material);
-  thumbJoint.position.y = -H * 0.032;
-  const thumbTip = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.0066, H * 0.018, 3, 8), material);
-  thumbTip.position.set(side * H * 0.002, -H * 0.046, H * 0.003);
-  thumbTip.rotation.x = 0.36;
-  const thumbPad = new THREE.Mesh(new THREE.SphereGeometry(H * 0.0072, 8, 6), material);
-  thumbPad.scale.set(1.02, 0.7, 0.76);
-  thumbPad.position.set(side * H * 0.002, -H * 0.054, H * 0.006);
-  const thumbNail = new THREE.Mesh(new THREE.SphereGeometry(H * 0.004, 8, 6), nailMat);
-  thumbNail.scale.set(1.02, 0.22, 0.46);
-  thumbNail.position.set(side * H * 0.002, -H * 0.05, H * 0.008);
-  thumb.add(thumbBase, thumbJoint, thumbTip, thumbPad, thumbNail);
+  thumb.position.set(side * H * 0.032, H * 0.0, H * 0.008);
+  thumb.rotation.z = side * 0.92;
+  thumb.rotation.x = 0.34;
+  const thumbBase = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.012, H * 0.026, 4, 10), material);
+  thumbBase.position.y = -H * 0.012;
+  thumbBase.scale.set(1.05, 1, 0.9);
+  const thumbJoint = new THREE.Mesh(new THREE.SphereGeometry(H * 0.009, 10, 8), material);
+  thumbJoint.position.y = -H * 0.03;
+  thumbJoint.scale.set(1, 0.82, 0.92);
+  const thumbTip = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.0082, H * 0.016, 4, 8), material);
+  thumbTip.position.set(side * H * 0.002, -H * 0.044, H * 0.003);
+  const thumbRound = new THREE.Mesh(new THREE.SphereGeometry(H * 0.0084, 10, 8), material);
+  thumbRound.position.set(side * H * 0.002, -H * 0.056, H * 0.003);
+  thumb.add(thumbBase, thumbJoint, thumbTip, thumbRound);
   hand.add(thumb);
   hand.userData.fingers = fingers;
   hand.userData.thumb = thumb;
   hand.userData.side = side;
   // The ball meets the finger pads. A point behind the palm leaves a gap.
-  hand.userData.palm = new THREE.Vector3(0, -H * 0.046, H * 0.022);
+  hand.userData.palm = new THREE.Vector3(0, -H * 0.038, H * 0.014);
   return hand;
 }
 
 function curlHand(hand, amount) {
   if (!hand?.userData?.fingers) return;
   for (const finger of hand.userData.fingers) {
-    finger.rotation.x = 0.08 + amount * 0.42;
-    if (finger.userData.mid) finger.userData.mid.rotation.x = 0.06 + amount * 0.48;
-    if (finger.userData.tip) finger.userData.tip.rotation.x = 0.04 + amount * 0.36;
+    finger.rotation.x = 0.1 + amount * 0.42;
+    if (finger.userData.mid) finger.userData.mid.rotation.x = 0.08 + amount * 0.38;
+    if (finger.userData.tip) finger.userData.tip.rotation.x = 0.06 + amount * 0.3;
   }
   if (hand.userData.thumb) {
     const side = hand.userData.side || 1;
-    hand.userData.thumb.rotation.z = side * (0.7 + amount * 0.25);
-    hand.userData.thumb.rotation.x = 0.25 + amount * 0.45;
+    hand.userData.thumb.rotation.z = side * (0.72 + amount * 0.16);
+    hand.userData.thumb.rotation.x = 0.2 + amount * 0.22;
   }
 }
 
@@ -1699,11 +1742,12 @@ function makePlayer(team, player) {
       new THREE.MeshBasicMaterial({ map: jerseyDecal(team, player, false), transparent: true, depthWrite: false })
     );
     frontDecal.position.set(0, H * 0.148, H * 0.064);
+    const backWide = (player.short || "").length > 10 ? H * 0.2 : (player.short || "").length > 6 ? H * 0.188 : H * 0.17;
     const backDecal = new THREE.Mesh(
-      new THREE.PlaneGeometry(H * 0.17, H * 0.2),
+      new THREE.PlaneGeometry(backWide, H * 0.2),
       new THREE.MeshBasicMaterial({ map: jerseyDecal(team, player, true), transparent: true, depthWrite: false })
     );
-    backDecal.position.set(0, H * 0.152, -H * 0.06);
+    backDecal.position.set(0, H * 0.15, -H * 0.06);
     backDecal.rotation.y = Math.PI;
     hips.add(frontDecal, backDecal);
   }
@@ -1799,8 +1843,8 @@ function makePlayer(team, player) {
     const forearm = limb(H * 0.022, H * 0.146, skin, false);
     forearm.position.y = -H * 0.08;
     // A narrow wrist joins the forearm to the hand. A ball at the wrist reads as a doll joint.
-    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.014, H * 0.017, H * 0.034, 12), skin);
-    wrist.position.y = -H * 0.15;
+    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.013, H * 0.015, H * 0.036, 14), skin);
+    wrist.position.y = -H * 0.152;
     wrist.castShadow = true;
     if (wearSleeve) {
       const armSleeve = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.03, H * 0.026, H * 0.12, 12), gearMat);
@@ -1816,13 +1860,13 @@ function makePlayer(team, player) {
       band.userData.gear = "wrist";
       elbow.add(band);
     }
-    const hand = makeHand(skin, side, H);
-    hand.scale.setScalar(1.12);
-    hand.position.y = -H * 0.158;
-    // A three-quarter hand shows the palm thickness, the knuckles, and separate fingers.
-    hand.rotation.y = side * 0.72;
-    hand.rotation.x = 0.1;
-    hand.rotation.z = side * 0.08;
+    const hand = makeHand(skin, side, H, skinTone);
+    hand.scale.setScalar(1.04);
+    hand.position.y = -H * 0.168;
+    // Palms face the front of the body. A hard turn shows the thin edge and reads as a paddle.
+    hand.rotation.y = side * 0.1;
+    hand.rotation.x = 0.06;
+    hand.rotation.z = side * 0.02;
     elbow.add(forearm, wrist, hand);
     shoulder.add(sleeve, delt, upper, jerseySleeve, elbow);
     shoulder.userData.hand = hand;
@@ -4150,12 +4194,13 @@ export function createCourt(canvas, labelRoot, options = {}) {
         held.userData.armR.userData.elbow.rotation.set(0.12, 0, 0);
         if (held.userData.handL) {
           // Palms face forward so the close view sees a hand, not the thin edge.
-          held.userData.handL.rotation.set(0.1, 0.72, 0.08);
-          held.userData.handR.rotation.set(0.1, -0.72, -0.08);
-          curlHand(held.userData.handL, 0.16);
-          curlHand(held.userData.handR, 0.16);
-          held.userData.handL.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.22; });
-          held.userData.handR.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.22; });
+          // A slight turn shows the thumb and the curl. A hard turn sticks one finger out like a spike.
+          held.userData.handL.rotation.set(0.02, 0.08, 0.04);
+          held.userData.handR.rotation.set(0.02, -0.08, -0.04);
+          curlHand(held.userData.handL, 0.22);
+          curlHand(held.userData.handR, 0.22);
+          held.userData.handL.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.04; });
+          held.userData.handR.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.04; });
         }
       }
       renderer.render(scene, camera);
@@ -7033,12 +7078,13 @@ export function createCourt(canvas, labelRoot, options = {}) {
         fig.userData.armR.userData.elbow.rotation.set(0.12, 0, 0);
         if (fig.userData.handL) {
           // Palms face forward so the close view sees a hand, not the thin edge.
-          fig.userData.handL.rotation.set(0.1, 0.72, 0.08);
-          fig.userData.handR.rotation.set(0.1, -0.72, -0.08);
-          curlHand(fig.userData.handL, 0.16);
-          curlHand(fig.userData.handR, 0.16);
-          fig.userData.handL.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.22; });
-          fig.userData.handR.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.22; });
+          // A slight turn shows the thumb and the curl. A hard turn sticks one finger out like a spike.
+          fig.userData.handL.rotation.set(0.06, 0.28, 0.06);
+          fig.userData.handR.rotation.set(0.06, -0.28, -0.06);
+          curlHand(fig.userData.handL, 0.36);
+          curlHand(fig.userData.handR, 0.36);
+          fig.userData.handL.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.07; });
+          fig.userData.handR.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.07; });
         }
       }
       if (fig.userData.legL && fig.userData.legR) {
