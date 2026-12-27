@@ -31001,7 +31001,7 @@ void main() {
       g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
       g.fill();
     };
-    shade(cx, 118, 150, 70, "rgba(255, 236, 220, 0.28)");
+    shade(cx, 118, 150, 70, "rgba(255, 236, 220, 0.36)");
     shade(cx - 128, 210, 58, 86, "rgba(42, 22, 14, 0.38)");
     shade(cx + 128, 210, 58, 86, "rgba(42, 22, 14, 0.38)");
     shade(cx - 78, 286, 58, 40, "rgba(150, 70, 52, 0.28)");
@@ -31088,7 +31088,7 @@ void main() {
       g.fill();
       g.restore();
       g.strokeStyle = "rgba(32, 16, 12, 0.92)";
-      g.lineWidth = 2.1;
+      g.lineWidth = 2.6;
       g.beginPath();
       g.moveTo(x - 28, eyeY + 1);
       g.quadraticCurveTo(x - 6, eyeY - 14, x + 27, eyeY - 1);
@@ -31390,12 +31390,49 @@ void main() {
     };
     panel(0);
     panel(256);
-    const kit = (player2.id || "").length + (player2.num || 0);
-    g.fillStyle = kit % 2 ? team.colors.accent : team.colors.secondary;
-    g.fillRect(0, 18 + kit % 4 * 6, 512, 5 + kit % 3);
-    g.fillStyle = team.colors.accent;
-    g.fillRect(kit % 2 ? 8 : 236, 0, 10, 256);
-    g.fillRect(kit % 2 ? 264 : 492, 0, 10, 256);
+    const kit = ((player2.id || "").split("").reduce((n, ch) => n + ch.charCodeAt(0), 0) + (player2.num || 0)) % 6;
+    const panelColor = kit % 2 ? team.colors.accent : team.colors.secondary;
+    g.fillStyle = panelColor;
+    if (kit === 0) {
+      g.fillRect(0, 0, 46, 256);
+      g.fillRect(210, 0, 46, 256);
+      g.fillRect(256, 0, 46, 256);
+      g.fillRect(466, 0, 46, 256);
+    } else if (kit === 1) {
+      g.fillRect(0, 48, 512, 28);
+      g.fillStyle = team.colors.secondary;
+      g.fillRect(0, 84, 512, 10);
+    } else if (kit === 2) {
+      g.fillRect(0, 0, 18, 256);
+      g.fillRect(238, 0, 18, 256);
+      g.fillRect(256, 0, 18, 256);
+      g.fillRect(494, 0, 18, 256);
+      g.fillStyle = team.colors.accent;
+      g.fillRect(0, 168, 512, 22);
+    } else if (kit === 3) {
+      for (let x = 0; x < 512; x += 28) g.fillRect(x, 0, 10, 256);
+    } else if (kit === 4) {
+      g.beginPath();
+      g.moveTo(0, 40);
+      g.lineTo(256, 120);
+      g.lineTo(256, 168);
+      g.lineTo(0, 88);
+      g.closePath();
+      g.fill();
+      g.beginPath();
+      g.moveTo(256, 40);
+      g.lineTo(512, 120);
+      g.lineTo(512, 168);
+      g.lineTo(256, 88);
+      g.closePath();
+      g.fill();
+    } else {
+      g.fillRect(0, 0, 512, 36);
+      g.fillStyle = team.colors.ink || team.colors.accent;
+      g.fillRect(0, 200, 512, 28);
+    }
+    g.fillStyle = kit % 2 ? team.colors.secondary : team.colors.accent;
+    g.fillRect(0, 214, 512, 10);
     const stamp = (x, label, num) => {
       if (!num && !label) return;
       g.textAlign = "center";
@@ -31467,41 +31504,45 @@ void main() {
   function makeHand(material, side, H) {
     const hand = new Group();
     const palm = mergedMesh([
-      placePart(new CylinderGeometry(H * 0.014, H * 0.016, H * 0.028, 14), 0, H * 0.01, 0, 1.15, 1, 0.72),
-      placePart(new SphereGeometry(H * 0.02, 16, 12), 0, -H * 8e-3, H * 3e-3, 1.22, 0.62, 0.7),
-      placePart(new SphereGeometry(H * 0.014, 12, 8), side * H * 0.012, -H * 3e-3, H * 8e-3, 1, 0.72, 0.7),
-      placePart(new SphereGeometry(H * 0.013, 12, 8), 0, -H * 0.024, H * 6e-3, 1.18, 0.52, 0.64)
+      placePart(new SphereGeometry(H * 0.028, 16, 12), 0, -H * 0.012, 0, 1.55, 0.72, 0.42),
+      placePart(new SphereGeometry(H * 0.02, 12, 8), 0, H * 0.012, -H * 2e-3, 1.35, 0.7, 0.4),
+      placePart(new SphereGeometry(H * 0.016, 12, 8), side * H * 0.02, -H * 4e-3, H * 4e-3, 1.05, 0.7, 0.55),
+      placePart(new SphereGeometry(H * 0.015, 10, 8), -side * H * 0.016, -H * 6e-3, 0, 0.9, 0.62, 0.42)
     ], material);
     hand.add(palm);
-    const lengths = [0.062, 0.07, 0.064, 0.054];
-    const spreads = [-0.024, -8e-3, 8e-3, 0.024];
-    const nailMat = new MeshStandardMaterial({ color: 14992560, roughness: 0.42, metalness: 0 });
+    const lengths = [0.05, 0.056, 0.052, 0.042];
+    const spreads = [-0.02, -6e-3, 7e-3, 0.02];
+    const nailMat = new MeshStandardMaterial({ color: 15256504, roughness: 0.38, metalness: 0 });
     const fingers = [];
     for (let i = 0; i < 4; i++) {
       const finger = new Group();
       const len = H * lengths[i];
-      const thick = H * (i === 3 ? 0.0118 : 0.0132);
-      finger.position.set(spreads[i] * H, -H * 0.036, H * 8e-3);
-      finger.rotation.z = (i - 1.5) * -0.04;
-      const knuckle = new Mesh(new SphereGeometry(thick * 1.22, 10, 8), material);
-      knuckle.scale.set(1.05, 0.82, 0.9);
-      const prox = new Mesh(new CylinderGeometry(thick * 0.9, thick * 1.02, len * 0.4, 10), material);
-      prox.position.set(0, -len * 0.2, H * 2e-3);
+      const thick = H * (i === 3 ? 76e-4 : 84e-4);
+      finger.position.set(spreads[i] * H, -H * 0.03, H * 4e-3);
+      finger.rotation.z = (i - 1.5) * -0.035;
+      const knuckle = new Mesh(new SphereGeometry(thick * 1.15, 10, 8), material);
+      knuckle.scale.set(1.02, 0.78, 0.82);
+      const prox = new Mesh(new CapsuleGeometry(thick * 0.92, len * 0.28, 4, 10), material);
+      prox.position.set(0, -len * 0.22, 0);
+      prox.scale.set(1, 1, 0.82);
       const midJoint = new Group();
-      midJoint.position.set(0, -len * 0.4, H * 3e-3);
-      const midKnuckle = new Mesh(new SphereGeometry(thick * 0.95, 8, 6), material);
-      const mid = new Mesh(new CylinderGeometry(thick * 0.78, thick * 0.9, len * 0.28, 10), material);
+      midJoint.position.set(0, -len * 0.42, 0);
+      const midKnuckle = new Mesh(new SphereGeometry(thick * 0.88, 8, 6), material);
+      midKnuckle.scale.set(1, 0.8, 0.78);
+      const mid = new Mesh(new CapsuleGeometry(thick * 0.78, len * 0.18, 3, 8), material);
       mid.position.y = -len * 0.14;
+      mid.scale.set(1, 1, 0.8);
       const tipJoint = new Group();
       tipJoint.position.set(0, -len * 0.28, 0);
-      const tip = new Mesh(new CylinderGeometry(thick * 0.62, thick * 0.76, len * 0.22, 10), material);
+      const tip = new Mesh(new CapsuleGeometry(thick * 0.64, len * 0.12, 3, 8), material);
       tip.position.y = -len * 0.1;
-      const pad = new Mesh(new SphereGeometry(thick * 0.7, 8, 6), material);
-      pad.scale.set(1.05, 0.7, 0.85);
-      pad.position.set(0, -len * 0.2, thick * 0.15);
-      const nail = new Mesh(new SphereGeometry(thick * 0.52, 8, 6), nailMat);
-      nail.scale.set(1.15, 0.32, 0.72);
-      nail.position.set(0, -len * 0.16, thick * 0.42);
+      tip.scale.set(1, 1, 0.78);
+      const pad = new Mesh(new SphereGeometry(thick * 0.62, 8, 6), material);
+      pad.scale.set(1.02, 0.72, 0.7);
+      pad.position.set(0, -len * 0.18, thick * 0.12);
+      const nail = new Mesh(new SphereGeometry(thick * 0.46, 8, 6), nailMat);
+      nail.scale.set(1.05, 0.28, 0.62);
+      nail.position.set(0, -len * 0.14, thick * 0.38);
       tipJoint.add(tip, pad, nail);
       midJoint.add(midKnuckle, mid, tipJoint);
       finger.add(knuckle, prox, midJoint);
@@ -31511,34 +31552,34 @@ void main() {
       fingers.push(finger);
     }
     const thumb = new Group();
-    thumb.position.set(side * H * 0.02, -H * 2e-3, H * 0.01);
-    thumb.rotation.z = side * 0.72;
-    thumb.rotation.x = 0.28;
-    const thumbBase = new Mesh(new CylinderGeometry(H * 0.011, H * 0.013, H * 0.036, 10), material);
+    thumb.position.set(side * H * 0.022, -H * 4e-3, H * 6e-3);
+    thumb.rotation.z = side * 0.85;
+    thumb.rotation.x = 0.22;
+    const thumbBase = new Mesh(new CapsuleGeometry(H * 9e-3, H * 0.022, 3, 8), material);
     thumbBase.position.y = -H * 0.016;
-    const thumbJoint = new Mesh(new SphereGeometry(H * 0.012, 8, 6), material);
-    thumbJoint.position.y = -H * 0.034;
-    const thumbTip = new Mesh(new CylinderGeometry(H * 85e-4, H * 0.01, H * 0.026, 10), material);
-    thumbTip.position.set(side * H * 2e-3, -H * 0.046, H * 6e-3);
-    thumbTip.rotation.x = 0.4;
-    const thumbPad = new Mesh(new SphereGeometry(H * 0.01, 8, 6), material);
-    thumbPad.scale.set(1, 0.7, 0.8);
-    thumbPad.position.set(side * H * 2e-3, -H * 0.058, H * 0.01);
+    const thumbJoint = new Mesh(new SphereGeometry(H * 0.01, 8, 6), material);
+    thumbJoint.position.y = -H * 0.032;
+    const thumbTip = new Mesh(new CapsuleGeometry(H * 72e-4, H * 0.016, 3, 8), material);
+    thumbTip.position.set(side * H * 2e-3, -H * 0.044, H * 4e-3);
+    thumbTip.rotation.x = 0.35;
+    const thumbPad = new Mesh(new SphereGeometry(H * 85e-4, 8, 6), material);
+    thumbPad.scale.set(1, 0.7, 0.75);
+    thumbPad.position.set(side * H * 2e-3, -H * 0.054, H * 8e-3);
     thumb.add(thumbBase, thumbJoint, thumbTip, thumbPad);
     hand.add(thumb);
     hand.userData.fingers = fingers;
     hand.userData.thumb = thumb;
     hand.userData.side = side;
-    hand.userData.palm = new Vector3(0, -H * 0.04, H * 0.046);
+    hand.userData.palm = new Vector3(0, -H * 0.038, H * 0.04);
     return hand;
   }
   function curlHand(hand, amount) {
     var _a;
     if (!((_a = hand == null ? void 0 : hand.userData) == null ? void 0 : _a.fingers)) return;
     for (const finger of hand.userData.fingers) {
-      finger.rotation.x = 0.18 + amount * 0.72;
-      if (finger.userData.mid) finger.userData.mid.rotation.x = 0.12 + amount * 0.85;
-      if (finger.userData.tip) finger.userData.tip.rotation.x = 0.08 + amount * 0.7;
+      finger.rotation.x = 0.08 + amount * 0.42;
+      if (finger.userData.mid) finger.userData.mid.rotation.x = 0.06 + amount * 0.48;
+      if (finger.userData.tip) finger.userData.tip.rotation.x = 0.04 + amount * 0.36;
     }
     if (hand.userData.thumb) {
       const side = hand.userData.side || 1;
@@ -31607,28 +31648,28 @@ void main() {
     return tex;
   }
   var SHOOT_FORM = {
-    stockton: { armL: -2.18, armR: -2.34, elbowL: -0.46, elbowR: -0.28, jump: 0.72 },
-    jordan: { armL: -2.52, armR: -2.78, elbowL: -0.18, elbowR: -0.06, jump: 1.72 },
-    pippen: { armL: -2.36, armR: -2.58, elbowL: -0.32, elbowR: -0.16, jump: 1.28 },
-    malone: { armL: -2.08, armR: -2.22, elbowL: -0.52, elbowR: -0.34, jump: 0.64 },
-    olajuwon: { armL: -2.28, armR: -2.12, elbowL: -0.4, elbowR: -0.48, jump: 0.88 },
-    thomas: { armL: -2.14, armR: -2.4, elbowL: -0.5, elbowR: -0.22, jump: 0.8 },
-    drexler: { armL: -2.44, armR: -2.66, elbowL: -0.24, elbowR: -0.1, jump: 1.46 },
-    wilkins: { armL: -2.48, armR: -2.7, elbowL: -0.2, elbowR: -0.08, jump: 1.58 },
-    barkley: { armL: -2.02, armR: -2.26, elbowL: -0.58, elbowR: -0.3, jump: 0.7 },
-    robinson: { armL: -2.32, armR: -2.5, elbowL: -0.34, elbowR: -0.18, jump: 1.12 },
-    curry: { armL: -2.22, armR: -2.08, elbowL: -0.36, elbowR: -0.54, jump: 0.92 },
-    wade: { armL: -2.4, armR: -2.62, elbowL: -0.26, elbowR: -0.12, jump: 1.34 },
-    lebron: { armL: -2.3, armR: -2.54, elbowL: -0.3, elbowR: -0.14, jump: 1.22 },
-    durant: { armL: -2.64, armR: -2.86, elbowL: -0.12, elbowR: -0.04, jump: 1.08 },
-    jokic: { armL: -1.92, armR: -2.16, elbowL: -0.62, elbowR: -0.4, jump: 0.42 },
-    paul: { armL: -2.16, armR: -2.38, elbowL: -0.48, elbowR: -0.24, jump: 0.76 },
-    harden: { armL: -2.26, armR: -2.46, elbowL: -0.38, elbowR: -0.2, jump: 0.86 },
-    leonard: { armL: -2.34, armR: -2.56, elbowL: -0.28, elbowR: -0.14, jump: 1.04 },
-    giannis: { armL: -2.46, armR: -2.68, elbowL: -0.22, elbowR: -0.1, jump: 1.4 },
-    howard: { armL: -2.1, armR: -2.3, elbowL: -0.44, elbowR: -0.26, jump: 0.96 },
-    boy: { armL: -2.2, armR: -2.36, elbowL: -0.4, elbowR: -0.24, jump: 0.5 },
-    "boy-away": { armL: -2.2, armR: -2.36, elbowL: -0.4, elbowR: -0.24, jump: 0.5 }
+    stockton: { armL: -1.72, armR: -2.05, elbowL: -0.92, elbowR: -0.48, jump: 0.42 },
+    jordan: { armL: -2.78, armR: -3.12, elbowL: -0.08, elbowR: -0.02, jump: 2.35 },
+    pippen: { armL: -2.48, armR: -2.86, elbowL: -0.22, elbowR: -0.06, jump: 1.62 },
+    malone: { armL: -1.62, armR: -1.92, elbowL: -0.98, elbowR: -0.58, jump: 0.36 },
+    olajuwon: { armL: -2.05, armR: -1.68, elbowL: -0.28, elbowR: -0.82, jump: 0.7 },
+    thomas: { armL: -1.78, armR: -2.22, elbowL: -0.88, elbowR: -0.28, jump: 0.58 },
+    drexler: { armL: -2.58, armR: -2.96, elbowL: -0.14, elbowR: -0.04, jump: 1.88 },
+    wilkins: { armL: -2.68, armR: -3.04, elbowL: -0.1, elbowR: -0.02, jump: 2.05 },
+    barkley: { armL: -1.58, armR: -2.02, elbowL: -1.02, elbowR: -0.46, jump: 0.4 },
+    robinson: { armL: -2.22, armR: -2.62, elbowL: -0.36, elbowR: -0.12, jump: 1.28 },
+    curry: { armL: -1.88, armR: -1.52, elbowL: -0.38, elbowR: -0.96, jump: 0.62 },
+    wade: { armL: -2.46, armR: -2.84, elbowL: -0.18, elbowR: -0.06, jump: 1.7 },
+    lebron: { armL: -2.18, armR: -2.64, elbowL: -0.34, elbowR: -0.1, jump: 1.42 },
+    durant: { armL: -2.92, armR: -3.18, elbowL: -0.04, elbowR: -0.01, jump: 1.12 },
+    jokic: { armL: -1.42, armR: -1.78, elbowL: -1.12, elbowR: -0.72, jump: 0.18 },
+    paul: { armL: -1.82, armR: -2.18, elbowL: -0.78, elbowR: -0.32, jump: 0.5 },
+    harden: { armL: -2.02, armR: -2.42, elbowL: -0.52, elbowR: -0.2, jump: 0.68 },
+    leonard: { armL: -2.28, armR: -2.7, elbowL: -0.24, elbowR: -0.08, jump: 1.05 },
+    giannis: { armL: -2.52, armR: -2.92, elbowL: -0.12, elbowR: -0.04, jump: 1.78 },
+    howard: { armL: -1.86, armR: -2.2, elbowL: -0.7, elbowR: -0.34, jump: 0.86 },
+    boy: { armL: -2.12, armR: -2.34, elbowL: -0.46, elbowR: -0.26, jump: 0.42 },
+    "boy-away": { armL: -2.12, armR: -2.34, elbowL: -0.46, elbowR: -0.26, jump: 0.42 }
   };
   var HAIR_LOOK = {
     stockton: { style: "short", color: 4863012 },
@@ -31688,6 +31729,24 @@ void main() {
     paul: { wrist: true, sleeve: false },
     leonard: { wrist: false, sleeve: true },
     giannis: { wrist: true, sleeve: false }
+  };
+  var CLOTH_LOOK = {
+    jordan: { headband: false, tights: false, knee: false, undershirt: false },
+    pippen: { headband: true, tights: false, knee: false, undershirt: false },
+    stockton: { headband: false, tights: true, knee: false, undershirt: true },
+    malone: { headband: false, tights: false, knee: true, undershirt: false },
+    olajuwon: { headband: true, tights: false, knee: false, undershirt: false },
+    thomas: { headband: false, tights: false, knee: false, undershirt: true },
+    curry: { headband: false, tights: true, knee: false, undershirt: false },
+    wade: { headband: true, tights: false, knee: true, undershirt: false },
+    lebron: { headband: true, tights: true, knee: false, undershirt: false },
+    durant: { headband: false, tights: true, knee: false, undershirt: true },
+    jokic: { headband: false, tights: false, knee: false, undershirt: true },
+    harden: { headband: true, tights: false, knee: false, undershirt: false },
+    paul: { headband: false, tights: false, knee: true, undershirt: false },
+    leonard: { headband: false, tights: true, knee: true, undershirt: false },
+    giannis: { headband: true, tights: false, knee: false, undershirt: false },
+    howard: { headband: false, tights: false, knee: true, undershirt: true }
   };
   function gearSide(playerId, kind) {
     let n = kind === "wrist" ? 5 : 1;
@@ -31806,7 +31865,7 @@ void main() {
     const scalp = new Mesh(hairScalp(headR, look.style), scalpMat);
     scalp.castShadow = false;
     root.add(scalp);
-    const cards = crop ? 160 : 190;
+    const cards = crop ? 96 : 112;
     let seed = 0;
     for (let i = 0; i < player2.id.length; i++) seed += player2.id.charCodeAt(i) * (i + 3);
     const rand = () => {
@@ -32028,7 +32087,7 @@ void main() {
       let y = pos.getY(i);
       let z = pos.getZ(i);
       const t = MathUtils.clamp((y + half) / Math.max(1e-3, length), 0, 1);
-      const belly = 1 + Math.sin(t * Math.PI) * 0.16;
+      const belly = 1 + Math.sin(t * Math.PI) * 0.24;
       const muscle = 1 + Math.sin(t * Math.PI) * Math.max(0, z) * 0.08;
       x *= belly;
       z *= belly * 0.9 * muscle;
@@ -32067,6 +32126,14 @@ void main() {
     ], sole);
     shoe.add(soleMesh);
     return shoe;
+  }
+  function sculptNose(headR, material) {
+    return mergedMesh([
+      placePart(new CylinderGeometry(headR * 0.028, headR * 0.048, headR * 0.32, 10), 0, headR * 0.05, headR * 0.04, 0.7, 1, 0.62, 0.2, 0, 0),
+      placePart(new SphereGeometry(headR * 0.055, 12, 8), 0, -headR * 0.13, headR * 0.11, 0.92, 0.7, 0.9),
+      placePart(new SphereGeometry(headR * 0.028, 8, 6), -headR * 0.042, -headR * 0.15, headR * 0.07, 1.05, 0.64, 0.78),
+      placePart(new SphereGeometry(headR * 0.028, 8, 6), headR * 0.042, -headR * 0.15, headR * 0.07, 1.05, 0.64, 0.78)
+    ], material);
   }
   function sculptHead(radius) {
     const geo = new SphereGeometry(radius, 48, 36);
@@ -32117,7 +32184,7 @@ void main() {
       if (z > 0 && Math.abs(nx) < 0.16 && ny > -0.3 && ny < 0.24) {
         const bridge = 1 - Math.abs(nx) / 0.16;
         const along = 1 - Math.abs(ny - 0) / 0.3;
-        z += Math.max(0, bridge * along) * radius * 0.3;
+        z += Math.max(0, bridge * along) * radius * 0.38;
       }
       if (z > 0 && Math.abs(nx) < 0.1 && ny > -0.36 && ny < -0.06) z += radius * 0.08;
       if (z > 0 && Math.abs(nx) > 0.06 && Math.abs(nx) < 0.18 && ny > -0.36 && ny < -0.18) z += radius * 0.05;
@@ -32213,7 +32280,10 @@ ${shader.fragmentShader}`.replace(
     };
     faceSkin.customProgramCacheKey = () => baldHead ? "face-project-painted-bald" : "face-project-painted-hair";
     const cloth = clothTexture(team.colors.primary);
-    const shortCloth = clothTexture(team.colors.secondary);
+    const kitTone = ((player2.id || "").split("").reduce((n, ch) => n + ch.charCodeAt(0), 0) + (player2.num || 0)) % 3;
+    const shortColor = kitTone === 0 ? team.colors.secondary : kitTone === 1 ? team.colors.primary : team.colors.accent;
+    const sockTone = kitTone === 2 ? team.colors.primary : kitTone === 1 ? 1710618 : 16250094;
+    const shortCloth = clothTexture(shortColor);
     const jerseyMat = new MeshStandardMaterial({ color: 16777215, map: cloth, roughness: 0.78, metalness: 0 });
     const shortsMat = new MeshStandardMaterial({ color: 16777215, map: shortCloth, roughness: 0.82, metalness: 0 });
     const trimMat = new MeshStandardMaterial({ color: team.colors.accent, roughness: 0.55, metalness: 0 });
@@ -32221,9 +32291,11 @@ ${shader.fragmentShader}`.replace(
     const shoeMat = new MeshLambertMaterial({ color: shoes.upper, roughness: 0.38 });
     const soleMat = new MeshLambertMaterial({ color: shoes.sole, roughness: 0.55 });
     const shoeAccent = new MeshLambertMaterial({ color: shoes.accent, roughness: 0.42 });
-    const sockMat = new MeshLambertMaterial({ color: 16250094, roughness: 0.62 });
+    const sockMat = new MeshLambertMaterial({ color: sockTone, roughness: 0.62 });
     const gear = GEAR_LOOK[player2.id] || { wrist: false, sleeve: false };
+    const clothLook = CLOTH_LOOK[player2.id] || { headband: false, tights: false, knee: false, undershirt: false };
     const gearMat = new MeshLambertMaterial({ color: team.colors.secondary, roughness: 0.7 });
+    const tightMat = new MeshLambertMaterial({ color: clothLook.tights ? 1710618 : team.colors.primary, roughness: 0.7 });
     const hipY = H * 0.52;
     const hips = new Group();
     hips.position.y = hipY;
@@ -32336,6 +32408,10 @@ ${shader.fragmentShader}`.replace(
     earHoleL.position.set(-headR * 0.86, -headR * 0.02, headR * 0.01);
     earHoleR.position.set(headR * 0.86, -headR * 0.02, headR * 0.01);
     face.add(earL, earR, earHoleL, earHoleR);
+    const nose = sculptNose(headR, skin);
+    nose.position.set(0, -headR * 0.04, headR * 0.98);
+    nose.scale.set(1.15, 1.05, 1.2);
+    face.add(nose);
     addHair(hips, player2, headR, H);
     function makeArm(side) {
       const shoulder = new Group();
@@ -32378,6 +32454,7 @@ ${shader.fragmentShader}`.replace(
         elbow.add(band);
       }
       const hand = makeHand(skin, side, H);
+      hand.scale.setScalar(1.22);
       hand.position.y = -H * 0.148;
       hand.rotation.y = side * 0.15;
       hand.rotation.x = 0.08;
@@ -32394,13 +32471,14 @@ ${shader.fragmentShader}`.replace(
       const hip = new Group();
       hip.position.set(side * H * 0.07, -H * 0.01, 0);
       const thighLen = H * 0.248;
-      const shortLeg = new Mesh(new CylinderGeometry(H * 0.058, H * 0.066, H * 0.23, 18), shortsMat);
-      shortLeg.position.set(side * H * 6e-3, -H * 0.112, 0);
-      shortLeg.scale.set(1.14, 1, 1.06);
+      const shortLen = H * (0.145 + (player2.num || 0) % 3 * 0.022);
+      const shortLeg = new Mesh(new CylinderGeometry(H * 0.05, H * 0.056, shortLen, 18), shortsMat);
+      shortLeg.position.set(side * H * 4e-3, -shortLen * 0.46, 0);
+      shortLeg.scale.set(1.06, 1, 1.02);
       shortLeg.castShadow = true;
       const shortHem = new Mesh(new CylinderGeometry(H * 0.063, H * 0.06, H * 0.01, 18), shortsMat);
       shortHem.scale.set(1.04, 1, 1);
-      shortHem.position.set(side * H * 4e-3, -H * 0.198, 0);
+      shortHem.position.set(side * H * 4e-3, -shortLen * 0.92, 0);
       const stripeW = H * (8e-3 + (player2.num || 0) % 4 * 3e-3);
       const stripe = new Mesh(new BoxGeometry(stripeW, H * (0.16 + (player2.num || 0) % 3 * 0.02), H * 0.014), trimMat);
       stripe.position.set(side * H * 0.058, -H * 0.098, H * 6e-3);
@@ -32411,8 +32489,8 @@ ${shader.fragmentShader}`.replace(
       }
       stripe.castShadow = false;
       hip.add(shortLeg, shortHem, stripe);
-      const thigh = limb(H * 0.054, thighLen, skin);
-      thigh.scale.set(1.04, 1, 1.02);
+      const thigh = limb(H * 0.062, thighLen, skin);
+      thigh.scale.set(1.08, 1, 1.04);
       thigh.position.y = -thighLen * 0.5;
       const knee = new Group();
       knee.position.y = -thighLen;
@@ -32428,8 +32506,9 @@ ${shader.fragmentShader}`.replace(
       calf.scale.set(0.92, 1.4, 0.8);
       calf.castShadow = false;
       shin.position.y = -shinLen * 0.34;
-      const sock = new Mesh(new CylinderGeometry(H * 0.034, H * 0.032, H * 0.132, 14), sockMat);
-      sock.position.y = -shinLen + H * 0.055;
+      const sockH = H * (0.08 + (player2.num || 0) % 5 * 0.028);
+      const sock = new Mesh(new CylinderGeometry(H * 0.034, H * 0.032, sockH, 14), sockMat);
+      sock.position.y = -shinLen + sockH * 0.42;
       sock.castShadow = true;
       const shoe = sculptShoe(H, shoeMat, soleMat, shoeAccent);
       shoe.position.set(0, -shinLen - H * 0.012, H * 0.01);
@@ -32443,6 +32522,29 @@ ${shader.fragmentShader}`.replace(
     const legL = makeLeg(-1);
     const legR = makeLeg(1);
     hips.add(armL, armR, legL, legR);
+    if (clothLook.undershirt) {
+      const undershirt = new Mesh(new CylinderGeometry(H * 0.034, H * 0.038, H * 0.03, 14), new MeshLambertMaterial({ color: 16052714, roughness: 0.7 }));
+      undershirt.position.y = H * 0.236;
+      hips.add(undershirt);
+    }
+    if (clothLook.headband) {
+      const band = new Mesh(new TorusGeometry(headR * 0.92, headR * 0.07, 8, 18), new MeshLambertMaterial({ color: team.colors.accent, roughness: 0.55 }));
+      band.rotation.x = Math.PI / 2;
+      band.position.y = head.position.y + headR * 0.18;
+      hips.add(band);
+    }
+    if (clothLook.tights) {
+      for (const leg of [legL, legR]) {
+        const tight = new Mesh(new CylinderGeometry(H * 0.04, H * 0.036, H * 0.16, 12), tightMat);
+        tight.position.y = -H * 0.3;
+        leg.userData.knee.add(tight);
+      }
+    }
+    if (clothLook.knee) {
+      const pad = new Mesh(new CylinderGeometry(H * 0.038, H * 0.036, H * 0.07, 12), new MeshLambertMaterial({ color: 1842204, roughness: 0.62 }));
+      pad.position.y = H * 0.01;
+      (player2.num % 2 === 0 ? legL : legR).userData.knee.add(pad);
+    }
     const sideStripeL = new Mesh(new BoxGeometry(H * 0.01, H * 0.15, H * 8e-3), trimMat);
     const sideStripeR = sideStripeL.clone();
     sideStripeL.position.set(-H * 0.112, -H * 0.09, 0);
@@ -32543,30 +32645,40 @@ ${shader.fragmentShader}`.replace(
       metalness: 0.78,
       roughness: 0.28
     });
-    const netMat = new MeshLambertMaterial({ color: 16249834, roughness: 0.7 });
+    const netMat = new MeshLambertMaterial({ color: 16776696, roughness: 0.55, emissive: 16052196, emissiveIntensity: 0.12 });
     const stanchionZ = zSign * (BASELINE + 4.6);
     const boardZ = zSign * (BASELINE - 4);
     const rimZ = zSign * HOOP_Z;
     const armY = 12.15;
     const armEndZ = boardZ + zSign * 0.12;
-    const base = new Mesh(new BoxGeometry(3.4, 1.35, 3.1), padMat);
-    base.position.set(0, 0.58, stanchionZ);
+    const base = new Mesh(new BoxGeometry(6.4, 2.45, 5.6), padMat);
+    base.position.set(0, 1.05, stanchionZ);
     base.castShadow = true;
     base.receiveShadow = true;
-    const pole = new Mesh(new CylinderGeometry(0.22, 0.28, 12.6, 18), steel);
-    pole.position.set(0, 6.8, stanchionZ);
+    const baseCap = new Mesh(new BoxGeometry(6.7, 0.28, 5.9), new MeshLambertMaterial({ color: 927560, roughness: 0.7 }));
+    baseCap.position.set(0, 2.32, stanchionZ);
+    const baseSkirt = new Mesh(new BoxGeometry(6.55, 0.18, 5.75), new MeshLambertMaterial({ color: 13111342, roughness: 0.55 }));
+    baseSkirt.position.set(0, 0.12, stanchionZ);
+    const pole = new Mesh(new CylinderGeometry(0.46, 0.58, 13.6, 20), steel);
+    pole.position.set(0, 7.25, stanchionZ);
     pole.castShadow = true;
-    const padSleeve = new Mesh(new CylinderGeometry(0.42, 0.46, 4.4, 16), padMat);
-    padSleeve.position.set(0, 2.5, stanchionZ);
+    const padSleeve = new Mesh(new CylinderGeometry(0.86, 0.96, 6.6, 18), padMat);
+    padSleeve.position.set(0, 3.55, stanchionZ);
+    const shotClock = new Mesh(new BoxGeometry(1.7, 1.15, 0.28), new MeshLambertMaterial({ color: 1119256, roughness: 0.4 }));
+    shotClock.position.set(0, 8.55, stanchionZ - zSign * 0.72);
+    const shotFace = new Mesh(new BoxGeometry(1.35, 0.72, 0.06), new MeshBasicMaterial({ color: 16726815 }));
+    shotFace.position.set(0, 8.55, stanchionZ - zSign * 0.88);
     padSleeve.castShadow = true;
+    const sleeveBand = new Mesh(new CylinderGeometry(0.76, 0.76, 0.18, 16), new MeshLambertMaterial({ color: 15922422, roughness: 0.45 }));
+    sleeveBand.position.set(0, 6.35, stanchionZ);
     const armLen = Math.abs(stanchionZ - armEndZ);
-    const arm = new Mesh(new BoxGeometry(0.28, 0.22, armLen), steel);
+    const arm = new Mesh(new BoxGeometry(0.72, 0.52, armLen), steel);
     arm.position.set(0, armY, (stanchionZ + armEndZ) / 2);
     arm.castShadow = true;
-    const armL = new Mesh(new BoxGeometry(0.12, 0.12, armLen * 0.92), darkSteel);
+    const armL = new Mesh(new BoxGeometry(0.16, 0.16, armLen * 0.94), darkSteel);
     const armR = armL.clone();
-    armL.position.set(-0.42, armY - 0.08, (stanchionZ + armEndZ) / 2);
-    armR.position.set(0.42, armY - 0.08, (stanchionZ + armEndZ) / 2);
+    armL.position.set(-0.52, armY - 0.12, (stanchionZ + armEndZ) / 2);
+    armR.position.set(0.52, armY - 0.12, (stanchionZ + armEndZ) / 2);
     const brace = strut(
       new Vector3(0, 7.4, stanchionZ),
       new Vector3(0, armY - 0.05, boardZ + zSign * 1.6),
@@ -32640,18 +32752,18 @@ ${shader.fragmentShader}`.replace(
     const sidePadR = sidePadL.clone();
     sidePadL.position.set(-3.08, 10.5, boardZ);
     sidePadR.position.set(3.08, 10.5, boardZ);
-    g.add(base, pole, padSleeve, arm, armL, armR, brace, braceL, braceR, hanger, hangerDropL, hangerDropR, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
+    g.add(base, baseCap, baseSkirt, pole, padSleeve, sleeveBand, shotClock, shotFace, arm, armL, armR, brace, braceL, braceR, hanger, hangerDropL, hangerDropR, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
     const net = new Group();
     net.position.set(0, 0, rimZ);
-    const strands = 48;
+    const strands = 28;
     for (let i = 0; i < strands; i++) {
       const a = i / strands * Math.PI * 2;
       const b = (i + 1) / strands * Math.PI * 2;
       const topR = 0.74;
-      const midR = 0.6;
-      const botR = 0.5;
+      const midR = 0.58;
+      const botR = 0.46;
       const cord = (x1, y1, z1, x2, y2, z2) => {
-        const strand = new Mesh(new CylinderGeometry(7e-3, 5e-3, 1, 5), netMat);
+        const strand = new Mesh(new CylinderGeometry(0.028, 0.022, 1, 6), netMat);
         const dx = x2 - x1;
         const dy = y2 - y1;
         const dz = z2 - z1;
@@ -32661,13 +32773,13 @@ ${shader.fragmentShader}`.replace(
         strand.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(dx, dy, dz).normalize());
         net.add(strand);
       };
-      cord(Math.cos(a) * topR, 9.94, Math.sin(a) * topR, Math.cos(a + 0.12) * midR, 9.22, Math.sin(a + 0.12) * midR);
-      cord(Math.cos(b) * topR, 9.94, Math.sin(b) * topR, Math.cos(a + 0.12) * midR, 9.22, Math.sin(a + 0.12) * midR);
-      cord(Math.cos(a + 0.12) * midR, 9.22, Math.sin(a + 0.12) * midR, Math.cos(a - 0.04) * botR, 8.18, Math.sin(a - 0.04) * botR);
+      cord(Math.cos(a) * topR, 9.94, Math.sin(a) * topR, Math.cos(a + 0.12) * midR, 9.18, Math.sin(a + 0.12) * midR);
+      cord(Math.cos(b) * topR, 9.94, Math.sin(b) * topR, Math.cos(a + 0.12) * midR, 9.18, Math.sin(a + 0.12) * midR);
+      cord(Math.cos(a + 0.12) * midR, 9.18, Math.sin(a + 0.12) * midR, Math.cos(a - 0.04) * botR, 8.05, Math.sin(a - 0.04) * botR);
     }
-    const netRing = new Mesh(new TorusGeometry(0.5, 7e-3, 6, 32), netMat);
+    const netRing = new Mesh(new TorusGeometry(0.46, 0.028, 8, 36), netMat);
     netRing.rotation.x = Math.PI / 2;
-    netRing.position.set(0, 8.16, 0);
+    netRing.position.set(0, 8.02, 0);
     net.add(netRing);
     g.add(net);
     g.userData.rim = rim;
@@ -33000,7 +33112,7 @@ ${shader.fragmentShader}`.replace(
       backs.setMatrixAt(i, dummy.matrix);
       dummy.position.set(seat[0], seat[1] + 0.68, seat[2]);
       dummy.rotation.set(lean, seat[3], 0);
-      const build = 1.16 + (seat[4] * 5 + seat[5] * 3) % 13 * 0.015;
+      const build = (1.16 + (seat[4] * 5 + seat[5] * 3) % 13 * 0.015) * 1.72;
       dummy.scale.set(build * (0.82 + i % 7 * 0.05), build * (0.9 + i % 9 * 0.04), build * (0.78 + i % 6 * 0.05));
       dummy.updateMatrix();
       torsos.setMatrixAt(i, dummy.matrix);
@@ -33378,7 +33490,7 @@ ${shader.fragmentShader}`.replace(
         if (i % 3 === 2 && crowdKind !== "dunk") return;
         crowdDummy.position.set(seat[0], seat[1] + 0.68 + lift, seat[2]);
         crowdDummy.rotation.set(0, seat[3], 0);
-        const build = 1.16 + (seat[4] * 5 + seat[5] * 3) % 13 * 0.015;
+        const build = (1.16 + (seat[4] * 5 + seat[5] * 3) % 13 * 0.015) * 1.72;
         crowdDummy.scale.set(build * 0.96, build * (1.02 + lift * 0.35), build * 0.94);
         crowdDummy.updateMatrix();
         crowd.torsos.setMatrixAt(i, crowdDummy.matrix);
@@ -33588,25 +33700,25 @@ ${shader.fragmentShader}`.replace(
       const hoop = sign * HOOP_Z;
       const players = lineupIds(team, event).map((id) => team.players.find((p) => p.id === id)).filter(Boolean);
       const offenseSpot = {
-        PG: [0.4, hoop - sign * 25.5],
-        SG: [-20.4, hoop - sign * 15.2],
-        SF: [20.4, hoop - sign * 15.2],
-        PF: [-8.6, hoop - sign * 8.4],
-        C: [7.2, hoop - sign * 4.6]
+        PG: [0.4, hoop - sign * 30.2],
+        SG: [-22.4, hoop - sign * 20.4],
+        SF: [22.4, hoop - sign * 20.4],
+        PF: [-14.6, hoop - sign * 11.2],
+        C: [12.4, hoop - sign * 6.8]
       };
       const defenseSpot = {
-        PG: [0.2, hoop - sign * 22.2],
-        SG: [-17.2, hoop - sign * 13.4],
-        SF: [17.2, hoop - sign * 13.4],
-        PF: [-7.2, hoop - sign * 6.6],
-        C: [5.6, hoop - sign * 3.4]
+        PG: [0.2, hoop - sign * 24.2],
+        SG: [-16.6, hoop - sign * 15.4],
+        SF: [16.6, hoop - sign * 15.4],
+        PF: [-9.4, hoop - sign * 7.6],
+        C: [7.6, hoop - sign * 4.2]
       };
-      const shift = ((event == null ? void 0 : event.index) || 0) % 7 - 3;
+      const trip = (event == null ? void 0 : event.index) || 0;
       return players.map((p, i) => {
         const spot = (offense ? offenseSpot : defenseSpot)[p.pos] || [0, hoop - sign * 18];
-        const x = spot[0] + shift * 0.42 + (i % 3 - 1) * 0.28;
-        const z = spot[1] + sign * ((((event == null ? void 0 : event.index) || 0) + i) % 5 - 2) * 0.38;
-        return { id: p.id, x, z };
+        const x = spot[0] + ((trip * 5 + i * 7) % 11 - 5) * 2.35 + (trip % 4 - 1.5) * 1.8;
+        const z = spot[1] + sign * ((trip * 2 + i * 3) % 9 - 4) * 2.05;
+        return { id: p.id, x: MathUtils.clamp(x, -22, 22), z };
       });
     }
     function parkPlayers(instant = false) {
@@ -33773,22 +33885,28 @@ ${shader.fragmentShader}`.replace(
         lookX = 7.2;
         lookY = 4.4;
         lookZ = retrieveSign * (BASELINE + 0.8);
-      } else if ((liveEvent == null ? void 0 : liveEvent.shotType) === "three" && liveEvent.shooterId && (!shotReleased || figures.get(liveEvent.shooterId) && ball.position.distanceTo(figures.get(liveEvent.shooterId).position) < 7)) {
+      } else if ((liveEvent == null ? void 0 : liveEvent.shooterId) && liveEvent.type === "shot" && liveEvent.shotType !== "dunk" && liveEvent.shotType !== "layup" && (!shotReleased || figures.get(liveEvent.shooterId) && ball.position.distanceTo(figures.get(liveEvent.shooterId).position) < 7)) {
         const shooter = figures.get(liveEvent.shooterId);
         const shotZ = shooter ? shooter.position.z : ball.position.z;
         const hoopZ = (attackDir || 1) * HOOP_Z;
         targetZ = MathUtils.clamp(shotZ, -38, 38);
-        lookX = shooter ? shooter.position.x * 0.35 : ball.position.x;
-        lookY = 5.2;
-        lookZ = shotZ * 0.72 + hoopZ * 0.28;
+        lookX = shooter ? shooter.position.x * 0.55 : ball.position.x;
+        lookY = 5.6;
+        lookZ = shotZ * 0.78 + hoopZ * 0.22;
       } else if ((livePass == null ? void 0 : livePass.fromId) && (livePass == null ? void 0 : livePass.toId)) {
         const from = figures.get(livePass.fromId);
         const to = figures.get(livePass.toId);
         const midZ = from && to ? (from.position.z + to.position.z) * 0.5 : ball.position.z;
         targetZ = MathUtils.clamp(midZ, -36, 36);
-        lookX = from && to ? (from.position.x + to.position.x) * 0.5 : ball.position.x * 0.35;
-        lookY = 5.1;
-        lookZ = midZ;
+        lookX = from && to ? from.position.x * 0.62 + to.position.x * 0.38 : ball.position.x * 0.35;
+        lookY = 4.3;
+        lookZ = from && to ? from.position.z * 0.58 + to.position.z * 0.42 : midZ;
+      } else if (netShake > 0.05 || ball.position.y > 7.6 && Math.abs(Math.abs(ball.position.z) - HOOP_Z) < 2.2 && Math.abs(ball.position.x) < 2.4) {
+        const hoopZ = Math.sign(ball.position.z || attackDir || 1) * HOOP_Z;
+        targetZ = MathUtils.clamp(hoopZ, -43.5, 43.5);
+        lookX = 0;
+        lookY = 9.1;
+        lookZ = hoopZ;
       } else {
         if (retrieveSign && !inboundPending) retrieveSign = 0;
         const rimPlay = Boolean(liveEvent && (liveEvent.shotType === "dunk" || liveEvent.shotType === "layup") && Math.abs(ball.position.z) > 32);
@@ -33800,9 +33918,11 @@ ${shader.fragmentShader}`.replace(
       const follow = dt <= 0 ? 1 : 1 - Math.exp(-dt * 3.4);
       camZ += (targetZ - camZ) * follow;
       const inboundCam = Boolean(retrieveSign && (inboundPending || Math.abs(ball.position.z - retrieveSign * BASELINE) < 16));
-      const wantY = tipView ? 11.8 : freeThrowSign ? 8.5 : inboundCam ? 6.6 : livePass ? 14.2 : 14.8;
+      const rimCam = netShake > 0.05 || ball.position.y > 7.6 && Math.abs(Math.abs(ball.position.z) - HOOP_Z) < 2.2 && Math.abs(ball.position.x) < 2.4;
+      const shotCam = Boolean((liveEvent == null ? void 0 : liveEvent.shooterId) && liveEvent.type === "shot" && liveEvent.shotType !== "dunk" && liveEvent.shotType !== "layup" && !rimCam && !livePass);
+      const wantY = tipView ? 11.8 : freeThrowSign ? 8.5 : inboundCam ? 6.6 : livePass ? 7.2 : rimCam ? 8.4 : shotCam ? 8.2 : 11.6;
       camY += (wantY - camY) * follow;
-      camera.fov = tipView ? 42 : freeThrowSign ? CAM_FOV : inboundCam ? 36 : 46;
+      camera.fov = tipView ? 42 : freeThrowSign ? CAM_FOV : inboundCam ? 36 : livePass ? 28 : rimCam ? 28 : shotCam ? 28 : 38;
       camera.updateProjectionMatrix();
       desired.set(CAM_X, camY, camZ);
       look.set(lookX, lookY, lookZ);
@@ -33841,7 +33961,7 @@ ${shader.fragmentShader}`.replace(
         fig.rotation.y = (_a = data.faceYaw) != null ? _a : Math.PI / 2;
         return;
       }
-      if (data.hipY) data.hips.position.y = ease(data.hips.position.y, data.hipY, dt, 8);
+      if (data.hipY) data.hips.position.y = ease(data.hips.position.y, data.pose === "guard" ? data.hipY - 0.92 : data.hipY, dt, 8);
       const speed = data.moveSpeed || 0;
       const trail = data.trail || [];
       const net = trail.length ? Math.hypot(fig.position.x - trail[0].x, fig.position.z - trail[0].z) : 0;
@@ -33854,13 +33974,18 @@ ${shader.fragmentShader}`.replace(
       const rate = 14;
       const jumping = (data.jump || 0) > 0.35;
       const planted = data.inboundHold || !moving && !jumping;
-      const kneeBend = pose === "dunk" && jumping ? 1.18 : jumping ? 0.72 : moving ? 0.16 + Math.min(0.14, speed * 8e-3) : pose === "dribble" ? 0.16 : 0.12;
+      const kneeBend = pose === "dunk" && jumping ? 1.18 : jumping ? 0.72 : pose === "guard" ? 1.05 : moving ? 0.16 + Math.min(0.14, speed * 8e-3) : pose === "dribble" ? 0.16 : 0.12;
       const legRate = planted ? 22 : rate;
-      if ((data.inboundHold || planted) && (data.moveSpeed || 0) < 0.8) {
+      if (pose !== "guard" && pose !== "contest" && (data.inboundHold || planted) && (data.moveSpeed || 0) < 0.8) {
         data.legL.rotation.x = 0.05;
         data.legR.rotation.x = -0.03;
         data.legL.userData.knee.rotation.x = 0.12;
         data.legR.userData.knee.rotation.x = 0.1;
+      } else if (pose === "guard") {
+        data.legL.rotation.x = 0.28;
+        data.legR.rotation.x = -0.22;
+        data.legL.userData.knee.rotation.x = 1.05;
+        data.legR.userData.knee.rotation.x = 0.98;
       } else {
         data.legL.rotation.x = ease(data.legL.rotation.x, planted ? 0.06 : swing, dt, legRate);
         data.legR.rotation.x = ease(data.legR.rotation.x, planted ? -0.04 : -swing, dt, legRate);
@@ -33895,46 +34020,64 @@ ${shader.fragmentShader}`.replace(
         armR = -1.06;
         elbowL = -1.42;
         elbowR = -1.38;
+      } else if (pose === "guard") {
+        armL = -0.42;
+        armR = -0.38;
+        elbowL = -0.62;
+        elbowR = -0.58;
+      } else if (pose === "contest") {
+        armL = -2.35;
+        armR = -2.42;
+        elbowL = -0.18;
+        elbowR = -0.14;
       } else if (pose === "pass") {
         const kind = data.passKind || "chest";
+        const release = data.passPhase === "release";
         if (kind === "overhead") {
-          armL = -2.15;
-          armR = -2.22;
-          elbowL = -0.42;
-          elbowR = -0.38;
+          armL = release ? -2.05 : -2.35;
+          armR = release ? -2.12 : -2.42;
+          elbowL = release ? -0.12 : -0.55;
+          elbowR = release ? -0.1 : -0.5;
         } else if (kind === "bounce") {
-          armL = -0.72;
-          armR = -0.78;
-          elbowL = -0.95;
-          elbowR = -0.9;
+          armL = release ? -1.15 : -0.82;
+          armR = release ? -1.22 : -0.88;
+          elbowL = release ? -0.18 : -0.72;
+          elbowR = release ? -0.16 : -0.68;
         } else {
-          armL = -1.18;
-          armR = -1.24;
-          elbowL = -0.82;
-          elbowR = -0.78;
+          armL = release ? -1.62 : -1.18;
+          armR = release ? -1.68 : -1.24;
+          elbowL = release ? -0.12 : -0.78;
+          elbowR = release ? -0.1 : -0.74;
         }
+      } else if (pose === "catch") {
+        armL = -1.28;
+        armR = -1.34;
+        elbowL = -0.62;
+        elbowR = -0.58;
       }
-      if (data.inboundHold) {
+      if (data.inboundHold || pose === "pass" || pose === "catch" || pose === "shoot" || pose === "guard" || pose === "contest") {
         data.armL.rotation.x = armL;
         data.armR.rotation.x = armR;
-        data.armL.rotation.y = 0.42;
-        data.armR.rotation.y = -0.42;
-        data.armL.rotation.z = 0.62;
-        data.armR.rotation.z = -0.62;
+        const passPush = pose === "pass";
+        const passHold = passPush && data.passPhase !== "release";
+        const guarding = pose === "guard";
+        data.armL.rotation.y = data.inboundHold ? 0.42 : passHold ? 0.55 : passPush ? 0.12 : guarding ? 0.62 : pose === "catch" ? 0.38 : 0;
+        data.armR.rotation.y = data.inboundHold ? -0.42 : passHold ? -0.55 : passPush ? -0.12 : guarding ? -0.62 : pose === "catch" ? -0.38 : 0;
+        data.armL.rotation.z = data.inboundHold ? 0.62 : passHold ? 0.28 : passPush ? 0.04 : guarding ? 0.92 : pose === "catch" ? 0.22 : -0.03;
+        data.armR.rotation.z = data.inboundHold ? -0.62 : passHold ? -0.28 : passPush ? -0.04 : guarding ? -0.92 : pose === "catch" ? -0.22 : 0.03;
         data.armL.userData.elbow.rotation.x = elbowL;
         data.armR.userData.elbow.rotation.x = elbowR;
       } else {
         data.armL.rotation.x = ease(data.armL.rotation.x, armL, dt, rate);
         data.armR.rotation.x = ease(data.armR.rotation.x, armR, dt, rate);
-        const passPush = pose === "pass";
-        data.armL.rotation.y = ease(data.armL.rotation.y, passPush ? 0.28 : 0, dt, rate);
-        data.armR.rotation.y = ease(data.armR.rotation.y, passPush ? -0.28 : 0, dt, rate);
-        data.armL.rotation.z = ease(data.armL.rotation.z, passPush ? 0.18 : -0.03, dt, rate);
-        data.armR.rotation.z = ease(data.armR.rotation.z, passPush ? -0.18 : 0.03, dt, rate);
+        data.armL.rotation.y = ease(data.armL.rotation.y, 0, dt, rate);
+        data.armR.rotation.y = ease(data.armR.rotation.y, 0, dt, rate);
+        data.armL.rotation.z = ease(data.armL.rotation.z, -0.03, dt, rate);
+        data.armR.rotation.z = ease(data.armR.rotation.z, 0.03, dt, rate);
         data.armL.userData.elbow.rotation.x = ease(data.armL.userData.elbow.rotation.x, elbowL, dt, rate);
         data.armR.userData.elbow.rotation.x = ease(data.armR.userData.elbow.rotation.x, elbowR, dt, rate);
       }
-      const holding = pose === "dribble" || pose === "pass" || pose === "shoot" || pose === "dunk" || data.inboundHold;
+      const holding = pose === "dribble" || pose === "pass" || pose === "catch" || pose === "shoot" || pose === "dunk" || data.inboundHold;
       if (data.handL) {
         const inbound = Boolean(data.inboundHold);
         if (inbound) {
@@ -33976,9 +34119,11 @@ ${shader.fragmentShader}`.replace(
     }
     function tick() {
       var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m2, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w;
-      if (!running) return;
+      if (!running || !courtLive) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(tick);
-      if (!courtLive) return;
       if (portraitHold) {
         renderer.render(scene, camera);
         return;
@@ -34228,18 +34373,20 @@ ${shader.fragmentShader}`.replace(
         ball.rotation.z += dt * 2.4;
         updateCrowd(dt, t);
         if (netShake > 0) {
-          netShake = Math.max(0, netShake - dt);
-          const wave = Math.sin(netShake * 28) * netShake;
+          netShake = Math.max(0, netShake - dt * 0.48);
+          const wave = Math.sin(netShake * 22) * netShake;
           for (const hoop of [hoopPos, hoopNeg]) {
             if (!((_v = hoop == null ? void 0 : hoop.userData) == null ? void 0 : _v.net)) continue;
-            hoop.userData.net.rotation.z = wave * 0.08;
-            hoop.userData.net.rotation.x = wave * 0.05;
-            hoop.userData.net.scale.set(1 + Math.abs(wave) * 0.12, 1 - Math.abs(wave) * 0.08, 1 + Math.abs(wave) * 0.12);
+            hoop.userData.net.rotation.z = wave * 0.55;
+            hoop.userData.net.rotation.x = wave * 0.42;
+            hoop.userData.net.position.y = Math.abs(wave) * 0.18;
+            hoop.userData.net.scale.set(1 + Math.abs(wave) * 0.55, 1 - Math.abs(wave) * 0.28, 1 + Math.abs(wave) * 0.55);
           }
         } else {
           for (const hoop of [hoopPos, hoopNeg]) {
             if (!((_w = hoop == null ? void 0 : hoop.userData) == null ? void 0 : _w.net)) continue;
             hoop.userData.net.rotation.set(0, 0, 0);
+            hoop.userData.net.position.y = 0;
             hoop.userData.net.scale.set(1, 1, 1);
           }
         }
@@ -34251,27 +34398,55 @@ ${shader.fragmentShader}`.replace(
     }
     function passKindFor(from, to, seed = 0) {
       const dist = from && to ? Math.hypot(from.position.x - to.position.x, from.position.z - to.position.z) : 12;
-      if (dist > 22 || seed % 5 === 0) return "overhead";
-      if (dist < 14 && seed % 3 === 0) return "bounce";
+      if (dist > 28) return "overhead";
+      if (dist < 13 && seed % 3 === 0) return "bounce";
       return "chest";
     }
     function lerpBall(from, to, u, arc = 0, kind = null) {
       ballMode = "free";
       ballGuide = null;
       ballDriven = true;
-      ball.position.lerpVectors(from, to, u);
+      const held = kind === "chest" || kind === "bounce" || kind === "overhead";
+      const travel = held ? Math.max(0, (u - 0.34) / 0.66) : u;
+      ball.position.lerpVectors(from, to, travel);
       if (kind === "bounce") {
         const floor2 = BALL_RADIUS + 0.05;
-        const base = from.y + (to.y - from.y) * u;
-        const dip = u < 0.55 ? u / 0.55 : (1 - u) / 0.45;
-        ball.position.y = base + (floor2 - base) * Math.sin(Math.PI * Math.min(1, Math.max(0, dip)));
+        const base = from.y + (to.y - from.y) * travel;
+        const dip = travel < 0.55 ? travel / 0.55 : (1 - travel) / 0.45;
+        ball.position.y = travel <= 0 ? from.y : base + (floor2 - base) * Math.sin(Math.PI * Math.min(1, Math.max(0, dip)));
       } else if (kind === "overhead") {
-        ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * Math.max(arc, 3.2);
+        ball.position.y = from.y + (to.y - from.y) * travel + Math.sin(Math.PI * travel) * Math.max(arc, 1.35);
       } else if (kind === "chest") {
-        ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * Math.min(Math.max(arc, 0.35), 1.15);
+        ball.position.y = from.y + (to.y - from.y) * travel + Math.sin(Math.PI * travel) * 0.18;
       } else {
         ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * arc;
       }
+    }
+    function passChest(fig, kind = "chest") {
+      if (!fig) return new Vector3(0, 4.2, 0);
+      const yaw = fig.rotation.y;
+      const reach = kind === "overhead" ? 0.38 : 0.92;
+      const y = kind === "overhead" ? (fig.userData.hipY || 3.4) + 2.9 : kind === "bounce" ? 3.2 : 4.25;
+      return new Vector3(
+        fig.position.x + Math.sin(yaw) * reach,
+        y + (fig.position.y || 0),
+        fig.position.z + Math.cos(yaw) * reach
+      );
+    }
+    function drivePass(from, to, u, kind) {
+      if (!from || !to) return kind || "chest";
+      const passKind = kind || "chest";
+      from.userData.pose = "pass";
+      from.userData.passKind = passKind;
+      from.userData.passPhase = u < 0.34 ? "hold" : "release";
+      to.userData.pose = "catch";
+      from.userData.faceYaw = Math.atan2(to.position.x - from.position.x, to.position.z - from.position.z);
+      to.userData.faceYaw = Math.atan2(from.position.x - to.position.x, from.position.z - to.position.z);
+      livePass = { fromId: from.userData.player.id, toId: to.userData.player.id };
+      ballMode = "free";
+      dribbleOwner = null;
+      lerpBall(passChest(from, passKind), passChest(to, "chest"), u, passKind === "overhead" ? 1.35 : 0.2, passKind);
+      return passKind;
     }
     function markPass(fig, to, seed = 0) {
       if (!fig) return "chest";
@@ -34361,6 +34536,12 @@ ${shader.fragmentShader}`.replace(
       ballGuide = null;
       dribbleOwner = fig.userData.player.id;
       fig.userData.pose = "dribble";
+      fig.userData.passPhase = null;
+      for (const other of figures.values()) {
+        if (other !== fig && (other.userData.pose === "pass" || other.userData.pose === "catch")) {
+          other.userData.pose = "idle";
+        }
+      }
       shotAnchor = null;
       ballDriven = true;
       livePass = null;
@@ -34509,10 +34690,7 @@ ${shader.fragmentShader}`.replace(
       if ((inboundPass == null ? void 0 : inboundPass.from) && (inboundPass == null ? void 0 : inboundPass.to)) {
         const u = Math.min(1, (animTime - inboundPass.at) / 0.7);
         const inboundKind = inboundPass.kind || markPass(inboundPass.from, inboundPass.to, (event == null ? void 0 : event.index) || 0);
-        inboundPass.from.userData.faceYaw = Math.atan2(inboundPass.to.position.x - inboundPass.from.position.x, inboundPass.to.position.z - inboundPass.from.position.z);
-        inboundPass.to.userData.faceYaw = Math.atan2(inboundPass.from.position.x - inboundPass.to.position.x, inboundPass.from.position.z - inboundPass.to.position.z);
-        livePass = { fromId: inboundPass.from.userData.player.id, toId: inboundPass.to.userData.player.id };
-        lerpBall(inboundPass.start, handPoint(inboundPass.to, 4.3), u, 1.7, inboundKind);
+        drivePass(inboundPass.from, inboundPass.to, u, inboundKind);
         if (u >= 1) {
           holdBall(inboundPass.to);
           if (inboundPass.from) inboundPass.from.userData.inboundHold = false;
@@ -34545,10 +34723,7 @@ ${shader.fragmentShader}`.replace(
         ballMode = "free";
         dribbleOwner = null;
         const outletKind = outletPass.kind || markPass(outletPass.from, outletPass.to, (event == null ? void 0 : event.index) || 0);
-        outletPass.from.userData.faceYaw = Math.atan2(outletPass.to.position.x - outletPass.from.position.x, outletPass.to.position.z - outletPass.from.position.z);
-        outletPass.to.userData.faceYaw = Math.atan2(outletPass.from.position.x - outletPass.to.position.x, outletPass.from.position.z - outletPass.to.position.z);
-        livePass = { fromId: outletPass.from.userData.player.id, toId: outletPass.to.userData.player.id };
-        lerpBall(outletPass.start, handPoint(outletPass.to, 4.3), u, 2.2, outletKind);
+        drivePass(outletPass.from, outletPass.to, u, outletKind);
         if (u >= 1) {
           holdBall(outletPass.to);
           outletPass = null;
@@ -34687,7 +34862,7 @@ ${shader.fragmentShader}`.replace(
       if (inRim && (inside || crossed)) {
         makeShown = true;
         rimReached = true;
-        netShake = 1.15;
+        netShake = 3.2;
       }
       rimPrevY = y;
     }
@@ -34721,14 +34896,15 @@ ${shader.fragmentShader}`.replace(
       const used = new Set(shooter ? [shooter.userData.player.id] : []);
       const offIds = lineupIds(offense, event).filter((id) => !used.has(id));
       const defIds = lineupIds(defense, event).filter((id) => !used.has(id));
-      const jitter = ((event.index || 0) + (event.attempt || 1)) % 5 * 0.18;
+      const trip = (event.index || 0) + (event.attempt || 1);
+      const jitter = (trip % 5 - 2) * 2.15;
       const lane = [
-        { id: defIds[0], x: -6.15 - jitter, dist: 6.3 },
-        { id: defIds[1], x: 6.15 + jitter, dist: 6.5 },
-        { id: offIds[0], x: -6.35 + jitter * 0.4, dist: 9.1 },
-        { id: offIds[1], x: 6.35 - jitter * 0.4, dist: 9.3 },
-        { id: defIds[2], x: -6.05 - jitter * 0.5, dist: 11.9 },
-        { id: defIds[3], x: 6.05 + jitter * 0.5, dist: 12.1 }
+        { id: defIds[0], x: -6.15 - jitter, dist: 6.3 + trip % 3 * 0.35 },
+        { id: defIds[1], x: 6.15 + jitter, dist: 6.5 - trip % 3 * 0.28 },
+        { id: offIds[0], x: -6.55 + jitter * 0.6, dist: 9.1 + (trip + 1) % 3 * 0.42 },
+        { id: offIds[1], x: 6.55 - jitter * 0.6, dist: 9.3 - (trip + 2) % 3 * 0.36 },
+        { id: defIds[2], x: -6.25 - jitter * 0.7, dist: 11.9 + trip % 4 * 0.28 },
+        { id: defIds[3], x: 6.25 + jitter * 0.7, dist: 12.1 - trip % 4 * 0.22 }
       ];
       for (const slot of lane) {
         if (!slot.id || used.has(slot.id)) continue;
@@ -34755,9 +34931,9 @@ ${shader.fragmentShader}`.replace(
       }
       if (shooter) {
         const away2 = Math.hypot(shooter.position.x, shooter.position.z - standZ);
-        const standShift = (((event.index || 0) + (event.attempt || 1)) % 5 - 2) * 0.16;
+        const standShift = (((event.index || 0) + (event.attempt || 1)) % 5 - 2) * 1.85;
         shooter.userData.tx = standShift;
-        shooter.userData.tz = standZ + sign * (((event.attempt || 1) + (event.index || 0)) % 3 - 1) * 0.12;
+        shooter.userData.tz = standZ + sign * (((event.attempt || 1) + (event.index || 0)) % 3 - 1) * 0.85;
         shooter.userData.faceYaw = Math.atan2(0 - shooter.position.x, sign * HOOP_Z - shooter.position.z);
         if (shooting) {
           shooter.userData.pose = "shoot";
@@ -35072,21 +35248,22 @@ ${shader.fragmentShader}`.replace(
         if (starter) holdBall(starter);
         playShown = true;
         let openPass = null;
-        let openHoldUntil = 0.45;
+        let openHoldUntil = 1.7;
         let openSwing = 0;
         await animate(durationMs, (_u, elapsed) => {
           const t = elapsed / 1e3;
           if ((openPass == null ? void 0 : openPass.from) && (openPass == null ? void 0 : openPass.to)) {
-            const u = Math.min(1, (t - openPass.at) / 0.62);
+            const u = Math.min(1, (t - openPass.at) / 1.35);
+            livePass = { fromId: openPass.from.userData.player.id, toId: openPass.to.userData.player.id };
             ballMode = "free";
             dribbleOwner = null;
             const openKind = openPass.kind || markPass(openPass.from, openPass.to, event.index || 0);
-            openPass.from.userData.faceYaw = Math.atan2(openPass.to.position.x - openPass.from.position.x, openPass.to.position.z - openPass.from.position.z);
-            lerpBall(openPass.start, handPoint(openPass.to, 4.3), u, 2.2, openKind);
+            drivePass(openPass.from, openPass.to, u, openKind);
             if (u >= 1) {
               holdBall(openPass.to);
               openPass = null;
-              openHoldUntil = t + 0.32;
+              livePass = null;
+              openHoldUntil = t + 0.42;
             }
             return;
           }
@@ -35111,12 +35288,12 @@ ${shader.fragmentShader}`.replace(
             const dx = 0 - man.position.x;
             const dz = hoop - man.position.z;
             const len = Math.hypot(dx, dz) || 1;
-            const gapWanted = man.userData.player.id === dribbleOwner ? 2.5 : 3.3;
-            defenderFig.userData.tx = MathUtils.clamp(man.position.x + dx / len * gapWanted, -22.5, 22.5);
-            defenderFig.userData.tz = man.position.z + dz / len * gapWanted;
+            const gapWanted = man.userData.player.id === dribbleOwner ? 3.8 : 4.8;
+            defenderFig.userData.tx = MathUtils.clamp(man.position.x + dx / len * gapWanted + -dz / len * 2.6, -22.5, 22.5);
+            defenderFig.userData.tz = man.position.z + dz / len * gapWanted + dx / len * 2.6;
             defenderFig.userData.guardId = man.userData.player.id;
             const gap = Math.hypot(defenderFig.position.x - defenderFig.userData.tx, defenderFig.position.z - defenderFig.userData.tz);
-            defenderFig.userData.pose = gap > 0.42 ? "run" : "idle";
+            defenderFig.userData.pose = gap > 1.35 ? "run" : "guard";
             defenderFig.userData.faceYaw = Math.atan2(man.position.x - defenderFig.position.x, man.position.z - defenderFig.position.z);
           }
         });
@@ -35277,7 +35454,7 @@ ${shader.fragmentShader}`.replace(
       const shotSpot = { x: 0, z: sign * 28 };
       if (shooter) {
         if (event.shotSpot) {
-          shotSpot.x = event.shotSpot.x;
+          shotSpot.x = event.shotSpot.x + ((event.index || 0) % 5 - 2) * 1.15;
           shotSpot.z = sign * (HOOP_Z - event.shotSpot.zFromHoop);
         } else {
           const three = event.shotType === "three";
@@ -35327,8 +35504,8 @@ ${shader.fragmentShader}`.replace(
       const needsPass = Boolean(passer && shooter && passer !== shooter && event.type !== "turnover");
       const flightSec = shotFlightSeconds(event);
       const finishSec = 1.9;
-      const gatherSec = 0.4;
-      const passSec = needsPass ? 0.62 : 0;
+      const gatherSec = 1.15;
+      const passSec = needsPass ? 1.4 : 0;
       let actionSec = passSec + gatherSec + flightSec + finishSec;
       const liveWindow = Math.max(0.45, liveSec || totalSec);
       if (actionSec > liveWindow * 0.9) actionSec = liveWindow * 0.9;
@@ -35405,15 +35582,19 @@ ${shader.fragmentShader}`.replace(
           const dz = hoop - man.position.z;
           const len = Math.hypot(dx, dz) || 1;
           const onBall = man.userData.player.id === ballManId;
-          const gapWanted = onBall ? 2.5 : 3.3;
-          const nx = MathUtils.clamp(man.position.x + dx / len * gapWanted, -22.5, 22.5);
-          const nz = man.position.z + dz / len * gapWanted;
+          const gapWanted = onBall ? 3.8 : 4.8;
+          const side = 2.6;
+          let nx = MathUtils.clamp(man.position.x + dx / len * gapWanted + -dz / len * side, -22.5, 22.5);
+          let nz = man.position.z + dz / len * gapWanted + dx / len * side;
+          if ((hoop - nz) * (hoop - man.position.z) < 0 || Math.abs(hoop - nz) > Math.abs(hoop - man.position.z) - 1.1) {
+            nz = man.position.z + Math.sign(hoop - man.position.z || 1) * Math.min(gapWanted, Math.abs(hoop - man.position.z) * 0.45);
+          }
           defenderFig.userData.tx = nx;
           defenderFig.userData.tz = nz;
           defenderFig.userData.guardId = man.userData.player.id;
           const gap = Math.hypot(defenderFig.position.x - nx, defenderFig.position.z - nz);
           const shooting = man.userData.pose === "shoot" || man.userData.pose === "dunk";
-          defenderFig.userData.pose = shooting ? "shoot" : gap > 0.42 ? "run" : "idle";
+          defenderFig.userData.pose = shooting ? "contest" : gap > 1.35 ? "run" : "guard";
           defenderFig.userData.faceYaw = Math.atan2(man.position.x - defenderFig.position.x, man.position.z - defenderFig.position.z);
         }
       };
@@ -35505,10 +35686,7 @@ ${shader.fragmentShader}`.replace(
             ballMode = "free";
             dribbleOwner = null;
             const inboundKind = markPass(inbounder, receiver, event.index || 0);
-            inbounder.userData.faceYaw = Math.atan2(receiver.position.x - inbounder.position.x, receiver.position.z - inbounder.position.z);
-            receiver.userData.faceYaw = Math.atan2(inbounder.position.x - receiver.position.x, inbounder.position.z - receiver.position.z);
-            livePass = { fromId: inbounder.userData.player.id, toId: receiver.userData.player.id };
-            lerpBall(chainPass.start, handPoint(receiver, 4.3), u, 2.4, inboundKind);
+            drivePass(inbounder, receiver, u, inboundKind);
             if (u >= 1) {
               holdBall(receiver);
               inboundPending = null;
@@ -35529,14 +35707,12 @@ ${shader.fragmentShader}`.replace(
         const passesLeft = Math.max(0, passChain.length - 1 - chainAt);
         const timeLeft = actionStart - t;
         if (chainPass && chainPass.from && chainPass.to) {
-          const u = Math.min(1, (t - chainPass.at) / 0.58);
+          const u = Math.min(1, (t - chainPass.at) / 1.35);
           ballMode = "free";
           dribbleOwner = null;
           livePass = { fromId: chainPass.from.userData.player.id, toId: chainPass.to.userData.player.id };
           const chainKind = markPass(chainPass.from, chainPass.to, (event.index || 0) + chainAt);
-          chainPass.from.userData.faceYaw = Math.atan2(chainPass.to.position.x - chainPass.from.position.x, chainPass.to.position.z - chainPass.from.position.z);
-          chainPass.to.userData.faceYaw = Math.atan2(chainPass.from.position.x - chainPass.to.position.x, chainPass.from.position.z - chainPass.to.position.z);
-          lerpBall(chainPass.start, handPoint(chainPass.to, 4.3), u, 2.5, chainKind);
+          drivePass(chainPass.from, chainPass.to, u, chainKind);
           if (u >= 1) {
             holdBall(chainPass.to);
             if (shooter && chainPass.to === shooter && passer && chainPass.from === passer) {
@@ -35555,14 +35731,12 @@ ${shader.fragmentShader}`.replace(
           return;
         }
         if (swingPass && swingPass.from && swingPass.to) {
-          const u = Math.min(1, (t - swingPass.at) / 0.58);
+          const u = Math.min(1, (t - swingPass.at) / 1.35);
           ballMode = "free";
           dribbleOwner = null;
           livePass = { fromId: swingPass.from.userData.player.id, toId: swingPass.to.userData.player.id };
           const swingKind = markPass(swingPass.from, swingPass.to, (event.index || 0) + swingCount);
-          swingPass.from.userData.faceYaw = Math.atan2(swingPass.to.position.x - swingPass.from.position.x, swingPass.to.position.z - swingPass.from.position.z);
-          swingPass.to.userData.faceYaw = Math.atan2(swingPass.from.position.x - swingPass.to.position.x, swingPass.from.position.z - swingPass.to.position.z);
-          lerpBall(swingPass.start, handPoint(swingPass.to, 4.3), u, 2.5, swingKind);
+          drivePass(swingPass.from, swingPass.to, u, swingKind);
           if (u >= 1) {
             holdBall(swingPass.to);
             if (swingPass.returning) swingHoldUntil = 0;
@@ -35761,9 +35935,7 @@ ${shader.fragmentShader}`.replace(
               dribbleOwner = null;
               livePass = { fromId: victimPass.fromId, toId: victimPass.toId };
               const victimKind = victimPass.kind || markPass(holder2, victim, event.index || 0);
-              holder2.userData.faceYaw = Math.atan2(victim.position.x - holder2.position.x, victim.position.z - holder2.position.z);
-              victim.userData.faceYaw = Math.atan2(holder2.position.x - victim.position.x, holder2.position.z - victim.position.z);
-              lerpBall(victimPass.start, handPoint(victim, 4.2), u, 2.2, victimKind);
+              drivePass(holder2, victim, u, victimKind);
               if (u >= 1) {
                 holdBall(victim);
                 victimPass = null;
@@ -35812,7 +35984,7 @@ ${shader.fragmentShader}`.replace(
             enter("pass");
             const passU = Math.min(1, t / 0.62);
             const outletKind = markPass(current, passer, event.index || 0);
-            lerpBall(handPoint(current, 4.5), handPoint(passer, 4.4), passU, 1.5, outletKind);
+            drivePass(current, passer, passU, outletKind);
             if (passU >= 1) holdBall(passer);
           } else {
             let chaser = passer;
@@ -35869,15 +36041,10 @@ ${shader.fragmentShader}`.replace(
           }
           enter("pass");
           livePass = { fromId: finalPass.fromId, toId: target.userData.player.id };
-          const passU = Math.min(1, (t - finalPass.at) / Math.max(0.85, passLen || 0.9));
+          const passU = Math.min(1, (t - finalPass.at) / Math.max(1.2, passLen || 1.2));
           const fromFig = finalPass.fromId ? figures.get(finalPass.fromId) : passer;
           const finalKind = markPass(fromFig, target, event.index || 0);
-          lerpBall(finalPass.start, handPoint(target, y), passU, 2.4, finalKind);
-          if (fromFig && fromFig !== target) {
-            fromFig.userData.pose = "pass";
-            fromFig.userData.faceYaw = Math.atan2(target.position.x - fromFig.position.x, target.position.z - fromFig.position.z);
-          }
-          target.userData.faceYaw = Math.atan2(((fromFig == null ? void 0 : fromFig.position.x) || 0) - target.position.x, ((fromFig == null ? void 0 : fromFig.position.z) || target.position.z) - target.position.z);
+          if (fromFig && fromFig !== target) drivePass(fromFig, target, passU, finalKind);
           if (passU >= 1) {
             holdBall(target);
             if (passer && target === shooter && fromFig === passer) {
@@ -36063,11 +36230,15 @@ ${shader.fragmentShader}`.replace(
           return;
         } else if (t < flightAt) {
           enter("gather");
+          if (shooter) shooter.userData.pose = event.shotType === "dunk" ? "dunk" : "shoot";
           if (event.shotType === "dunk" && shooter) {
             shooter.userData.tx = shotSpot.x * 0.35;
             shooter.userData.tz = sign * (HOOP_Z - 2.4);
           }
-          const hold = handPoint(shooter, event.shotType === "dunk" ? 6.2 : 5.6);
+          const form = shooter ? SHOOT_FORM[shooter.userData.player.id] || SHOOT_FORM.jordan : SHOOT_FORM.jordan;
+          const holdY = event.shotType === "dunk" ? 6.2 : 5.15 + Math.max(0, -form.armR - 1.5) * 0.55;
+          const hold = shooter ? passChest(shooter, "overhead") : handPoint(shooter, holdY);
+          hold.y = holdY;
           lerpBall(phaseFrom, hold, Math.min(1, (t - gatherAt) / Math.max(0.08, gatherLen)), 0.25);
         } else if (t < finishAt) {
           enter("flight");
@@ -36308,6 +36479,15 @@ ${shader.fragmentShader}`.replace(
       setMatchup,
       setLive(on) {
         courtLive = Boolean(on);
+        if (!courtLive) {
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+          return;
+        }
+        if (!raf && running) {
+          clock.getDelta();
+          tick();
+        }
       },
       playEvent,
       setCamera,
@@ -36494,15 +36674,13 @@ ${shader.fragmentShader}`.replace(
           fig.updateMatrixWorld(true);
           if (faceMesh) faceMesh.getWorldPosition(face);
         }
-        const faceDir = new Vector3(0, 0, 1);
-        if (faceMesh) faceMesh.getWorldDirection(faceDir);
-        else faceDir.applyQuaternion(fig.quaternion);
+        const faceDir = new Vector3(Math.sin(fig.rotation.y), 0, Math.cos(fig.rotation.y));
         if (view === "body") {
-          const dist = id === "boy" ? 9.2 : 11.4;
+          const dist = id === "boy" ? 8.4 : 9.2;
           camera.position.set(
-            face.x + faceDir.x * dist,
+            fig.position.x + faceDir.x * dist,
             fig.position.y + (fig.userData.heightFt || 6.4) * 0.52,
-            face.z + faceDir.z * dist
+            fig.position.z + faceDir.z * dist
           );
           camera.lookAt(fig.position.x, fig.position.y + (fig.userData.heightFt || 6.4) * 0.48, fig.position.z);
         } else {
@@ -36604,6 +36782,9 @@ ${shader.fragmentShader}`.replace(
           inboundPending: inboundPending ? inboundPending.playerId : null,
           carrying: Boolean(ballBoys[1].userData.carrying || ballBoys[-1].userData.carrying),
           eventType: (liveEvent == null ? void 0 : liveEvent.type) || null,
+          netShake,
+          courtLive,
+          rafActive: Boolean(raf),
           attempt: (liveEvent == null ? void 0 : liveEvent.attempt) || null,
           fta: (liveEvent == null ? void 0 : liveEvent.fta) || null,
           shooterId: (liveEvent == null ? void 0 : liveEvent.shooterId) || null,
@@ -36767,11 +36948,14 @@ ${shader.fragmentShader}`.replace(
     };
   }
   function createAnnouncer() {
+    var _a, _b;
     let mode = "full";
+    let liveUtterance = null;
+    let unlockedAt = 0;
     const caption = () => document.getElementById("commentaryCaption");
     function voice(role) {
-      var _a, _b;
-      const voices = ((_b = (_a = window.speechSynthesis) == null ? void 0 : _a.getVoices) == null ? void 0 : _b.call(_a)) || [];
+      var _a2, _b2;
+      const voices = ((_b2 = (_a2 = window.speechSynthesis) == null ? void 0 : _a2.getVoices) == null ? void 0 : _b2.call(_a2)) || [];
       const english = voices.filter((item) => /^en/i.test(item.lang));
       if (!english.length) return null;
       return role === "color" ? english[Math.min(1, english.length - 1)] : english[0];
@@ -36779,20 +36963,26 @@ ${shader.fragmentShader}`.replace(
     function speak(text, role) {
       if (!text || mode === "off" || !window.speechSynthesis) return;
       if (mode === "play" && role === "color") return;
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = role === "color" ? 0.98 : 1.06;
       utterance.pitch = role === "color" ? 0.86 : 1.02;
       utterance.volume = 1;
       const chosen = voice(role);
       if (chosen) utterance.voice = chosen;
+      liveUtterance = utterance;
       window.speechSynthesis.speak(utterance);
+    }
+    if (window.speechSynthesis) {
+      window.speechSynthesis.getVoices();
+      (_b = (_a = window.speechSynthesis).addEventListener) == null ? void 0 : _b.call(_a, "voiceschanged", () => window.speechSynthesis.getVoices());
     }
     return {
       setMode(next) {
-        var _a;
+        var _a2;
         mode = next === "play" || next === "off" ? next : "full";
         if (mode === "off") {
-          (_a = window.speechSynthesis) == null ? void 0 : _a.cancel();
+          (_a2 = window.speechSynthesis) == null ? void 0 : _a2.cancel();
           const node = caption();
           if (node) node.hidden = true;
         }
@@ -36801,21 +36991,37 @@ ${shader.fragmentShader}`.replace(
         return mode;
       },
       stop() {
-        var _a;
-        (_a = window.speechSynthesis) == null ? void 0 : _a.cancel();
+        var _a2;
+        (_a2 = window.speechSynthesis) == null ? void 0 : _a2.cancel();
       },
       unlock(announce = false) {
+        var _a2, _b2, _c, _d;
         if (!window.speechSynthesis) return;
+        const voices = window.speechSynthesis.getVoices() || [];
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        unlockedAt = performance.now();
         if (!announce && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return;
         if (announce) window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(announce ? "Commentary is on." : " ");
-        utterance.volume = announce ? 1 : 0.01;
-        utterance.rate = 1;
-        window.speechSynthesis.speak(utterance);
+        const captionText = (_b2 = (_a2 = caption()) == null ? void 0 : _a2.textContent) == null ? void 0 : _b2.trim();
+        const line = announce ? captionText || "Commentary is on." : "Commentary is on.";
+        const speakLine = () => {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          const utterance = new SpeechSynthesisUtterance(line);
+          utterance.volume = 1;
+          utterance.rate = 1;
+          utterance.pitch = 1;
+          const english = (window.speechSynthesis.getVoices() || []).find((item) => /^en/i.test(item.lang));
+          if (english) utterance.voice = english;
+          liveUtterance = utterance;
+          window.speechSynthesis.speak(utterance);
+        };
+        speakLine();
+        if (announce && !voices.length) {
+          (_d = (_c = window.speechSynthesis).addEventListener) == null ? void 0 : _d.call(_c, "voiceschanged", speakLine, { once: true });
+        }
       },
       call(event, game) {
-        var _a;
+        var _a2;
         const lines = callFor(event, game);
         const node = caption();
         if (!lines) {
@@ -36828,7 +37034,8 @@ ${shader.fragmentShader}`.replace(
           node.textContent = play;
         }
         if (mode === "off") return;
-        (_a = window.speechSynthesis) == null ? void 0 : _a.cancel();
+        if (performance.now() - unlockedAt < 700) return;
+        (_a2 = window.speechSynthesis) == null ? void 0 : _a2.cancel();
         speak(play, "play");
       }
     };
@@ -37747,6 +37954,8 @@ ${shader.fragmentShader}`.replace(
         announcer.setMode(state.commentary);
         (_a = announcer.unlock) == null ? void 0 : _a.call(announcer, true);
         soundBtn.textContent = "Sound on";
+        soundBtn.setAttribute("aria-pressed", "true");
+        soundBtn.dataset.sound = "on";
       };
     }
     document.getElementById("btnPause").onclick = () => {

@@ -961,6 +961,8 @@ function bindControls() {
       announcer.setMode(state.commentary);
       announcer.unlock?.(true);
       soundBtn.textContent = "Sound on";
+      soundBtn.setAttribute("aria-pressed", "true");
+      soundBtn.dataset.sound = "on";
     };
   }
   document.getElementById("btnPause").onclick = () => {

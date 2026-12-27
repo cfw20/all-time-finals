@@ -166,6 +166,8 @@ export function callFor(event, game) {
 
 export function createAnnouncer() {
   let mode = "full";
+  let liveUtterance = null;
+  let unlockedAt = 0;
   const caption = () => document.getElementById("commentaryCaption");
 
   function voice(role) {
@@ -178,13 +180,20 @@ export function createAnnouncer() {
   function speak(text, role) {
     if (!text || mode === "off" || !window.speechSynthesis) return;
     if (mode === "play" && role === "color") return;
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = role === "color" ? 0.98 : 1.06;
     utterance.pitch = role === "color" ? 0.86 : 1.02;
     utterance.volume = 1;
     const chosen = voice(role);
     if (chosen) utterance.voice = chosen;
+    liveUtterance = utterance;
     window.speechSynthesis.speak(utterance);
+  }
+
+  if (window.speechSynthesis) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.addEventListener?.("voiceschanged", () => window.speechSynthesis.getVoices());
   }
 
   return {
@@ -200,13 +209,28 @@ export function createAnnouncer() {
     stop() { window.speechSynthesis?.cancel(); },
     unlock(announce = false) {
       if (!window.speechSynthesis) return;
+      const voices = window.speechSynthesis.getVoices() || [];
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      unlockedAt = performance.now();
       if (!announce && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return;
       if (announce) window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(announce ? "Commentary is on." : " ");
-      utterance.volume = announce ? 1 : 0.01;
-      utterance.rate = 1;
-      window.speechSynthesis.speak(utterance);
+      const captionText = caption()?.textContent?.trim();
+      const line = announce ? (captionText || "Commentary is on.") : "Commentary is on.";
+      const speakLine = () => {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        const utterance = new SpeechSynthesisUtterance(line);
+        utterance.volume = 1;
+        utterance.rate = 1;
+        utterance.pitch = 1;
+        const english = (window.speechSynthesis.getVoices() || []).find((item) => /^en/i.test(item.lang));
+        if (english) utterance.voice = english;
+        liveUtterance = utterance;
+        window.speechSynthesis.speak(utterance);
+      };
+      speakLine();
+      if (announce && !voices.length) {
+        window.speechSynthesis.addEventListener?.("voiceschanged", speakLine, { once: true });
+      }
     },
     call(event, game) {
       const lines = callFor(event, game);
@@ -222,6 +246,8 @@ export function createAnnouncer() {
         node.textContent = play;
       }
       if (mode === "off") return;
+      // Sound on has to finish starting. Cancelling it in the same moment leaves the speakers silent.
+      if (performance.now() - unlockedAt < 700) return;
       window.speechSynthesis?.cancel();
       speak(play, "play");
     },
