@@ -640,12 +640,14 @@ function jerseyDecal(team, player, back) {
   g.textBaseline = "middle";
   g.lineJoin = "round";
   const label = back ? player.short.toUpperCase() : (team.jerseyFront || team.name).toUpperCase();
-  g.font = back ? "800 42px sans-serif" : "800 36px sans-serif";
-  g.lineWidth = 5;
+  g.font = back ? "800 32px sans-serif" : "800 36px sans-serif";
+  g.lineWidth = back ? 4 : 5;
   g.strokeStyle = team.colors.secondary;
   g.fillStyle = team.colors.ink;
-  g.strokeText(label, 128, 42, 228);
-  g.fillText(label, 128, 42, 228);
+  // The back name sits on the shirt, above the number. Paint near the top of the decal lands on the neck and collar.
+  const labelY = back ? 100 : 42;
+  g.strokeText(label, 128, labelY, 228);
+  g.fillText(label, 128, labelY, 228);
   g.font = "800 176px sans-serif";
   g.lineWidth = 12;
   const num = String(player.num);
@@ -1585,14 +1587,6 @@ function makePlayer(team, player) {
   jersey.castShadow = true;
   jersey.receiveShadow = true;
   hips.add(jersey);
-  // Shoulder straps make a tank. A closed tube reads as a barrel.
-  for (const side of [-1, 1]) {
-    const strap = new THREE.Mesh(new THREE.BoxGeometry(H * 0.062, H * 0.014, H * 0.02), jerseyMat);
-    strap.position.set(side * H * 0.058, H * 0.214, H * 0.01);
-    strap.rotation.z = side * -0.42;
-    strap.castShadow = true;
-    hips.add(strap);
-  }
   // A shoulder yoke joins the arms to the shirt. Bare ball shoulders read as a mannequin.
   const yoke = new THREE.Mesh(new THREE.SphereGeometry(H * 0.036, 12, 8), jerseyMat);
   yoke.scale.set(1.45, 0.32, 0.68);

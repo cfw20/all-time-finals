@@ -31442,12 +31442,13 @@ void main() {
     g.textBaseline = "middle";
     g.lineJoin = "round";
     const label = back ? player2.short.toUpperCase() : (team.jerseyFront || team.name).toUpperCase();
-    g.font = back ? "800 42px sans-serif" : "800 36px sans-serif";
-    g.lineWidth = 5;
+    g.font = back ? "800 32px sans-serif" : "800 36px sans-serif";
+    g.lineWidth = back ? 4 : 5;
     g.strokeStyle = team.colors.secondary;
     g.fillStyle = team.colors.ink;
-    g.strokeText(label, 128, 42, 228);
-    g.fillText(label, 128, 42, 228);
+    const labelY = back ? 100 : 42;
+    g.strokeText(label, 128, labelY, 228);
+    g.fillText(label, 128, labelY, 228);
     g.font = "800 176px sans-serif";
     g.lineWidth = 12;
     const num = String(player2.num);
@@ -32290,13 +32291,6 @@ ${shader.fragmentShader}`.replace(
     jersey.castShadow = true;
     jersey.receiveShadow = true;
     hips.add(jersey);
-    for (const side of [-1, 1]) {
-      const strap = new Mesh(new BoxGeometry(H * 0.062, H * 0.014, H * 0.02), jerseyMat);
-      strap.position.set(side * H * 0.058, H * 0.214, H * 0.01);
-      strap.rotation.z = side * -0.42;
-      strap.castShadow = true;
-      hips.add(strap);
-    }
     const yoke = new Mesh(new SphereGeometry(H * 0.036, 12, 8), jerseyMat);
     yoke.scale.set(1.45, 0.32, 0.68);
     yoke.position.y = H * 0.198;
