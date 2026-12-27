@@ -155,15 +155,15 @@ function faceTexture(skinHex, hairHex, irisHex, hairStyle = "short") {
     shade(ex, eyeY + 2, 28, 14, "rgba(36, 18, 12, 0.42)");
     g.fillStyle = "#f3eee6";
     g.beginPath();
-    g.ellipse(ex, eyeY, 12.5, 5.4, side * 0.08, 0, Math.PI * 2);
+    g.ellipse(ex, eyeY, 16.5, 7.4, side * 0.08, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = `#${iris.getHexString()}`;
     g.beginPath();
-    g.ellipse(ex, eyeY + 0.3, 6.2, 6.2, 0, 0, Math.PI * 2);
+    g.ellipse(ex, eyeY + 0.3, 8.1, 8.1, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = "#120e0c";
     g.beginPath();
-    g.ellipse(ex, eyeY + 0.4, 3.2, 3.4, 0, 0, Math.PI * 2);
+    g.ellipse(ex, eyeY + 0.4, 4.1, 4.3, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = "rgba(255,255,255,0.9)";
     g.beginPath();
@@ -172,12 +172,12 @@ function faceTexture(skinHex, hairHex, irisHex, hairStyle = "short") {
     g.strokeStyle = "rgba(42, 24, 16, 0.92)";
     g.lineWidth = 2.4;
     g.beginPath();
-    g.ellipse(ex, eyeY - 0.6, 16, 8, 0, Math.PI * 1.05, Math.PI * 1.95);
+    g.ellipse(ex, eyeY - 0.6, 20, 10, 0, Math.PI * 1.05, Math.PI * 1.95);
     g.stroke();
     g.strokeStyle = "rgba(70, 40, 28, 0.55)";
     g.lineWidth = 1.5;
     g.beginPath();
-    g.ellipse(ex, eyeY + 1.6, 15, 7, 0, 0.15, Math.PI - 0.15);
+    g.ellipse(ex, eyeY + 1.6, 19, 9, 0, 0.15, Math.PI - 0.15);
     g.stroke();
   }
   // Nose bridge, tip, and nostrils stay painted on the sculpted nose.
@@ -194,11 +194,11 @@ function faceTexture(skinHex, hairHex, irisHex, hairStyle = "short") {
   const lip = skin.clone().lerp(new THREE.Color(0x7a3a34), 0.55);
   g.fillStyle = `#${lip.getHexString()}`;
   g.beginPath();
-  g.ellipse(cx, 352, 32, 8, 0, 0, Math.PI * 2);
+  g.ellipse(cx, 352, 36, 10, 0, 0, Math.PI * 2);
   g.fill();
   g.fillStyle = `#${lip.clone().offsetHSL(0, 0.02, -0.06).getHexString()}`;
   g.beginPath();
-  g.ellipse(cx, 363, 30, 9, 0, 0, Math.PI * 2);
+  g.ellipse(cx, 364, 34, 11, 0, 0, Math.PI * 2);
   g.fill();
   g.strokeStyle = "rgba(58, 28, 24, 0.8)";
   g.lineWidth = 1.6;
@@ -440,6 +440,31 @@ function clothTexture(hex) {
   return tex;
 }
 
+function shortsClothTexture(hex) {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const g = c.getContext("2d");
+  const color = new THREE.Color(hex);
+  g.fillStyle = `#${color.getHexString()}`;
+  g.fillRect(0, 0, 256, 256);
+  // Soft cloth shading. Hard vertical stripes read as a pleated skirt.
+  for (let y = 0; y < 256; y++) {
+    for (let x = 0; x < 256; x += 2) {
+      const fold = Math.sin(x * 0.07 + y * 0.03) * 0.5 + Math.sin(x * 0.15 - y * 0.02) * 0.35;
+      const shade = fold > 0 ? `rgba(255,255,255,${0.02 + fold * 0.035})` : `rgba(0,0,0,${0.025 + -fold * 0.04})`;
+      g.fillStyle = shade;
+      g.fillRect(x, y, 2, 1);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1.6, 1.8);
+  tex.anisotropy = 4;
+  return tex;
+}
+
 function woodTexture() {
   const c = document.createElement("canvas");
   c.width = 1024;
@@ -640,20 +665,20 @@ function jerseyDecal(team, player, back) {
   g.textBaseline = "middle";
   g.lineJoin = "round";
   const label = back ? player.short.toUpperCase() : (team.jerseyFront || team.name).toUpperCase();
-  g.font = back ? "800 32px sans-serif" : "800 36px sans-serif";
-  g.lineWidth = back ? 4 : 5;
+  g.font = back ? "800 62px sans-serif" : "800 36px sans-serif";
+  g.lineWidth = back ? 8 : 5;
   g.strokeStyle = team.colors.secondary;
   g.fillStyle = team.colors.ink;
   // The back name stays on the shirt, above the number. A long name scales down before it reaches the shoulder.
-  const labelY = back ? 100 : 42;
-  const labelW = back ? 164 : 228;
+  const labelY = back ? 82 : 42;
+  const labelW = back ? 172 : 228;
   g.strokeText(label, 128, labelY, labelW);
   g.fillText(label, 128, labelY, labelW);
-  g.font = "800 176px sans-serif";
+  g.font = "800 156px sans-serif";
   g.lineWidth = 12;
   const num = String(player.num);
-  // The back number sits lower so the name can stay on the shirt without covering it.
-  const numY = back ? 214 : 190;
+  // The back number sits lower so the larger name can stay on the shirt without covering it.
+  const numY = back ? 238 : 190;
   g.strokeText(num, 128, numY);
   g.fillText(num, 128, numY);
   const tex = new THREE.CanvasTexture(c);
@@ -664,48 +689,50 @@ function jerseyDecal(team, player, back) {
 
 function makeHand(material, side, H) {
   const hand = new THREE.Group();
-  // A palm has thickness, a heel, and a thumb pad. A flat disk with stick fingers reads as a paddle.
+  // A hand is a wide palm, a knuckle ridge, and four separate fingers.
+  // A flat disk with stick fingers reads as a paddle.
   const palm = mergedMesh([
-    placePart(new THREE.SphereGeometry(H * 0.022, 16, 12), 0, -H * 0.01, 0, 1.55, 1.15, 0.62),
-    placePart(new THREE.SphereGeometry(H * 0.016, 12, 8), 0, H * 0.012, -H * 0.001, 1.2, 0.7, 0.55),
-    placePart(new THREE.SphereGeometry(H * 0.013, 12, 8), side * H * 0.016, -H * 0.006, H * 0.003, 1.05, 0.9, 0.62),
-    placePart(new THREE.SphereGeometry(H * 0.011, 10, 8), -side * H * 0.014, -H * 0.004, 0, 0.88, 0.8, 0.52),
-    placePart(new THREE.SphereGeometry(H * 0.012, 10, 8), 0, -H * 0.022, H * 0.002, 1.35, 0.55, 0.58),
+    placePart(new THREE.SphereGeometry(H * 0.016, 16, 12), 0, -H * 0.008, 0, 2.35, 1.42, 0.7),
+    placePart(new THREE.SphereGeometry(H * 0.012, 12, 10), 0, H * 0.016, -H * 0.001, 1.2, 0.72, 0.68),
+    placePart(new THREE.SphereGeometry(H * 0.011, 12, 8), side * H * 0.015, -H * 0.002, H * 0.003, 1.05, 1.18, 0.68),
+    placePart(new THREE.SphereGeometry(H * 0.009, 10, 8), -side * H * 0.016, -H * 0.01, 0, 0.88, 1.05, 0.58),
+    placePart(new THREE.SphereGeometry(H * 0.01, 12, 8), 0, -H * 0.03, H * 0.001, 2.05, 0.38, 0.64),
+    placePart(new THREE.SphereGeometry(H * 0.008, 10, 8), 0, H * 0.03, 0, 0.82, 0.62, 0.58),
   ], material);
   hand.add(palm);
-  const lengths = [0.064, 0.074, 0.068, 0.054];
-  const spreads = [-0.02, -0.007, 0.007, 0.02];
+  const lengths = [0.062, 0.072, 0.068, 0.052];
+  const spreads = [-0.024, -0.008, 0.008, 0.023];
   const nailMat = new THREE.MeshStandardMaterial({ color: 0xe8cbb8, roughness: 0.38, metalness: 0 });
   const fingers = [];
   for (let i = 0; i < 4; i++) {
     const finger = new THREE.Group();
     const len = H * lengths[i];
-    const thick = H * (i === 3 ? 0.0084 : 0.0094);
-    finger.position.set(spreads[i] * H, -H * 0.028, H * 0.006);
-    finger.rotation.z = (i - 1.5) * -0.045;
-    const knuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 1.08, 10, 8), material);
-    knuckle.scale.set(1.05, 0.86, 0.96);
-    const prox = new THREE.Mesh(new THREE.CapsuleGeometry(thick * 0.96, len * 0.3, 4, 10), material);
+    const thick = H * (i === 3 ? 0.0066 : 0.0074);
+    finger.position.set(spreads[i] * H, -H * 0.032, H * 0.001);
+    finger.rotation.z = (i - 1.5) * -0.22;
+    const knuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 1.18, 10, 8), material);
+    knuckle.scale.set(1.12, 0.72, 0.86);
+    const prox = new THREE.Mesh(new THREE.CapsuleGeometry(thick, len * 0.3, 4, 10), material);
     prox.position.set(0, -len * 0.22, 0);
-    prox.scale.set(1.02, 1, 0.94);
+    prox.scale.set(1.0, 1, 0.82);
     const midJoint = new THREE.Group();
-    midJoint.position.set(0, -len * 0.42, 0);
-    const midKnuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.9, 8, 6), material);
-    midKnuckle.scale.set(1.02, 0.86, 0.92);
+    midJoint.position.set(0, -len * 0.46, 0);
+    const midKnuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.92, 8, 6), material);
+    midKnuckle.scale.set(1.06, 0.78, 0.84);
     const mid = new THREE.Mesh(new THREE.CapsuleGeometry(thick * 0.8, len * 0.2, 3, 8), material);
-    mid.position.y = -len * 0.14;
-    mid.scale.set(1, 1, 0.92);
+    mid.position.y = -len * 0.15;
+    mid.scale.set(1, 1, 0.8);
     const tipJoint = new THREE.Group();
-    tipJoint.position.set(0, -len * 0.28, 0);
-    const tip = new THREE.Mesh(new THREE.CapsuleGeometry(thick * 0.66, len * 0.13, 3, 8), material);
-    tip.position.y = -len * 0.1;
-    tip.scale.set(1, 1, 0.9);
-    const pad = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.64, 8, 6), material);
-    pad.scale.set(1.04, 0.78, 0.86);
-    pad.position.set(0, -len * 0.18, thick * 0.1);
-    const nail = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.42, 8, 6), nailMat);
-    nail.scale.set(1.02, 0.26, 0.58);
-    nail.position.set(0, -len * 0.14, thick * 0.34);
+    tipJoint.position.set(0, -len * 0.3, 0);
+    const tip = new THREE.Mesh(new THREE.CapsuleGeometry(thick * 0.64, len * 0.14, 3, 8), material);
+    tip.position.y = -len * 0.11;
+    tip.scale.set(1, 1, 0.78);
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.62, 8, 6), material);
+    pad.scale.set(1.04, 0.7, 0.78);
+    pad.position.set(0, -len * 0.2, thick * 0.08);
+    const nail = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.38, 8, 6), nailMat);
+    nail.scale.set(1.05, 0.22, 0.48);
+    nail.position.set(0, -len * 0.15, thick * 0.28);
     tipJoint.add(tip, pad, nail);
     midJoint.add(midKnuckle, mid, tipJoint);
     finger.add(knuckle, prox, midJoint);
@@ -715,27 +742,30 @@ function makeHand(material, side, H) {
     fingers.push(finger);
   }
   const thumb = new THREE.Group();
-  thumb.position.set(side * H * 0.02, -H * 0.004, H * 0.008);
-  thumb.rotation.z = side * 0.82;
-  thumb.rotation.x = 0.28;
-  const thumbBase = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.012, H * 0.024, 3, 8), material);
-  thumbBase.position.y = -H * 0.016;
-  thumbBase.scale.set(1.05, 1, 0.92);
-  const thumbJoint = new THREE.Mesh(new THREE.SphereGeometry(H * 0.012, 8, 6), material);
-  thumbJoint.position.y = -H * 0.034;
-  const thumbTip = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.0095, H * 0.018, 3, 8), material);
-  thumbTip.position.set(side * H * 0.002, -H * 0.048, H * 0.005);
-  thumbTip.rotation.x = 0.42;
-  const thumbPad = new THREE.Mesh(new THREE.SphereGeometry(H * 0.01, 8, 6), material);
-  thumbPad.scale.set(1.02, 0.74, 0.82);
-  thumbPad.position.set(side * H * 0.002, -H * 0.052, H * 0.008);
-  thumb.add(thumbBase, thumbJoint, thumbTip, thumbPad);
+  thumb.position.set(side * H * 0.018, -H * 0.004, H * 0.004);
+  thumb.rotation.z = side * 0.78;
+  thumb.rotation.x = 0.22;
+  const thumbBase = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.0084, H * 0.024, 4, 8), material);
+  thumbBase.position.y = -H * 0.014;
+  thumbBase.scale.set(1.02, 1, 0.82);
+  const thumbJoint = new THREE.Mesh(new THREE.SphereGeometry(H * 0.008, 8, 6), material);
+  thumbJoint.position.y = -H * 0.032;
+  const thumbTip = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.0066, H * 0.018, 3, 8), material);
+  thumbTip.position.set(side * H * 0.002, -H * 0.046, H * 0.003);
+  thumbTip.rotation.x = 0.36;
+  const thumbPad = new THREE.Mesh(new THREE.SphereGeometry(H * 0.0072, 8, 6), material);
+  thumbPad.scale.set(1.02, 0.7, 0.76);
+  thumbPad.position.set(side * H * 0.002, -H * 0.054, H * 0.006);
+  const thumbNail = new THREE.Mesh(new THREE.SphereGeometry(H * 0.004, 8, 6), nailMat);
+  thumbNail.scale.set(1.02, 0.22, 0.46);
+  thumbNail.position.set(side * H * 0.002, -H * 0.05, H * 0.008);
+  thumb.add(thumbBase, thumbJoint, thumbTip, thumbPad, thumbNail);
   hand.add(thumb);
   hand.userData.fingers = fingers;
   hand.userData.thumb = thumb;
   hand.userData.side = side;
   // The ball meets the finger pads. A point behind the palm leaves a gap.
-  hand.userData.palm = new THREE.Vector3(0, -H * 0.046, H * 0.04);
+  hand.userData.palm = new THREE.Vector3(0, -H * 0.046, H * 0.022);
   return hand;
 }
 
@@ -902,6 +932,10 @@ const CLOTH_LOOK = {
   leonard: { headband: false, tights: true, knee: true, undershirt: false },
   giannis: { headband: true, tights: false, knee: false, undershirt: false },
   howard: { headband: false, tights: false, knee: true, undershirt: true },
+  drexler: { headband: true, tights: false, knee: false, undershirt: false },
+  wilkins: { headband: false, tights: false, knee: true, undershirt: false },
+  barkley: { headband: true, tights: false, knee: false, undershirt: true },
+  robinson: { headband: false, tights: true, knee: false, undershirt: false },
 };
 
 function gearSide(playerId, kind) {
@@ -1221,77 +1255,58 @@ function addHair(hips, player, headR, H) {
   hips.add(root);
 }
 
-function sculptShortSeat(H) {
-  // Hip cloth that rounds over the seat. A flat cylinder reads as a box, and a hanging flap reads as a panel.
-  const height = H * 0.132;
-  const geo = new THREE.CylinderGeometry(1, 1, height, 40, 16, false);
-  const pos = geo.attributes.position;
-  const half = height * 0.5;
-  for (let i = 0; i < pos.count; i++) {
-    const y = pos.getY(i);
-    const t = THREE.MathUtils.clamp((y + half) / height, 0, 1);
-    const x = pos.getX(i);
-    const z = pos.getZ(i);
-    const radial = Math.hypot(x, z);
-    const cap = Math.abs(Math.abs(y) - half) < height * 0.002;
-    const ang = radial < 0.001 ? 0 : Math.atan2(x, z);
-    const back = Math.max(0, -Math.cos(ang));
-    const side = Math.abs(Math.sin(ang));
-    // Narrower at the waist, fuller across the hips, then the cloth rounds under the seat.
-    const waist = t > 0.74 ? 0.9 + (1 - t) * 0.28 : 1;
-    const hip = 0.96 + Math.sin(Math.min(1, Math.max(0, (t - 0.18) / 0.62)) * Math.PI) * 0.1;
-    const under = t < 0.28 ? 0.9 + t * 0.3 : 1;
-    const rx = H * 0.073 * waist * hip * under;
-    const rz = H * (0.054 * waist * hip * under + back * 0.014);
-    if (cap || radial < 0.001) {
-      pos.setXYZ(i, x * rx, y, z * rz);
-      continue;
-    }
-    const fold = Math.sin(ang * 3.0 + t * 6.0) * H * 0.004 * (0.5 + (1 - t) * 0.5);
-    // A shallow curve under the seat. A long drop reads as a pasted panel between the legs.
-    const hang = t < 0.3 ? ((0.3 - t) / 0.3) * back * H * 0.016 : 0;
-    const sideLift = t < 0.18 ? side * H * 0.008 * (1 - t / 0.18) : 0;
-    pos.setXYZ(
-      i,
-      Math.sin(ang) * (rx + fold),
-      y - hang + sideLift,
-      Math.cos(ang) * (rz + fold * 0.28)
-    );
-  }
-  pos.needsUpdate = true;
-  geo.computeVertexNormals();
-  return geo;
-}
-
 function sculptShortLeg(H, length, side) {
-  // Baggy cloth outside the thigh, wider toward a curved hem. A straight tube reads as a rectangular block.
-  const geo = new THREE.CylinderGeometry(1, 1, length, 32, 18, false);
+  // One cloth leg from the waist to the knee. The top covers the hip and the seat.
+  // A separate seat shell reads as a square panel. A straight tube with a flat cut reads as a box.
+  const geo = new THREE.CylinderGeometry(1, 1, length, 56, 42, true);
   const pos = geo.attributes.position;
   const half = length * 0.5;
+  const towardCenter = -side;
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i);
     const t = THREE.MathUtils.clamp((y + half) / length, 0, 1);
     const x = pos.getX(i);
     const z = pos.getZ(i);
     const radial = Math.hypot(x, z);
-    const cap = Math.abs(Math.abs(y) - half) < length * 0.002;
     const ang = radial < 0.001 ? 0 : Math.atan2(x, z);
-    const hang = 1 - t;
-    const flare = 0.92 + hang * 0.22 + Math.sin(hang * Math.PI) * 0.06;
-    const rx = H * 0.05 * flare;
-    const rz = H * 0.044 * flare;
-    if (cap || radial < 0.001) {
-      pos.setXYZ(i, x * rx, y, z * rz);
+    if (radial < 0.001) {
+      pos.setXYZ(i, 0, y, 0);
       continue;
     }
-    const fold = Math.sin(ang * 3.0 + t * 6.5) * H * 0.005 * (0.35 + hang);
-    // A curved hem, higher at the sides, so the bottom is not a straight box edge.
-    const wave = t < 0.14 ? (Math.cos(ang * 2.0) * 0.5 + 0.5) * H * 0.022 * (1 - t / 0.14) : 0;
+    const hang = 1 - t;
+    const seatU = THREE.MathUtils.clamp((t - 0.5) / 0.5, 0, 1);
+    const seat = seatU * seatU * (3 - 2 * seatU);
+    const inner = Math.max(0, Math.sin(ang) * towardCenter);
+    const outer = Math.max(0, Math.sin(ang) * side);
+    const back = Math.max(0, -Math.cos(ang));
+    const front = Math.max(0, Math.cos(ang));
+    // Loose basketball shorts: cloth hangs outside the thigh, without ballooning into bloomers.
+    const waist = t > 0.86 ? 0.92 + (1 - t) * 0.28 : 1;
+    const hipFull = 1 + seat * 0.06;
+    const bag = 1.0 + Math.sin(Math.min(1, hang / 0.92) * Math.PI) * 0.045;
+    const flare = 1 + hang * 0.03;
+    const hemU = THREE.MathUtils.clamp((0.22 - t) / 0.22, 0, 1);
+    const hem = hemU * hemU * (3 - 2 * hemU);
+    const rx = H * (0.046 * bag * waist * hipFull * flare - hem * 0.002);
+    const rz = H * (0.038 * bag * waist * hipFull - hem * 0.001);
+    // The upper cloth shifts toward the body and the inner edge closes the seat.
+    const shift = seat * towardCenter * H * 0.02;
+    const join = seat * inner * H * 0.04;
+    const seatRound = seat * back * H * 0.018;
+    const fold = Math.sin(ang * 3.1 + hang * 4.4 + side * 0.5) * H * 0.005 * (0.25 + hang);
+    const drape = Math.sin(ang * 2.0 + side) * hang * H * 0.004;
+    const across = Math.abs(Math.sin(ang));
+    // Curved hem: lower through the middle of each leg, tucked at the sides.
+    const hemDrop = hem * (1 - across * 0.55) * H * 0.024;
+    const hemTuck = hem * across * H * 0.012;
+    const cuff = THREE.MathUtils.clamp((0.045 - t) / 0.045, 0, 1);
+    const top = THREE.MathUtils.clamp((t - 0.9) / 0.1, 0, 1);
+    const corner = top * outer * H * 0.01;
     pos.setXYZ(
       i,
-      Math.sin(ang) * (rx + fold) + side * hang * H * 0.004,
-      y + wave,
-      Math.cos(ang) * (rz + fold * 0.28)
+      Math.sin(ang) * (rx + fold + drape + cuff * H * 0.003 - hemTuck - corner) + shift + towardCenter * join,
+      y - hemDrop - seat * back * H * 0.01 + cuff * H * 0.002,
+      Math.cos(ang) * (rz + fold * 0.28 + cuff * H * 0.002) - seatRound + seat * front * H * 0.004
     );
   }
   pos.needsUpdate = true;
@@ -1345,7 +1360,7 @@ function sculptJersey(H) {
   return geo;
 }
 
-function limb(radius, length, material) {
+function limb(radius, length, material, roundFar = true) {
   // A tapered limb with a muscle belly and rounded ends. A straight tube reads as a mannequin.
   const geo = new THREE.CylinderGeometry(radius * 0.78, radius, length, 16, 10, false);
   const pos = geo.attributes.position;
@@ -1359,12 +1374,20 @@ function limb(radius, length, material) {
     const muscle = 1 + Math.sin(t * Math.PI) * Math.max(0, z) * 0.08;
     x *= belly;
     z *= belly * 0.9 * muscle;
-    const end = Math.min(t, 1 - t);
-    if (end < 0.18) {
-      const round = 1 - (0.18 - end) / 0.18;
+    const near = t;
+    const far = 1 - t;
+    if (near < 0.12) {
+      const round = 1 - (0.12 - near) / 0.12;
       const cap = Math.sqrt(Math.max(0, 1 - (1 - round) * (1 - round)));
-      x *= 0.74 + cap * 0.26;
-      z *= 0.74 + cap * 0.26;
+      x *= 0.86 + cap * 0.14;
+      z *= 0.86 + cap * 0.14;
+    }
+    // The far end of a forearm stays narrow. A rounded cap there reads as a ball wrist.
+    if (roundFar && far < 0.12) {
+      const round = 1 - (0.12 - far) / 0.12;
+      const cap = Math.sqrt(Math.max(0, 1 - (1 - round) * (1 - round)));
+      x *= 0.86 + cap * 0.14;
+      z *= 0.86 + cap * 0.14;
     }
     pos.setXYZ(i, x, y, z);
   }
@@ -1613,9 +1636,9 @@ function makePlayer(team, player) {
   const kitTone = ((player.id || "").split("").reduce((n, ch) => n + ch.charCodeAt(0), 0) + (player.num || 0)) % 3;
   const shortColor = kitTone === 0 ? team.colors.secondary : kitTone === 1 ? team.colors.primary : team.colors.accent;
   const sockTone = kitTone === 2 ? team.colors.primary : kitTone === 1 ? 0x1a1a1a : 0xf7f4ee;
-  const shortCloth = clothTexture(shortColor);
+  const shortCloth = shortsClothTexture(shortColor);
   const jerseyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: cloth, roughness: 0.78, metalness: 0 });
-  const shortsMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: shortCloth, roughness: 0.82, metalness: 0 });
+  const shortsMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: shortCloth, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
   const trimMat = new THREE.MeshStandardMaterial({ color: team.colors.accent, roughness: 0.55, metalness: 0 });
   const shoes = SHOE_LOOK[player.id] || { upper: 0xf4f1ea, sole: 0x1a1a1a, accent: team.colors.primary };
   const shoeMat = new THREE.MeshLambertMaterial({ color: shoes.upper, roughness: 0.38 });
@@ -1633,19 +1656,15 @@ function makePlayer(team, player) {
   hips.position.y = hipY;
   group.add(hips);
 
-  // Loose basketball shorts cover the hips and the seat. A short band leaves the thighs bare.
-  const seat = new THREE.Mesh(sculptShortSeat(H), shortsMat);
-  seat.position.y = -H * 0.012;
-  seat.castShadow = true;
-  hips.add(seat);
+  // The short legs cover the hips and the seat. A separate shell reads as a square panel.
   const cord = new THREE.Mesh(new THREE.TorusGeometry(H * 0.01, H * 0.0028, 6, 10), trimMat);
   cord.rotation.x = Math.PI / 2;
   cord.position.set(0, H * 0.022, H * 0.042);
   hips.add(cord);
   // The waistband follows the hips. A wider band sticks out as a gold shelf.
-  const waist = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.058, H * 0.062, H * 0.01, 24), trimMat);
-  waist.scale.set(1.0, 1, 0.84);
-  waist.position.y = H * 0.034;
+  const waist = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.052, H * 0.054, H * 0.008, 24), trimMat);
+  waist.scale.set(1.0, 1, 0.82);
+  waist.position.y = H * 0.036;
   hips.add(waist);
 
   const jerseyMap = playerJerseyTexture(team, player);
@@ -1777,8 +1796,12 @@ function makePlayer(team, player) {
     delt.castShadow = true;
     const elbow = new THREE.Group();
     elbow.position.y = -H * 0.168;
-    const forearm = limb(H * 0.022, H * 0.146, skin);
+    const forearm = limb(H * 0.022, H * 0.146, skin, false);
     forearm.position.y = -H * 0.08;
+    // A narrow wrist joins the forearm to the hand. A ball at the wrist reads as a doll joint.
+    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.014, H * 0.017, H * 0.034, 12), skin);
+    wrist.position.y = -H * 0.15;
+    wrist.castShadow = true;
     if (wearSleeve) {
       const armSleeve = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.03, H * 0.026, H * 0.12, 12), gearMat);
       armSleeve.position.y = -H * 0.07;
@@ -1794,13 +1817,13 @@ function makePlayer(team, player) {
       elbow.add(band);
     }
     const hand = makeHand(skin, side, H);
-    hand.scale.setScalar(1.28);
-    hand.position.y = -H * 0.156;
-    // Palms face the body at rest. A palm aimed at the lens reads as a paddle.
-    hand.rotation.y = side * (Math.PI / 2);
-    hand.rotation.x = 0.16;
-    hand.rotation.z = side * 0.06;
-    elbow.add(forearm, hand);
+    hand.scale.setScalar(1.12);
+    hand.position.y = -H * 0.158;
+    // A three-quarter hand shows the palm thickness, the knuckles, and separate fingers.
+    hand.rotation.y = side * 0.72;
+    hand.rotation.x = 0.1;
+    hand.rotation.z = side * 0.08;
+    elbow.add(forearm, wrist, hand);
     shoulder.add(sleeve, delt, upper, jerseySleeve, elbow);
     shoulder.userData.hand = hand;
     shoulder.rotation.z = side * 0.03;
@@ -1816,16 +1839,19 @@ function makePlayer(team, player) {
     hip.position.set(side * H * 0.048, -H * 0.01, 0);
     const thighLen = H * 0.255;
     // Each short hangs outside the thigh and ends around the knee. A short tube reads as underwear.
-    const shortLen = thighLen * (0.99 + ((player.num || 0) % 3) * 0.012);
+    const shortLen = H * (0.268 + ((player.num || 0) % 3) * 0.003);
     const shortLeg = new THREE.Mesh(sculptShortLeg(H, shortLen, side), shortsMat);
-    shortLeg.position.set(side * H * 0.004, -shortLen * 0.46, 0);
+    // The cloth starts at the waist and ends around the knee.
+    shortLeg.position.set(side * H * 0.004, H * 0.042 - shortLen * 0.5, 0);
     shortLeg.castShadow = true;
-    const stripeW = H * (0.006 + ((player.num || 0) % 4) * 0.002);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(stripeW, shortLen * 0.78, H * 0.006), trimMat);
-    stripe.position.set(side * H * 0.05, -shortLen * 0.46, H * 0.002);
+    const stripeW = H * (0.0032 + ((player.num || 0) % 4) * 0.001);
+    // A thin stripe follows the outer seam. A thick box reads as a hard corner on the shorts.
+    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(stripeW, stripeW * 0.85, shortLen * 0.58, 8), trimMat);
+    stripe.scale.set(1, 1, 0.35);
+    stripe.position.set(side * H * 0.058, shortLeg.position.y - H * 0.018, 0);
     if ((player.num || 0) % 2 === 0) {
       const second = stripe.clone();
-      second.position.x = side * H * 0.044;
+      second.position.x = side * H * 0.05;
       hip.add(second);
     }
     stripe.castShadow = false;
@@ -2069,13 +2095,18 @@ function makeHoop(zSign) {
     steel
   );
 
-  const hanger = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 0.12), steel);
-  hanger.position.set(0, 12.05, boardZ + zSign * 0.16);
+  const hanger = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.16, 0.16), steel);
+  hanger.position.set(0, 12.12, boardZ + zSign * 0.22);
   hanger.castShadow = true;
-  const hangerDropL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.5, 0.1), steel);
+  const hangerDropL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.7, 0.12), steel);
   const hangerDropR = hangerDropL.clone();
-  hangerDropL.position.set(-1.1, 11.3, boardZ + zSign * 0.16);
-  hangerDropR.position.set(1.1, 11.3, boardZ + zSign * 0.16);
+  hangerDropL.position.set(-1.2, 11.28, boardZ + zSign * 0.22);
+  hangerDropR.position.set(1.2, 11.28, boardZ + zSign * 0.22);
+  // A rear yoke holds the glass. A thin line behind the board disappears in the broadcast view.
+  const rearYoke = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 0.14), darkSteel);
+  rearYoke.position.set(0, 11.55, boardZ + zSign * 0.42);
+  const rearDrop = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.1, 0.14), darkSteel);
+  rearDrop.position.set(0, 10.55, boardZ + zSign * 0.42);
 
   const board = new THREE.Mesh(new THREE.BoxGeometry(6, 3.5, 0.08), glass);
   board.position.set(0, 10.5, boardZ);
@@ -2132,7 +2163,7 @@ function makeHoop(zSign) {
   sidePadL.position.set(-3.08, 10.5, boardZ);
   sidePadR.position.set(3.08, 10.5, boardZ);
 
-  g.add(base, baseCap, baseSkirt, pole, padSleeve, sleeveBand, shotClock, shotFace, arm, armL, armR, brace, braceL, braceR, braceLowL, braceLowR, hanger, hangerDropL, hangerDropR, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
+  g.add(base, baseCap, baseSkirt, pole, padSleeve, sleeveBand, shotClock, shotFace, arm, armL, armR, brace, braceL, braceR, braceLowL, braceLowR, hanger, hangerDropL, hangerDropR, rearYoke, rearDrop, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
 
     // Diamond net. The bottom opening stays wider than the ball so a make can drop through.
   // The net group sits on the rim. A make flares it around the rim, not around center court.
@@ -3908,8 +3939,8 @@ export function createCourt(canvas, labelRoot, options = {}) {
       elbowR = -1.38;
     } else if (pose === "guard") {
       // A defender in stance: knees bent, arms out, facing the man.
-      armL = -0.42;
-      armR = -0.38;
+      armL = -0.18;
+      armR = -0.14;
       elbowL = -0.62;
       elbowR = -0.58;
     } else if (pose === "contest") {
@@ -3933,10 +3964,10 @@ export function createCourt(canvas, labelRoot, options = {}) {
         elbowL = release ? -0.18 : -0.72;
         elbowR = release ? -0.16 : -0.68;
       } else {
-        armL = release ? -1.78 : -1.52;
-        armR = release ? -1.82 : -1.56;
-        elbowL = release ? -0.02 : -0.18;
-        elbowR = release ? -0.02 : -0.16;
+        armL = release ? -1.92 : -1.48;
+        armR = release ? -1.96 : -1.52;
+        elbowL = release ? -0.02 : -0.28;
+        elbowR = release ? -0.02 : -0.26;
       }
     } else if (pose === "catch") {
       armL = -1.28;
@@ -3951,10 +3982,10 @@ export function createCourt(canvas, labelRoot, options = {}) {
       const passPush = pose === "pass";
       const passHold = passPush && data.passPhase !== "release";
       const guarding = pose === "guard";
-      data.armL.rotation.y = data.inboundHold ? 0.42 : passHold ? 0.38 : passPush ? 0.08 : guarding ? 0.62 : pose === "catch" ? 0.38 : 0;
-      data.armR.rotation.y = data.inboundHold ? -0.42 : passHold ? -0.38 : passPush ? -0.08 : guarding ? -0.62 : pose === "catch" ? -0.38 : 0;
-      data.armL.rotation.z = data.inboundHold ? 0.62 : passHold ? 0.28 : passPush ? 0.04 : guarding ? 0.92 : pose === "catch" ? 0.22 : -0.03;
-      data.armR.rotation.z = data.inboundHold ? -0.62 : passHold ? -0.28 : passPush ? -0.04 : guarding ? -0.92 : pose === "catch" ? -0.22 : 0.03;
+      data.armL.rotation.y = data.inboundHold ? 0.42 : passHold ? 0.38 : passPush ? 0.08 : guarding ? 0.92 : pose === "catch" ? 0.38 : 0;
+      data.armR.rotation.y = data.inboundHold ? -0.42 : passHold ? -0.38 : passPush ? -0.08 : guarding ? -0.92 : pose === "catch" ? -0.38 : 0;
+      data.armL.rotation.z = data.inboundHold ? 0.62 : passHold ? 0.28 : passPush ? 0.04 : guarding ? 1.28 : pose === "catch" ? 0.22 : -0.03;
+      data.armR.rotation.z = data.inboundHold ? -0.62 : passHold ? -0.28 : passPush ? -0.04 : guarding ? -1.28 : pose === "catch" ? -0.22 : 0.03;
       data.armL.userData.elbow.rotation.x = elbowL;
       data.armR.userData.elbow.rotation.x = elbowR;
     } else {
@@ -4077,14 +4108,14 @@ export function createCourt(canvas, labelRoot, options = {}) {
       const len = Math.hypot(dx, dz) || 1;
       const onBall = man.userData.player.id === ballManId;
       const shooting = man.userData.pose === "shoot" || man.userData.pose === "dunk";
-      const gapWanted = shooting ? 2.6 : onBall ? 2.7 : 2.95;
-      const side = shooting ? 1.7 : onBall ? 1.55 : 1.75;
+      const gapWanted = shooting ? 2.8 : onBall ? 3.05 : 3.2;
+      const side = shooting ? 1.85 : onBall ? 1.7 : 1.9;
       // Stand goal-side and a step toward the camera so the defender is in front of his man and the ball stays visible.
       // Stand on the basket side of the man, a step off the camera line so both bodies stay visible.
-      const camStep = livePass ? -1.8 : onBall ? -1.15 : -0.7;
+      const camStep = livePass ? -1.8 : onBall ? -1.35 : -0.9;
       let nx = THREE.MathUtils.clamp(man.position.x + camStep + (onBall ? 0 : (-dz / len) * side * 0.35), -6.5, 13.2);
       // The broadcast camera has to see the defender between the man and the basket, not behind him.
-      let nz = man.position.z + Math.sign(hoop - man.position.z || 1) * Math.min(gapWanted, Math.max(2.4, Math.abs(hoop - man.position.z) * 0.46));
+      let nz = man.position.z + Math.sign(hoop - man.position.z || 1) * Math.min(gapWanted, Math.max(2.6, Math.abs(hoop - man.position.z) * 0.5));
       // A defender standing on the passer hides the hands and the ball.
       if (livePass && man.userData.player.id === livePass.fromId) {
         nx = THREE.MathUtils.clamp(man.position.x - 2.6, -6.5, 13.2);
@@ -4118,13 +4149,13 @@ export function createCourt(canvas, labelRoot, options = {}) {
         held.userData.armL.userData.elbow.rotation.set(0.12, 0, 0);
         held.userData.armR.userData.elbow.rotation.set(0.12, 0, 0);
         if (held.userData.handL) {
-          // A relaxed curl and a three-quarter turn show the palm and the fingers. Straight fingers read as paddles.
-          held.userData.handL.rotation.set(0.16, 1.02, 0.14);
-          held.userData.handR.rotation.set(0.16, -1.02, -0.14);
-          curlHand(held.userData.handL, 0.4);
-          curlHand(held.userData.handR, 0.4);
-          held.userData.handL.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.04; });
-          held.userData.handR.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.04; });
+          // Palms face forward so the close view sees a hand, not the thin edge.
+          held.userData.handL.rotation.set(0.1, 0.72, 0.08);
+          held.userData.handR.rotation.set(0.1, -0.72, -0.08);
+          curlHand(held.userData.handL, 0.16);
+          curlHand(held.userData.handR, 0.16);
+          held.userData.handL.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.22; });
+          held.userData.handR.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.22; });
         }
       }
       renderer.render(scene, camera);
@@ -4455,17 +4486,17 @@ export function createCourt(canvas, labelRoot, options = {}) {
       ball.rotation.z += dt * 2.4;
       updateCrowd(dt, t);
       if (netShake > 0) {
-        netShake = Math.max(0, netShake - dt * 0.32);
-        const amp = Math.min(1, netShake / 4.4);
-        const wave = Math.sin(animTime * 16) * amp;
+        netShake = Math.max(0, netShake - dt * 0.22);
+        const amp = Math.min(1, netShake / 5.2);
+        const wave = Math.sin(animTime * 18) * amp;
         for (const hoop of [hoopPos, hoopNeg]) {
           if (!hoop?.userData?.net) continue;
           // Swing the net around the rim. A rotation around the floor throws the net onto the court.
-          hoop.userData.net.rotation.z = wave * 1.25;
-          hoop.userData.net.rotation.x = wave * 0.9;
-          hoop.userData.net.position.y = 10 - Math.abs(wave) * 0.55;
-          hoop.userData.net.position.x = wave * 0.48;
-          hoop.userData.net.scale.set(1 + Math.abs(wave) * 0.8, 1 + Math.abs(wave) * 0.28, 1 + Math.abs(wave) * 0.8);
+          hoop.userData.net.rotation.z = wave * 1.85;
+          hoop.userData.net.rotation.x = wave * 1.4;
+          hoop.userData.net.position.y = 10 - Math.abs(wave) * 0.9;
+          hoop.userData.net.position.x = wave * 0.78;
+          hoop.userData.net.scale.set(1 + Math.abs(wave) * 1.15, 1 + Math.abs(wave) * 0.48, 1 + Math.abs(wave) * 1.15);
         }
       } else {
         for (const hoop of [hoopPos, hoopNeg]) {
@@ -4482,15 +4513,15 @@ export function createCourt(canvas, labelRoot, options = {}) {
       // Snap the courtside frame while paused so the held ball stays centered.
       ball.scale.setScalar(makeShown && animTime < netHoldUntil ? 1.95 : livePass ? 1.15 : 1);
       if (netShake > 0) {
-        const amp = Math.min(1, netShake / 4.4);
-        const wave = Math.sin(animTime * 16) * amp;
+        const amp = Math.min(1, netShake / 5.2);
+        const wave = Math.sin(animTime * 18) * amp;
         for (const hoop of [hoopPos, hoopNeg]) {
           if (!hoop?.userData?.net) continue;
-          hoop.userData.net.rotation.z = wave * 1.25;
-          hoop.userData.net.rotation.x = wave * 0.9;
-          hoop.userData.net.position.y = 10 - Math.abs(wave) * 0.55;
-          hoop.userData.net.position.x = wave * 0.48;
-          hoop.userData.net.scale.set(1 + Math.abs(wave) * 0.8, 1 + Math.abs(wave) * 0.28, 1 + Math.abs(wave) * 0.8);
+          hoop.userData.net.rotation.z = wave * 1.85;
+          hoop.userData.net.rotation.x = wave * 1.4;
+          hoop.userData.net.position.y = 10 - Math.abs(wave) * 0.9;
+          hoop.userData.net.position.x = wave * 0.78;
+          hoop.userData.net.scale.set(1 + Math.abs(wave) * 1.15, 1 + Math.abs(wave) * 0.48, 1 + Math.abs(wave) * 1.15);
         }
       }
       applyCamera(0);
@@ -5029,9 +5060,9 @@ export function createCourt(canvas, labelRoot, options = {}) {
     if (inRim && (inside || crossed)) {
       makeShown = true;
       rimReached = true;
-      netShake = 4.4;
+      netShake = 5.2;
       netHoldSign = sign;
-      if (!netHoldUntil || animTime > netHoldUntil) netHoldUntil = animTime + 2.8;
+      if (!netHoldUntil || animTime > netHoldUntil) netHoldUntil = animTime + 3.4;
     }
     rimPrevY = y;
   }
@@ -7001,13 +7032,13 @@ export function createCourt(canvas, labelRoot, options = {}) {
         fig.userData.armL.userData.elbow.rotation.set(0.12, 0, 0);
         fig.userData.armR.userData.elbow.rotation.set(0.12, 0, 0);
         if (fig.userData.handL) {
-          // A relaxed curl and a three-quarter turn show the palm and the fingers. Straight fingers read as paddles.
-          fig.userData.handL.rotation.set(0.16, 1.02, 0.14);
-          fig.userData.handR.rotation.set(0.16, -1.02, -0.14);
-          curlHand(fig.userData.handL, 0.4);
-          curlHand(fig.userData.handR, 0.4);
-          fig.userData.handL.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.04; });
-          fig.userData.handR.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.04; });
+          // Palms face forward so the close view sees a hand, not the thin edge.
+          fig.userData.handL.rotation.set(0.1, 0.72, 0.08);
+          fig.userData.handR.rotation.set(0.1, -0.72, -0.08);
+          curlHand(fig.userData.handL, 0.16);
+          curlHand(fig.userData.handR, 0.16);
+          fig.userData.handL.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.22; });
+          fig.userData.handR.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.22; });
         }
       }
       if (fig.userData.legL && fig.userData.legR) {

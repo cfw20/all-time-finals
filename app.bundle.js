@@ -31059,15 +31059,15 @@ void main() {
       shade(ex, eyeY + 2, 28, 14, "rgba(36, 18, 12, 0.42)");
       g.fillStyle = "#f3eee6";
       g.beginPath();
-      g.ellipse(ex, eyeY, 12.5, 5.4, side * 0.08, 0, Math.PI * 2);
+      g.ellipse(ex, eyeY, 16.5, 7.4, side * 0.08, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = `#${iris.getHexString()}`;
       g.beginPath();
-      g.ellipse(ex, eyeY + 0.3, 6.2, 6.2, 0, 0, Math.PI * 2);
+      g.ellipse(ex, eyeY + 0.3, 8.1, 8.1, 0, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = "#120e0c";
       g.beginPath();
-      g.ellipse(ex, eyeY + 0.4, 3.2, 3.4, 0, 0, Math.PI * 2);
+      g.ellipse(ex, eyeY + 0.4, 4.1, 4.3, 0, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = "rgba(255,255,255,0.9)";
       g.beginPath();
@@ -31076,12 +31076,12 @@ void main() {
       g.strokeStyle = "rgba(42, 24, 16, 0.92)";
       g.lineWidth = 2.4;
       g.beginPath();
-      g.ellipse(ex, eyeY - 0.6, 16, 8, 0, Math.PI * 1.05, Math.PI * 1.95);
+      g.ellipse(ex, eyeY - 0.6, 20, 10, 0, Math.PI * 1.05, Math.PI * 1.95);
       g.stroke();
       g.strokeStyle = "rgba(70, 40, 28, 0.55)";
       g.lineWidth = 1.5;
       g.beginPath();
-      g.ellipse(ex, eyeY + 1.6, 15, 7, 0, 0.15, Math.PI - 0.15);
+      g.ellipse(ex, eyeY + 1.6, 19, 9, 0, 0.15, Math.PI - 0.15);
       g.stroke();
     }
     shade(cx, 248, 8, 42, "rgba(255, 232, 214, 0.34)");
@@ -31097,11 +31097,11 @@ void main() {
     const lip = skin.clone().lerp(new Color(8010292), 0.55);
     g.fillStyle = `#${lip.getHexString()}`;
     g.beginPath();
-    g.ellipse(cx, 352, 32, 8, 0, 0, Math.PI * 2);
+    g.ellipse(cx, 352, 36, 10, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = `#${lip.clone().offsetHSL(0, 0.02, -0.06).getHexString()}`;
     g.beginPath();
-    g.ellipse(cx, 363, 30, 9, 0, 0, Math.PI * 2);
+    g.ellipse(cx, 364, 34, 11, 0, 0, Math.PI * 2);
     g.fill();
     g.strokeStyle = "rgba(58, 28, 24, 0.8)";
     g.lineWidth = 1.6;
@@ -31286,6 +31286,29 @@ void main() {
     tex.anisotropy = 4;
     return tex;
   }
+  function shortsClothTexture(hex) {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    const g = c.getContext("2d");
+    const color = new Color(hex);
+    g.fillStyle = `#${color.getHexString()}`;
+    g.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y++) {
+      for (let x = 0; x < 256; x += 2) {
+        const fold = Math.sin(x * 0.07 + y * 0.03) * 0.5 + Math.sin(x * 0.15 - y * 0.02) * 0.35;
+        const shade = fold > 0 ? `rgba(255,255,255,${0.02 + fold * 0.035})` : `rgba(0,0,0,${0.025 + -fold * 0.04})`;
+        g.fillStyle = shade;
+        g.fillRect(x, y, 2, 1);
+      }
+    }
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    tex.wrapS = tex.wrapT = RepeatWrapping;
+    tex.repeat.set(1.6, 1.8);
+    tex.anisotropy = 4;
+    return tex;
+  }
   function woodTexture() {
     const c = document.createElement("canvas");
     c.width = 1024;
@@ -31442,18 +31465,18 @@ void main() {
     g.textBaseline = "middle";
     g.lineJoin = "round";
     const label = back ? player2.short.toUpperCase() : (team.jerseyFront || team.name).toUpperCase();
-    g.font = back ? "800 32px sans-serif" : "800 36px sans-serif";
-    g.lineWidth = back ? 4 : 5;
+    g.font = back ? "800 62px sans-serif" : "800 36px sans-serif";
+    g.lineWidth = back ? 8 : 5;
     g.strokeStyle = team.colors.secondary;
     g.fillStyle = team.colors.ink;
-    const labelY = back ? 100 : 42;
-    const labelW = back ? 164 : 228;
+    const labelY = back ? 82 : 42;
+    const labelW = back ? 172 : 228;
     g.strokeText(label, 128, labelY, labelW);
     g.fillText(label, 128, labelY, labelW);
-    g.font = "800 176px sans-serif";
+    g.font = "800 156px sans-serif";
     g.lineWidth = 12;
     const num = String(player2.num);
-    const numY = back ? 214 : 190;
+    const numY = back ? 238 : 190;
     g.strokeText(num, 128, numY);
     g.fillText(num, 128, numY);
     const tex = new CanvasTexture(c);
@@ -31464,46 +31487,47 @@ void main() {
   function makeHand(material, side, H) {
     const hand = new Group();
     const palm = mergedMesh([
-      placePart(new SphereGeometry(H * 0.022, 16, 12), 0, -H * 0.01, 0, 1.55, 1.15, 0.62),
-      placePart(new SphereGeometry(H * 0.016, 12, 8), 0, H * 0.012, -H * 1e-3, 1.2, 0.7, 0.55),
-      placePart(new SphereGeometry(H * 0.013, 12, 8), side * H * 0.016, -H * 6e-3, H * 3e-3, 1.05, 0.9, 0.62),
-      placePart(new SphereGeometry(H * 0.011, 10, 8), -side * H * 0.014, -H * 4e-3, 0, 0.88, 0.8, 0.52),
-      placePart(new SphereGeometry(H * 0.012, 10, 8), 0, -H * 0.022, H * 2e-3, 1.35, 0.55, 0.58)
+      placePart(new SphereGeometry(H * 0.016, 16, 12), 0, -H * 8e-3, 0, 2.35, 1.42, 0.7),
+      placePart(new SphereGeometry(H * 0.012, 12, 10), 0, H * 0.016, -H * 1e-3, 1.2, 0.72, 0.68),
+      placePart(new SphereGeometry(H * 0.011, 12, 8), side * H * 0.015, -H * 2e-3, H * 3e-3, 1.05, 1.18, 0.68),
+      placePart(new SphereGeometry(H * 9e-3, 10, 8), -side * H * 0.016, -H * 0.01, 0, 0.88, 1.05, 0.58),
+      placePart(new SphereGeometry(H * 0.01, 12, 8), 0, -H * 0.03, H * 1e-3, 2.05, 0.38, 0.64),
+      placePart(new SphereGeometry(H * 8e-3, 10, 8), 0, H * 0.03, 0, 0.82, 0.62, 0.58)
     ], material);
     hand.add(palm);
-    const lengths = [0.064, 0.074, 0.068, 0.054];
-    const spreads = [-0.02, -7e-3, 7e-3, 0.02];
+    const lengths = [0.062, 0.072, 0.068, 0.052];
+    const spreads = [-0.024, -8e-3, 8e-3, 0.023];
     const nailMat = new MeshStandardMaterial({ color: 15256504, roughness: 0.38, metalness: 0 });
     const fingers = [];
     for (let i = 0; i < 4; i++) {
       const finger = new Group();
       const len = H * lengths[i];
-      const thick = H * (i === 3 ? 84e-4 : 94e-4);
-      finger.position.set(spreads[i] * H, -H * 0.028, H * 6e-3);
-      finger.rotation.z = (i - 1.5) * -0.045;
-      const knuckle = new Mesh(new SphereGeometry(thick * 1.08, 10, 8), material);
-      knuckle.scale.set(1.05, 0.86, 0.96);
-      const prox = new Mesh(new CapsuleGeometry(thick * 0.96, len * 0.3, 4, 10), material);
+      const thick = H * (i === 3 ? 66e-4 : 74e-4);
+      finger.position.set(spreads[i] * H, -H * 0.032, H * 1e-3);
+      finger.rotation.z = (i - 1.5) * -0.22;
+      const knuckle = new Mesh(new SphereGeometry(thick * 1.18, 10, 8), material);
+      knuckle.scale.set(1.12, 0.72, 0.86);
+      const prox = new Mesh(new CapsuleGeometry(thick, len * 0.3, 4, 10), material);
       prox.position.set(0, -len * 0.22, 0);
-      prox.scale.set(1.02, 1, 0.94);
+      prox.scale.set(1, 1, 0.82);
       const midJoint = new Group();
-      midJoint.position.set(0, -len * 0.42, 0);
-      const midKnuckle = new Mesh(new SphereGeometry(thick * 0.9, 8, 6), material);
-      midKnuckle.scale.set(1.02, 0.86, 0.92);
+      midJoint.position.set(0, -len * 0.46, 0);
+      const midKnuckle = new Mesh(new SphereGeometry(thick * 0.92, 8, 6), material);
+      midKnuckle.scale.set(1.06, 0.78, 0.84);
       const mid = new Mesh(new CapsuleGeometry(thick * 0.8, len * 0.2, 3, 8), material);
-      mid.position.y = -len * 0.14;
-      mid.scale.set(1, 1, 0.92);
+      mid.position.y = -len * 0.15;
+      mid.scale.set(1, 1, 0.8);
       const tipJoint = new Group();
-      tipJoint.position.set(0, -len * 0.28, 0);
-      const tip = new Mesh(new CapsuleGeometry(thick * 0.66, len * 0.13, 3, 8), material);
-      tip.position.y = -len * 0.1;
-      tip.scale.set(1, 1, 0.9);
-      const pad = new Mesh(new SphereGeometry(thick * 0.64, 8, 6), material);
-      pad.scale.set(1.04, 0.78, 0.86);
-      pad.position.set(0, -len * 0.18, thick * 0.1);
-      const nail = new Mesh(new SphereGeometry(thick * 0.42, 8, 6), nailMat);
-      nail.scale.set(1.02, 0.26, 0.58);
-      nail.position.set(0, -len * 0.14, thick * 0.34);
+      tipJoint.position.set(0, -len * 0.3, 0);
+      const tip = new Mesh(new CapsuleGeometry(thick * 0.64, len * 0.14, 3, 8), material);
+      tip.position.y = -len * 0.11;
+      tip.scale.set(1, 1, 0.78);
+      const pad = new Mesh(new SphereGeometry(thick * 0.62, 8, 6), material);
+      pad.scale.set(1.04, 0.7, 0.78);
+      pad.position.set(0, -len * 0.2, thick * 0.08);
+      const nail = new Mesh(new SphereGeometry(thick * 0.38, 8, 6), nailMat);
+      nail.scale.set(1.05, 0.22, 0.48);
+      nail.position.set(0, -len * 0.15, thick * 0.28);
       tipJoint.add(tip, pad, nail);
       midJoint.add(midKnuckle, mid, tipJoint);
       finger.add(knuckle, prox, midJoint);
@@ -31513,26 +31537,29 @@ void main() {
       fingers.push(finger);
     }
     const thumb = new Group();
-    thumb.position.set(side * H * 0.02, -H * 4e-3, H * 8e-3);
-    thumb.rotation.z = side * 0.82;
-    thumb.rotation.x = 0.28;
-    const thumbBase = new Mesh(new CapsuleGeometry(H * 0.012, H * 0.024, 3, 8), material);
-    thumbBase.position.y = -H * 0.016;
-    thumbBase.scale.set(1.05, 1, 0.92);
-    const thumbJoint = new Mesh(new SphereGeometry(H * 0.012, 8, 6), material);
-    thumbJoint.position.y = -H * 0.034;
-    const thumbTip = new Mesh(new CapsuleGeometry(H * 95e-4, H * 0.018, 3, 8), material);
-    thumbTip.position.set(side * H * 2e-3, -H * 0.048, H * 5e-3);
-    thumbTip.rotation.x = 0.42;
-    const thumbPad = new Mesh(new SphereGeometry(H * 0.01, 8, 6), material);
-    thumbPad.scale.set(1.02, 0.74, 0.82);
-    thumbPad.position.set(side * H * 2e-3, -H * 0.052, H * 8e-3);
-    thumb.add(thumbBase, thumbJoint, thumbTip, thumbPad);
+    thumb.position.set(side * H * 0.018, -H * 4e-3, H * 4e-3);
+    thumb.rotation.z = side * 0.78;
+    thumb.rotation.x = 0.22;
+    const thumbBase = new Mesh(new CapsuleGeometry(H * 84e-4, H * 0.024, 4, 8), material);
+    thumbBase.position.y = -H * 0.014;
+    thumbBase.scale.set(1.02, 1, 0.82);
+    const thumbJoint = new Mesh(new SphereGeometry(H * 8e-3, 8, 6), material);
+    thumbJoint.position.y = -H * 0.032;
+    const thumbTip = new Mesh(new CapsuleGeometry(H * 66e-4, H * 0.018, 3, 8), material);
+    thumbTip.position.set(side * H * 2e-3, -H * 0.046, H * 3e-3);
+    thumbTip.rotation.x = 0.36;
+    const thumbPad = new Mesh(new SphereGeometry(H * 72e-4, 8, 6), material);
+    thumbPad.scale.set(1.02, 0.7, 0.76);
+    thumbPad.position.set(side * H * 2e-3, -H * 0.054, H * 6e-3);
+    const thumbNail = new Mesh(new SphereGeometry(H * 4e-3, 8, 6), nailMat);
+    thumbNail.scale.set(1.02, 0.22, 0.46);
+    thumbNail.position.set(side * H * 2e-3, -H * 0.05, H * 8e-3);
+    thumb.add(thumbBase, thumbJoint, thumbTip, thumbPad, thumbNail);
     hand.add(thumb);
     hand.userData.fingers = fingers;
     hand.userData.thumb = thumb;
     hand.userData.side = side;
-    hand.userData.palm = new Vector3(0, -H * 0.046, H * 0.04);
+    hand.userData.palm = new Vector3(0, -H * 0.046, H * 0.022);
     return hand;
   }
   function curlHand(hand, amount) {
@@ -31713,7 +31740,11 @@ void main() {
     paul: { headband: false, tights: false, knee: true, undershirt: false },
     leonard: { headband: false, tights: true, knee: true, undershirt: false },
     giannis: { headband: true, tights: false, knee: false, undershirt: false },
-    howard: { headband: false, tights: false, knee: true, undershirt: true }
+    howard: { headband: false, tights: false, knee: true, undershirt: true },
+    drexler: { headband: true, tights: false, knee: false, undershirt: false },
+    wilkins: { headband: false, tights: false, knee: true, undershirt: false },
+    barkley: { headband: true, tights: false, knee: false, undershirt: true },
+    robinson: { headband: false, tights: true, knee: false, undershirt: false }
   };
   function gearSide(playerId, kind) {
     let n = kind === "wrist" ? 5 : 1;
@@ -32001,71 +32032,53 @@ void main() {
     }
     hips.add(root);
   }
-  function sculptShortSeat(H) {
-    const height = H * 0.132;
-    const geo = new CylinderGeometry(1, 1, height, 40, 16, false);
-    const pos = geo.attributes.position;
-    const half = height * 0.5;
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i);
-      const t = MathUtils.clamp((y + half) / height, 0, 1);
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      const radial = Math.hypot(x, z);
-      const cap = Math.abs(Math.abs(y) - half) < height * 2e-3;
-      const ang = radial < 1e-3 ? 0 : Math.atan2(x, z);
-      const back = Math.max(0, -Math.cos(ang));
-      const side = Math.abs(Math.sin(ang));
-      const waist = t > 0.74 ? 0.9 + (1 - t) * 0.28 : 1;
-      const hip = 0.96 + Math.sin(Math.min(1, Math.max(0, (t - 0.18) / 0.62)) * Math.PI) * 0.1;
-      const under = t < 0.28 ? 0.9 + t * 0.3 : 1;
-      const rx = H * 0.073 * waist * hip * under;
-      const rz = H * (0.054 * waist * hip * under + back * 0.014);
-      if (cap || radial < 1e-3) {
-        pos.setXYZ(i, x * rx, y, z * rz);
-        continue;
-      }
-      const fold = Math.sin(ang * 3 + t * 6) * H * 4e-3 * (0.5 + (1 - t) * 0.5);
-      const hang = t < 0.3 ? (0.3 - t) / 0.3 * back * H * 0.016 : 0;
-      const sideLift = t < 0.18 ? side * H * 8e-3 * (1 - t / 0.18) : 0;
-      pos.setXYZ(
-        i,
-        Math.sin(ang) * (rx + fold),
-        y - hang + sideLift,
-        Math.cos(ang) * (rz + fold * 0.28)
-      );
-    }
-    pos.needsUpdate = true;
-    geo.computeVertexNormals();
-    return geo;
-  }
   function sculptShortLeg(H, length, side) {
-    const geo = new CylinderGeometry(1, 1, length, 32, 18, false);
+    const geo = new CylinderGeometry(1, 1, length, 56, 42, true);
     const pos = geo.attributes.position;
     const half = length * 0.5;
+    const towardCenter = -side;
     for (let i = 0; i < pos.count; i++) {
       const y = pos.getY(i);
       const t = MathUtils.clamp((y + half) / length, 0, 1);
       const x = pos.getX(i);
       const z = pos.getZ(i);
       const radial = Math.hypot(x, z);
-      const cap = Math.abs(Math.abs(y) - half) < length * 2e-3;
       const ang = radial < 1e-3 ? 0 : Math.atan2(x, z);
-      const hang = 1 - t;
-      const flare = 0.92 + hang * 0.22 + Math.sin(hang * Math.PI) * 0.06;
-      const rx = H * 0.05 * flare;
-      const rz = H * 0.044 * flare;
-      if (cap || radial < 1e-3) {
-        pos.setXYZ(i, x * rx, y, z * rz);
+      if (radial < 1e-3) {
+        pos.setXYZ(i, 0, y, 0);
         continue;
       }
-      const fold = Math.sin(ang * 3 + t * 6.5) * H * 5e-3 * (0.35 + hang);
-      const wave = t < 0.14 ? (Math.cos(ang * 2) * 0.5 + 0.5) * H * 0.022 * (1 - t / 0.14) : 0;
+      const hang = 1 - t;
+      const seatU = MathUtils.clamp((t - 0.5) / 0.5, 0, 1);
+      const seat = seatU * seatU * (3 - 2 * seatU);
+      const inner = Math.max(0, Math.sin(ang) * towardCenter);
+      const outer = Math.max(0, Math.sin(ang) * side);
+      const back = Math.max(0, -Math.cos(ang));
+      const front = Math.max(0, Math.cos(ang));
+      const waist = t > 0.86 ? 0.92 + (1 - t) * 0.28 : 1;
+      const hipFull = 1 + seat * 0.06;
+      const bag = 1 + Math.sin(Math.min(1, hang / 0.92) * Math.PI) * 0.045;
+      const flare = 1 + hang * 0.03;
+      const hemU = MathUtils.clamp((0.22 - t) / 0.22, 0, 1);
+      const hem = hemU * hemU * (3 - 2 * hemU);
+      const rx = H * (0.046 * bag * waist * hipFull * flare - hem * 2e-3);
+      const rz = H * (0.038 * bag * waist * hipFull - hem * 1e-3);
+      const shift = seat * towardCenter * H * 0.02;
+      const join = seat * inner * H * 0.04;
+      const seatRound = seat * back * H * 0.018;
+      const fold = Math.sin(ang * 3.1 + hang * 4.4 + side * 0.5) * H * 5e-3 * (0.25 + hang);
+      const drape = Math.sin(ang * 2 + side) * hang * H * 4e-3;
+      const across = Math.abs(Math.sin(ang));
+      const hemDrop = hem * (1 - across * 0.55) * H * 0.024;
+      const hemTuck = hem * across * H * 0.012;
+      const cuff = MathUtils.clamp((0.045 - t) / 0.045, 0, 1);
+      const top = MathUtils.clamp((t - 0.9) / 0.1, 0, 1);
+      const corner = top * outer * H * 0.01;
       pos.setXYZ(
         i,
-        Math.sin(ang) * (rx + fold) + side * hang * H * 4e-3,
-        y + wave,
-        Math.cos(ang) * (rz + fold * 0.28)
+        Math.sin(ang) * (rx + fold + drape + cuff * H * 3e-3 - hemTuck - corner) + shift + towardCenter * join,
+        y - hemDrop - seat * back * H * 0.01 + cuff * H * 2e-3,
+        Math.cos(ang) * (rz + fold * 0.28 + cuff * H * 2e-3) - seatRound + seat * front * H * 4e-3
       );
     }
     pos.needsUpdate = true;
@@ -32116,7 +32129,7 @@ void main() {
     geo.computeVertexNormals();
     return geo;
   }
-  function limb(radius, length, material) {
+  function limb(radius, length, material, roundFar = true) {
     const geo = new CylinderGeometry(radius * 0.78, radius, length, 16, 10, false);
     const pos = geo.attributes.position;
     const half = length * 0.5;
@@ -32129,12 +32142,19 @@ void main() {
       const muscle = 1 + Math.sin(t * Math.PI) * Math.max(0, z) * 0.08;
       x *= belly;
       z *= belly * 0.9 * muscle;
-      const end = Math.min(t, 1 - t);
-      if (end < 0.18) {
-        const round = 1 - (0.18 - end) / 0.18;
+      const near = t;
+      const far = 1 - t;
+      if (near < 0.12) {
+        const round = 1 - (0.12 - near) / 0.12;
         const cap = Math.sqrt(Math.max(0, 1 - (1 - round) * (1 - round)));
-        x *= 0.74 + cap * 0.26;
-        z *= 0.74 + cap * 0.26;
+        x *= 0.86 + cap * 0.14;
+        z *= 0.86 + cap * 0.14;
+      }
+      if (roundFar && far < 0.12) {
+        const round = 1 - (0.12 - far) / 0.12;
+        const cap = Math.sqrt(Math.max(0, 1 - (1 - round) * (1 - round)));
+        x *= 0.86 + cap * 0.14;
+        z *= 0.86 + cap * 0.14;
       }
       pos.setXYZ(i, x, y, z);
     }
@@ -32315,9 +32335,9 @@ ${shader.fragmentShader}`.replace(
     const kitTone = ((player2.id || "").split("").reduce((n, ch) => n + ch.charCodeAt(0), 0) + (player2.num || 0)) % 3;
     const shortColor = kitTone === 0 ? team.colors.secondary : kitTone === 1 ? team.colors.primary : team.colors.accent;
     const sockTone = kitTone === 2 ? team.colors.primary : kitTone === 1 ? 1710618 : 16250094;
-    const shortCloth = clothTexture(shortColor);
+    const shortCloth = shortsClothTexture(shortColor);
     const jerseyMat = new MeshStandardMaterial({ color: 16777215, map: cloth, roughness: 0.78, metalness: 0 });
-    const shortsMat = new MeshStandardMaterial({ color: 16777215, map: shortCloth, roughness: 0.82, metalness: 0 });
+    const shortsMat = new MeshStandardMaterial({ color: 16777215, map: shortCloth, roughness: 0.9, metalness: 0, side: DoubleSide });
     const trimMat = new MeshStandardMaterial({ color: team.colors.accent, roughness: 0.55, metalness: 0 });
     const shoes = SHOE_LOOK[player2.id] || { upper: 16052714, sole: 1710618, accent: team.colors.primary };
     const shoeMat = new MeshLambertMaterial({ color: shoes.upper, roughness: 0.38 });
@@ -32332,17 +32352,13 @@ ${shader.fragmentShader}`.replace(
     const hips = new Group();
     hips.position.y = hipY;
     group.add(hips);
-    const seat = new Mesh(sculptShortSeat(H), shortsMat);
-    seat.position.y = -H * 0.012;
-    seat.castShadow = true;
-    hips.add(seat);
     const cord = new Mesh(new TorusGeometry(H * 0.01, H * 28e-4, 6, 10), trimMat);
     cord.rotation.x = Math.PI / 2;
     cord.position.set(0, H * 0.022, H * 0.042);
     hips.add(cord);
-    const waist = new Mesh(new CylinderGeometry(H * 0.058, H * 0.062, H * 0.01, 24), trimMat);
-    waist.scale.set(1, 1, 0.84);
-    waist.position.y = H * 0.034;
+    const waist = new Mesh(new CylinderGeometry(H * 0.052, H * 0.054, H * 8e-3, 24), trimMat);
+    waist.scale.set(1, 1, 0.82);
+    waist.position.y = H * 0.036;
     hips.add(waist);
     const jerseyMap = playerJerseyTexture(team, player2);
     const jerseyMatMapped = new MeshStandardMaterial({
@@ -32457,8 +32473,11 @@ ${shader.fragmentShader}`.replace(
       delt.castShadow = true;
       const elbow = new Group();
       elbow.position.y = -H * 0.168;
-      const forearm = limb(H * 0.022, H * 0.146, skin);
+      const forearm = limb(H * 0.022, H * 0.146, skin, false);
       forearm.position.y = -H * 0.08;
+      const wrist = new Mesh(new CylinderGeometry(H * 0.014, H * 0.017, H * 0.034, 12), skin);
+      wrist.position.y = -H * 0.15;
+      wrist.castShadow = true;
       if (wearSleeve) {
         const armSleeve = new Mesh(new CylinderGeometry(H * 0.03, H * 0.026, H * 0.12, 12), gearMat);
         armSleeve.position.y = -H * 0.07;
@@ -32474,12 +32493,12 @@ ${shader.fragmentShader}`.replace(
         elbow.add(band);
       }
       const hand = makeHand(skin, side, H);
-      hand.scale.setScalar(1.28);
-      hand.position.y = -H * 0.156;
-      hand.rotation.y = side * (Math.PI / 2);
-      hand.rotation.x = 0.16;
-      hand.rotation.z = side * 0.06;
-      elbow.add(forearm, hand);
+      hand.scale.setScalar(1.12);
+      hand.position.y = -H * 0.158;
+      hand.rotation.y = side * 0.72;
+      hand.rotation.x = 0.1;
+      hand.rotation.z = side * 0.08;
+      elbow.add(forearm, wrist, hand);
       shoulder.add(sleeve, delt, upper, jerseySleeve, elbow);
       shoulder.userData.hand = hand;
       shoulder.rotation.z = side * 0.03;
@@ -32491,16 +32510,17 @@ ${shader.fragmentShader}`.replace(
       const hip = new Group();
       hip.position.set(side * H * 0.048, -H * 0.01, 0);
       const thighLen = H * 0.255;
-      const shortLen = thighLen * (0.99 + (player2.num || 0) % 3 * 0.012);
+      const shortLen = H * (0.268 + (player2.num || 0) % 3 * 3e-3);
       const shortLeg = new Mesh(sculptShortLeg(H, shortLen, side), shortsMat);
-      shortLeg.position.set(side * H * 4e-3, -shortLen * 0.46, 0);
+      shortLeg.position.set(side * H * 4e-3, H * 0.042 - shortLen * 0.5, 0);
       shortLeg.castShadow = true;
-      const stripeW = H * (6e-3 + (player2.num || 0) % 4 * 2e-3);
-      const stripe = new Mesh(new BoxGeometry(stripeW, shortLen * 0.78, H * 6e-3), trimMat);
-      stripe.position.set(side * H * 0.05, -shortLen * 0.46, H * 2e-3);
+      const stripeW = H * (32e-4 + (player2.num || 0) % 4 * 1e-3);
+      const stripe = new Mesh(new CylinderGeometry(stripeW, stripeW * 0.85, shortLen * 0.58, 8), trimMat);
+      stripe.scale.set(1, 1, 0.35);
+      stripe.position.set(side * H * 0.058, shortLeg.position.y - H * 0.018, 0);
       if ((player2.num || 0) % 2 === 0) {
         const second = stripe.clone();
-        second.position.x = side * H * 0.044;
+        second.position.x = side * H * 0.05;
         hip.add(second);
       }
       stripe.castShadow = false;
@@ -32726,13 +32746,17 @@ ${shader.fragmentShader}`.replace(
       0.055,
       steel
     );
-    const hanger = new Mesh(new BoxGeometry(2.4, 0.12, 0.12), steel);
-    hanger.position.set(0, 12.05, boardZ + zSign * 0.16);
+    const hanger = new Mesh(new BoxGeometry(2.8, 0.16, 0.16), steel);
+    hanger.position.set(0, 12.12, boardZ + zSign * 0.22);
     hanger.castShadow = true;
-    const hangerDropL = new Mesh(new BoxGeometry(0.1, 1.5, 0.1), steel);
+    const hangerDropL = new Mesh(new BoxGeometry(0.12, 1.7, 0.12), steel);
     const hangerDropR = hangerDropL.clone();
-    hangerDropL.position.set(-1.1, 11.3, boardZ + zSign * 0.16);
-    hangerDropR.position.set(1.1, 11.3, boardZ + zSign * 0.16);
+    hangerDropL.position.set(-1.2, 11.28, boardZ + zSign * 0.22);
+    hangerDropR.position.set(1.2, 11.28, boardZ + zSign * 0.22);
+    const rearYoke = new Mesh(new BoxGeometry(3.4, 0.14, 0.14), darkSteel);
+    rearYoke.position.set(0, 11.55, boardZ + zSign * 0.42);
+    const rearDrop = new Mesh(new BoxGeometry(0.14, 2.1, 0.14), darkSteel);
+    rearDrop.position.set(0, 10.55, boardZ + zSign * 0.42);
     const board = new Mesh(new BoxGeometry(6, 3.5, 0.08), glass);
     board.position.set(0, 10.5, boardZ);
     const frameDepth = 0.16;
@@ -32781,7 +32805,7 @@ ${shader.fragmentShader}`.replace(
     const sidePadR = sidePadL.clone();
     sidePadL.position.set(-3.08, 10.5, boardZ);
     sidePadR.position.set(3.08, 10.5, boardZ);
-    g.add(base, baseCap, baseSkirt, pole, padSleeve, sleeveBand, shotClock, shotFace, arm, armL, armR, brace, braceL, braceR, braceLowL, braceLowR, hanger, hangerDropL, hangerDropR, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
+    g.add(base, baseCap, baseSkirt, pole, padSleeve, sleeveBand, shotClock, shotFace, arm, armL, armR, brace, braceL, braceR, braceLowL, braceLowR, hanger, hangerDropL, hangerDropR, rearYoke, rearDrop, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
     const netPivot = new Group();
     netPivot.position.set(0, 10, rimZ);
     const net = new Group();
@@ -34100,8 +34124,8 @@ ${shader.fragmentShader}`.replace(
         elbowL = -1.42;
         elbowR = -1.38;
       } else if (pose === "guard") {
-        armL = -0.42;
-        armR = -0.38;
+        armL = -0.18;
+        armR = -0.14;
         elbowL = -0.62;
         elbowR = -0.58;
       } else if (pose === "contest") {
@@ -34123,10 +34147,10 @@ ${shader.fragmentShader}`.replace(
           elbowL = release ? -0.18 : -0.72;
           elbowR = release ? -0.16 : -0.68;
         } else {
-          armL = release ? -1.78 : -1.52;
-          armR = release ? -1.82 : -1.56;
-          elbowL = release ? -0.02 : -0.18;
-          elbowR = release ? -0.02 : -0.16;
+          armL = release ? -1.92 : -1.48;
+          armR = release ? -1.96 : -1.52;
+          elbowL = release ? -0.02 : -0.28;
+          elbowR = release ? -0.02 : -0.26;
         }
       } else if (pose === "catch") {
         armL = -1.28;
@@ -34140,10 +34164,10 @@ ${shader.fragmentShader}`.replace(
         const passPush = pose === "pass";
         const passHold = passPush && data.passPhase !== "release";
         const guarding = pose === "guard";
-        data.armL.rotation.y = data.inboundHold ? 0.42 : passHold ? 0.38 : passPush ? 0.08 : guarding ? 0.62 : pose === "catch" ? 0.38 : 0;
-        data.armR.rotation.y = data.inboundHold ? -0.42 : passHold ? -0.38 : passPush ? -0.08 : guarding ? -0.62 : pose === "catch" ? -0.38 : 0;
-        data.armL.rotation.z = data.inboundHold ? 0.62 : passHold ? 0.28 : passPush ? 0.04 : guarding ? 0.92 : pose === "catch" ? 0.22 : -0.03;
-        data.armR.rotation.z = data.inboundHold ? -0.62 : passHold ? -0.28 : passPush ? -0.04 : guarding ? -0.92 : pose === "catch" ? -0.22 : 0.03;
+        data.armL.rotation.y = data.inboundHold ? 0.42 : passHold ? 0.38 : passPush ? 0.08 : guarding ? 0.92 : pose === "catch" ? 0.38 : 0;
+        data.armR.rotation.y = data.inboundHold ? -0.42 : passHold ? -0.38 : passPush ? -0.08 : guarding ? -0.92 : pose === "catch" ? -0.38 : 0;
+        data.armL.rotation.z = data.inboundHold ? 0.62 : passHold ? 0.28 : passPush ? 0.04 : guarding ? 1.28 : pose === "catch" ? 0.22 : -0.03;
+        data.armR.rotation.z = data.inboundHold ? -0.62 : passHold ? -0.28 : passPush ? -0.04 : guarding ? -1.28 : pose === "catch" ? -0.22 : 0.03;
         data.armL.userData.elbow.rotation.x = elbowL;
         data.armR.userData.elbow.rotation.x = elbowR;
       } else {
@@ -34257,11 +34281,11 @@ ${shader.fragmentShader}`.replace(
         const len = Math.hypot(dx, dz) || 1;
         const onBall = man.userData.player.id === ballManId;
         const shooting = man.userData.pose === "shoot" || man.userData.pose === "dunk";
-        const gapWanted = shooting ? 2.6 : onBall ? 2.7 : 2.95;
-        const side = shooting ? 1.7 : onBall ? 1.55 : 1.75;
-        const camStep = livePass ? -1.8 : onBall ? -1.15 : -0.7;
+        const gapWanted = shooting ? 2.8 : onBall ? 3.05 : 3.2;
+        const side = shooting ? 1.85 : onBall ? 1.7 : 1.9;
+        const camStep = livePass ? -1.8 : onBall ? -1.35 : -0.9;
         let nx = MathUtils.clamp(man.position.x + camStep + (onBall ? 0 : -dz / len * side * 0.35), -6.5, 13.2);
-        let nz = man.position.z + Math.sign(hoop - man.position.z || 1) * Math.min(gapWanted, Math.max(2.4, Math.abs(hoop - man.position.z) * 0.46));
+        let nz = man.position.z + Math.sign(hoop - man.position.z || 1) * Math.min(gapWanted, Math.max(2.6, Math.abs(hoop - man.position.z) * 0.5));
         if (livePass && man.userData.player.id === livePass.fromId) {
           nx = MathUtils.clamp(man.position.x - 2.6, -6.5, 13.2);
           nz = man.position.z + Math.sign(hoop - man.position.z || 1) * 3.4;
@@ -34293,15 +34317,15 @@ ${shader.fragmentShader}`.replace(
           held.userData.armL.userData.elbow.rotation.set(0.12, 0, 0);
           held.userData.armR.userData.elbow.rotation.set(0.12, 0, 0);
           if (held.userData.handL) {
-            held.userData.handL.rotation.set(0.16, 1.02, 0.14);
-            held.userData.handR.rotation.set(0.16, -1.02, -0.14);
-            curlHand(held.userData.handL, 0.4);
-            curlHand(held.userData.handR, 0.4);
+            held.userData.handL.rotation.set(0.1, 0.72, 0.08);
+            held.userData.handR.rotation.set(0.1, -0.72, -0.08);
+            curlHand(held.userData.handL, 0.16);
+            curlHand(held.userData.handR, 0.16);
             (_b = held.userData.handL.userData.fingers) == null ? void 0 : _b.forEach((finger, i) => {
-              finger.rotation.z = (i - 1.5) * -0.04;
+              finger.rotation.z = (i - 1.5) * -0.22;
             });
             (_c = held.userData.handR.userData.fingers) == null ? void 0 : _c.forEach((finger, i) => {
-              finger.rotation.z = (i - 1.5) * -0.04;
+              finger.rotation.z = (i - 1.5) * -0.22;
             });
           }
         }
@@ -34606,16 +34630,16 @@ ${shader.fragmentShader}`.replace(
         ball.rotation.z += dt * 2.4;
         updateCrowd(dt, t);
         if (netShake > 0) {
-          netShake = Math.max(0, netShake - dt * 0.32);
-          const amp = Math.min(1, netShake / 4.4);
-          const wave = Math.sin(animTime * 16) * amp;
+          netShake = Math.max(0, netShake - dt * 0.22);
+          const amp = Math.min(1, netShake / 5.2);
+          const wave = Math.sin(animTime * 18) * amp;
           for (const hoop of [hoopPos, hoopNeg]) {
             if (!((_y2 = hoop == null ? void 0 : hoop.userData) == null ? void 0 : _y2.net)) continue;
-            hoop.userData.net.rotation.z = wave * 1.25;
-            hoop.userData.net.rotation.x = wave * 0.9;
-            hoop.userData.net.position.y = 10 - Math.abs(wave) * 0.55;
-            hoop.userData.net.position.x = wave * 0.48;
-            hoop.userData.net.scale.set(1 + Math.abs(wave) * 0.8, 1 + Math.abs(wave) * 0.28, 1 + Math.abs(wave) * 0.8);
+            hoop.userData.net.rotation.z = wave * 1.85;
+            hoop.userData.net.rotation.x = wave * 1.4;
+            hoop.userData.net.position.y = 10 - Math.abs(wave) * 0.9;
+            hoop.userData.net.position.x = wave * 0.78;
+            hoop.userData.net.scale.set(1 + Math.abs(wave) * 1.15, 1 + Math.abs(wave) * 0.48, 1 + Math.abs(wave) * 1.15);
           }
         } else {
           for (const hoop of [hoopPos, hoopNeg]) {
@@ -34631,15 +34655,15 @@ ${shader.fragmentShader}`.replace(
         for (const fig of figures.values()) animateLimbs(fig, 0, animTime);
         ball.scale.setScalar(makeShown && animTime < netHoldUntil ? 1.95 : livePass ? 1.15 : 1);
         if (netShake > 0) {
-          const amp = Math.min(1, netShake / 4.4);
-          const wave = Math.sin(animTime * 16) * amp;
+          const amp = Math.min(1, netShake / 5.2);
+          const wave = Math.sin(animTime * 18) * amp;
           for (const hoop of [hoopPos, hoopNeg]) {
             if (!((_A = hoop == null ? void 0 : hoop.userData) == null ? void 0 : _A.net)) continue;
-            hoop.userData.net.rotation.z = wave * 1.25;
-            hoop.userData.net.rotation.x = wave * 0.9;
-            hoop.userData.net.position.y = 10 - Math.abs(wave) * 0.55;
-            hoop.userData.net.position.x = wave * 0.48;
-            hoop.userData.net.scale.set(1 + Math.abs(wave) * 0.8, 1 + Math.abs(wave) * 0.28, 1 + Math.abs(wave) * 0.8);
+            hoop.userData.net.rotation.z = wave * 1.85;
+            hoop.userData.net.rotation.x = wave * 1.4;
+            hoop.userData.net.position.y = 10 - Math.abs(wave) * 0.9;
+            hoop.userData.net.position.x = wave * 0.78;
+            hoop.userData.net.scale.set(1 + Math.abs(wave) * 1.15, 1 + Math.abs(wave) * 0.48, 1 + Math.abs(wave) * 1.15);
           }
         }
         applyCamera(0);
@@ -35124,9 +35148,9 @@ ${shader.fragmentShader}`.replace(
       if (inRim && (inside || crossed)) {
         makeShown = true;
         rimReached = true;
-        netShake = 4.4;
+        netShake = 5.2;
         netHoldSign = sign;
-        if (!netHoldUntil || animTime > netHoldUntil) netHoldUntil = animTime + 2.8;
+        if (!netHoldUntil || animTime > netHoldUntil) netHoldUntil = animTime + 3.4;
       }
       rimPrevY = y;
     }
@@ -36949,15 +36973,15 @@ ${shader.fragmentShader}`.replace(
           fig.userData.armL.userData.elbow.rotation.set(0.12, 0, 0);
           fig.userData.armR.userData.elbow.rotation.set(0.12, 0, 0);
           if (fig.userData.handL) {
-            fig.userData.handL.rotation.set(0.16, 1.02, 0.14);
-            fig.userData.handR.rotation.set(0.16, -1.02, -0.14);
-            curlHand(fig.userData.handL, 0.4);
-            curlHand(fig.userData.handR, 0.4);
+            fig.userData.handL.rotation.set(0.1, 0.72, 0.08);
+            fig.userData.handR.rotation.set(0.1, -0.72, -0.08);
+            curlHand(fig.userData.handL, 0.16);
+            curlHand(fig.userData.handR, 0.16);
             (_a = fig.userData.handL.userData.fingers) == null ? void 0 : _a.forEach((finger, i) => {
-              finger.rotation.z = (i - 1.5) * -0.04;
+              finger.rotation.z = (i - 1.5) * -0.22;
             });
             (_b = fig.userData.handR.userData.fingers) == null ? void 0 : _b.forEach((finger, i) => {
-              finger.rotation.z = (i - 1.5) * -0.04;
+              finger.rotation.z = (i - 1.5) * -0.22;
             });
           }
         }
