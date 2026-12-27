@@ -85,7 +85,7 @@ function faceTexture(skinHex, hairHex, irisHex, hairStyle = "short") {
   }
   // The face is projected onto the front of the head, so it is painted in the center of the canvas.
   const cx = 256;
-  const eyeY = 226;
+  const eyeY = 198;
   const shade = (x, y, rx, ry, color) => {
     const grad = g.createRadialGradient(x, y, 1, x, y, Math.max(rx, ry));
     grad.addColorStop(0, color);
@@ -140,8 +140,8 @@ function faceTexture(skinHex, hairHex, irisHex, hairStyle = "short") {
       const x = cx + side * (16 + u * 86);
       const arch = Math.sin(u * Math.PI) * 10;
       const y = 188 - arch + (u > 0.72 ? (u - 0.72) * 18 : 0);
-      g.globalAlpha = 0.28 + (i % 4) * 0.12;
-      g.lineWidth = 1.15 + (i % 3) * 0.25;
+      g.globalAlpha = 0.18 + (i % 4) * 0.08;
+      g.lineWidth = 0.9 + (i % 3) * 0.18;
       g.beginPath();
       g.moveTo(x, y + 4);
       g.quadraticCurveTo(x + side * 1.5, y - 1, x + side * (5 + (i % 3)), y - 2);
@@ -149,66 +149,37 @@ function faceTexture(skinHex, hairHex, irisHex, hairStyle = "short") {
     }
   }
   g.globalAlpha = 1;
-  const paintEye = (x, side) => {
-    shade(x, eyeY + 4, 40, 20, "rgba(36, 18, 12, 0.42)");
-    shade(x, eyeY - 14, 34, 12, "rgba(255, 230, 214, 0.18)");
-    // An open eye with a lid, sclera, iris, and pupil. A blank socket reads as a doll.
-    g.save();
+  // Painted eyes carry the close view. Beads on a smooth ball read as a doll.
+  for (const side of [-1, 1]) {
+    const ex = cx + side * 54;
+    shade(ex, eyeY + 2, 28, 14, "rgba(36, 18, 12, 0.42)");
+    g.fillStyle = "#f3eee6";
     g.beginPath();
-    g.moveTo(x - 28, eyeY + 1);
-    g.quadraticCurveTo(x - 8, eyeY - 13, x + 26, eyeY - 1);
-    g.quadraticCurveTo(x + 8, eyeY + 12, x - 28, eyeY + 1);
-    g.closePath();
-    g.clip();
-    const sclera = g.createLinearGradient(x, eyeY - 12, x, eyeY + 12);
-    sclera.addColorStop(0, "#d9d2c8");
-    sclera.addColorStop(0.45, "#f3eee6");
-    sclera.addColorStop(1, "#cfc6bc");
-    g.fillStyle = sclera;
-    g.fillRect(x - 32, eyeY - 16, 64, 32);
-    const irisGrad = g.createRadialGradient(x + side * 1.2, eyeY, 1, x + side * 1.2, eyeY, 11);
-    irisGrad.addColorStop(0, `#${iris.clone().offsetHSL(0, 0.05, 0.08).getHexString()}`);
-    irisGrad.addColorStop(0.62, `#${iris.getHexString()}`);
-    irisGrad.addColorStop(1, "#120c08");
-    g.fillStyle = irisGrad;
-    g.beginPath();
-    g.arc(x + side * 1.2, eyeY + 0.4, 10.2, 0, Math.PI * 2);
+    g.ellipse(ex, eyeY, 12.5, 5.4, side * 0.08, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = "#0a0706";
+    g.fillStyle = `#${iris.getHexString()}`;
     g.beginPath();
-    g.arc(x + side * 1.2, eyeY + 0.4, 4.4, 0, Math.PI * 2);
+    g.ellipse(ex, eyeY + 0.3, 6.2, 6.2, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#120e0c";
+    g.beginPath();
+    g.ellipse(ex, eyeY + 0.4, 3.2, 3.4, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = "rgba(255,255,255,0.9)";
     g.beginPath();
-    g.arc(x + side * 1.2 - 3.2, eyeY - 2.6, 1.8, 0, Math.PI * 2);
+    g.ellipse(ex - 2.4, eyeY - 1.8, 1.6, 1.2, 0, 0, Math.PI * 2);
     g.fill();
-    g.restore();
-    g.strokeStyle = "rgba(32, 16, 12, 0.92)";
-    g.lineWidth = 2.6;
+    g.strokeStyle = "rgba(42, 24, 16, 0.92)";
+    g.lineWidth = 2.4;
     g.beginPath();
-    g.moveTo(x - 28, eyeY + 1);
-    g.quadraticCurveTo(x - 6, eyeY - 14, x + 27, eyeY - 1);
+    g.ellipse(ex, eyeY - 0.6, 16, 8, 0, Math.PI * 1.05, Math.PI * 1.95);
     g.stroke();
-    g.strokeStyle = "rgba(70, 36, 28, 0.7)";
-    g.lineWidth = 1.3;
+    g.strokeStyle = "rgba(70, 40, 28, 0.55)";
+    g.lineWidth = 1.5;
     g.beginPath();
-    g.moveTo(x - 26, eyeY + 2);
-    g.quadraticCurveTo(x, eyeY + 12, x + 24, eyeY + 1);
+    g.ellipse(ex, eyeY + 1.6, 15, 7, 0, 0.15, Math.PI - 0.15);
     g.stroke();
-    g.strokeStyle = "rgba(18, 10, 8, 0.75)";
-    g.lineWidth = 0.8;
-    for (let i = 0; i < 11; i++) {
-      const u = i / 10;
-      const lx = x - 24 + u * 48;
-      const ly = eyeY - 8 - Math.sin(u * Math.PI) * 5;
-      g.beginPath();
-      g.moveTo(lx, ly);
-      g.lineTo(lx + side * 0.4, ly - 3.2);
-      g.stroke();
-    }
-  };
-  paintEye(cx - 56, -1);
-  paintEye(cx + 56, 1);
+  }
   // Nose bridge, tip, and nostrils stay painted on the sculpted nose.
   shade(cx, 248, 8, 42, "rgba(255, 232, 214, 0.34)");
   shade(cx - 14, 286, 12, 28, "rgba(70, 36, 26, 0.32)");
@@ -219,35 +190,21 @@ function faceTexture(skinHex, hairHex, irisHex, hairStyle = "short") {
   g.ellipse(cx - 11, 312, 6.5, 3.6, -0.3, 0, Math.PI * 2);
   g.ellipse(cx + 11, 312, 6.5, 3.6, 0.3, 0, Math.PI * 2);
   g.fill();
-  const lip = skin.clone().lerp(new THREE.Color(0x8a4038), 0.48);
-  const lipDark = lip.clone().offsetHSL(0, 0.04, -0.1);
-  const lipLight = lip.clone().offsetHSL(0, -0.02, 0.08);
   shade(cx, 338, 28, 10, "rgba(70, 36, 26, 0.16)");
+  const lip = skin.clone().lerp(new THREE.Color(0x7a3a34), 0.55);
   g.fillStyle = `#${lip.getHexString()}`;
   g.beginPath();
-  g.moveTo(cx - 40, 352);
-  g.quadraticCurveTo(cx - 18, 340, cx - 6, 346);
-  g.quadraticCurveTo(cx, 340, cx + 6, 346);
-  g.quadraticCurveTo(cx + 18, 340, cx + 40, 352);
-  g.quadraticCurveTo(cx, 358, cx - 40, 352);
+  g.ellipse(cx, 352, 32, 8, 0, 0, Math.PI * 2);
   g.fill();
-  g.fillStyle = `#${lipDark.getHexString()}`;
+  g.fillStyle = `#${lip.clone().offsetHSL(0, 0.02, -0.06).getHexString()}`;
   g.beginPath();
-  g.moveTo(cx - 38, 353);
-  g.quadraticCurveTo(cx, 374, cx + 38, 353);
-  g.quadraticCurveTo(cx, 362, cx - 38, 353);
+  g.ellipse(cx, 363, 30, 9, 0, 0, Math.PI * 2);
   g.fill();
-  g.fillStyle = `#${lipLight.getHexString()}`;
-  g.globalAlpha = 0.35;
+  g.strokeStyle = "rgba(58, 28, 24, 0.8)";
+  g.lineWidth = 1.6;
   g.beginPath();
-  g.ellipse(cx, 362, 16, 4, 0, 0, Math.PI * 2);
-  g.fill();
-  g.globalAlpha = 1;
-  g.strokeStyle = "rgba(48, 20, 16, 0.9)";
-  g.lineWidth = 1.8;
-  g.beginPath();
-  g.moveTo(cx - 36, 353);
-  g.quadraticCurveTo(cx, 357, cx + 36, 353);
+  g.moveTo(cx - 26, 357);
+  g.quadraticCurveTo(cx, 360, cx + 26, 357);
   g.stroke();
   shade(cx, 392, 24, 10, "rgba(48, 26, 18, 0.12)");
   if (hairStyle === "beard") {
@@ -587,10 +544,10 @@ function playerJerseyTexture(team, player) {
   const panelColor = kit % 2 ? team.colors.accent : team.colors.secondary;
   g.fillStyle = panelColor;
   if (kit === 0) {
-    g.fillRect(0, 0, 46, 256);
-    g.fillRect(210, 0, 46, 256);
-    g.fillRect(256, 0, 46, 256);
-    g.fillRect(466, 0, 46, 256);
+    g.fillRect(0, 0, 62, 256);
+    g.fillRect(194, 0, 62, 256);
+    g.fillRect(256, 0, 62, 256);
+    g.fillRect(450, 0, 62, 256);
   } else if (kit === 1) {
     g.fillRect(0, 48, 512, 28);
     g.fillStyle = team.colors.secondary;
@@ -603,7 +560,7 @@ function playerJerseyTexture(team, player) {
     g.fillStyle = team.colors.accent;
     g.fillRect(0, 168, 512, 22);
   } else if (kit === 3) {
-    for (let x = 0; x < 512; x += 28) g.fillRect(x, 0, 10, 256);
+    for (let x = 0; x < 512; x += 36) g.fillRect(x, 0, 16, 256);
   } else if (kit === 4) {
     g.beginPath();
     g.moveTo(0, 40);
@@ -683,12 +640,12 @@ function jerseyDecal(team, player, back) {
   g.textBaseline = "middle";
   g.lineJoin = "round";
   const label = back ? player.short.toUpperCase() : (team.jerseyFront || team.name).toUpperCase();
-  g.font = back ? "800 64px sans-serif" : "800 58px sans-serif";
-  g.lineWidth = 7;
+  g.font = back ? "800 42px sans-serif" : "800 36px sans-serif";
+  g.lineWidth = 5;
   g.strokeStyle = team.colors.secondary;
   g.fillStyle = team.colors.ink;
-  g.strokeText(label, 128, 48, 236);
-  g.fillText(label, 128, 48, 236);
+  g.strokeText(label, 128, 42, 228);
+  g.fillText(label, 128, 42, 228);
   g.font = "800 176px sans-serif";
   g.lineWidth = 12;
   const num = String(player.num);
@@ -704,22 +661,22 @@ function makeHand(material, side, H) {
   const hand = new THREE.Group();
   // A palm is wider than it is thick, with a heel and a thumb pad. Block fingers read as a doll.
   const palm = mergedMesh([
-    placePart(new THREE.SphereGeometry(H * 0.028, 16, 12), 0, -H * 0.012, 0, 1.55, 0.72, 0.42),
-    placePart(new THREE.SphereGeometry(H * 0.02, 12, 8), 0, H * 0.012, -H * 0.002, 1.35, 0.7, 0.4),
-    placePart(new THREE.SphereGeometry(H * 0.016, 12, 8), side * H * 0.02, -H * 0.004, H * 0.004, 1.05, 0.7, 0.55),
-    placePart(new THREE.SphereGeometry(H * 0.015, 10, 8), -side * H * 0.016, -H * 0.006, 0, 0.9, 0.62, 0.42),
+    placePart(new THREE.SphereGeometry(H * 0.024, 16, 12), 0, -H * 0.008, 0, 1.42, 0.92, 0.42),
+    placePart(new THREE.SphereGeometry(H * 0.016, 12, 8), 0, H * 0.014, -H * 0.002, 1.22, 0.78, 0.38),
+    placePart(new THREE.SphereGeometry(H * 0.012, 12, 8), side * H * 0.016, -H * 0.002, H * 0.002, 1.05, 0.7, 0.46),
+    placePart(new THREE.SphereGeometry(H * 0.011, 10, 8), -side * H * 0.013, -H * 0.004, 0, 0.92, 0.62, 0.36),
   ], material);
   hand.add(palm);
-  const lengths = [0.05, 0.056, 0.052, 0.042];
-  const spreads = [-0.02, -0.006, 0.007, 0.02];
+    const lengths = [0.062, 0.072, 0.066, 0.052];
+    const spreads = [-0.024, -0.008, 0.008, 0.024];
   const nailMat = new THREE.MeshStandardMaterial({ color: 0xe8cbb8, roughness: 0.38, metalness: 0 });
   const fingers = [];
   for (let i = 0; i < 4; i++) {
     const finger = new THREE.Group();
     const len = H * lengths[i];
-    const thick = H * (i === 3 ? 0.0076 : 0.0084);
+    const thick = H * (i === 3 ? 0.0078 : 0.0086);
     finger.position.set(spreads[i] * H, -H * 0.03, H * 0.004);
-    finger.rotation.z = (i - 1.5) * -0.035;
+    finger.rotation.z = (i - 1.5) * -0.08;
     const knuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 1.15, 10, 8), material);
     knuckle.scale.set(1.02, 0.78, 0.82);
     const prox = new THREE.Mesh(new THREE.CapsuleGeometry(thick * 0.92, len * 0.28, 4, 10), material);
@@ -752,17 +709,17 @@ function makeHand(material, side, H) {
     fingers.push(finger);
   }
   const thumb = new THREE.Group();
-  thumb.position.set(side * H * 0.022, -H * 0.004, H * 0.006);
-  thumb.rotation.z = side * 0.85;
+  thumb.position.set(side * H * 0.022, -H * 0.002, H * 0.005);
+  thumb.rotation.z = side * 0.95;
   thumb.rotation.x = 0.22;
-  const thumbBase = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.009, H * 0.022, 3, 8), material);
-  thumbBase.position.y = -H * 0.016;
-  const thumbJoint = new THREE.Mesh(new THREE.SphereGeometry(H * 0.01, 8, 6), material);
-  thumbJoint.position.y = -H * 0.032;
-  const thumbTip = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.0072, H * 0.016, 3, 8), material);
-  thumbTip.position.set(side * H * 0.002, -H * 0.044, H * 0.004);
+  const thumbBase = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.011, H * 0.026, 3, 8), material);
+  thumbBase.position.y = -H * 0.018;
+  const thumbJoint = new THREE.Mesh(new THREE.SphereGeometry(H * 0.012, 8, 6), material);
+  thumbJoint.position.y = -H * 0.036;
+  const thumbTip = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.009, H * 0.02, 3, 8), material);
+  thumbTip.position.set(side * H * 0.002, -H * 0.05, H * 0.004);
   thumbTip.rotation.x = 0.35;
-  const thumbPad = new THREE.Mesh(new THREE.SphereGeometry(H * 0.0085, 8, 6), material);
+  const thumbPad = new THREE.Mesh(new THREE.SphereGeometry(H * 0.01, 8, 6), material);
   thumbPad.scale.set(1, 0.7, 0.75);
   thumbPad.position.set(side * H * 0.002, -H * 0.054, H * 0.008);
   thumb.add(thumbBase, thumbJoint, thumbTip, thumbPad);
@@ -771,7 +728,7 @@ function makeHand(material, side, H) {
   hand.userData.thumb = thumb;
   hand.userData.side = side;
   // The ball meets the finger pads. A point behind the palm leaves a gap.
-  hand.userData.palm = new THREE.Vector3(0, -H * 0.038, H * 0.04);
+  hand.userData.palm = new THREE.Vector3(0, -H * 0.046, H * 0.04);
   return hand;
 }
 
@@ -830,11 +787,11 @@ function ballTexture() {
 }
 
 const SHOOT_FORM = {
-  stockton: { armL: -1.72, armR: -2.05, elbowL: -0.92, elbowR: -0.48, jump: 0.42 },
-  jordan: { armL: -2.78, armR: -3.12, elbowL: -0.08, elbowR: -0.02, jump: 2.35 },
+  stockton: { armL: -1.15, armR: -1.95, elbowL: -1.35, elbowR: -0.42, jump: 0.22 },
+  jordan: { armL: -2.55, armR: -3.28, elbowL: -0.42, elbowR: -0.02, jump: 2.45 },
   pippen: { armL: -2.48, armR: -2.86, elbowL: -0.22, elbowR: -0.06, jump: 1.62 },
   malone: { armL: -1.62, armR: -1.92, elbowL: -0.98, elbowR: -0.58, jump: 0.36 },
-  olajuwon: { armL: -2.05, armR: -1.68, elbowL: -0.28, elbowR: -0.82, jump: 0.7 },
+  olajuwon: { armL: -2.35, armR: -1.35, elbowL: -0.12, elbowR: -1.05, jump: 0.85 },
   thomas: { armL: -1.78, armR: -2.22, elbowL: -0.88, elbowR: -0.28, jump: 0.58 },
   drexler: { armL: -2.58, armR: -2.96, elbowL: -0.14, elbowR: -0.04, jump: 1.88 },
   wilkins: { armL: -2.68, armR: -3.04, elbowL: -0.1, elbowR: -0.02, jump: 2.05 },
@@ -844,7 +801,7 @@ const SHOOT_FORM = {
   wade: { armL: -2.46, armR: -2.84, elbowL: -0.18, elbowR: -0.06, jump: 1.7 },
   lebron: { armL: -2.18, armR: -2.64, elbowL: -0.34, elbowR: -0.1, jump: 1.42 },
   durant: { armL: -2.92, armR: -3.18, elbowL: -0.04, elbowR: -0.01, jump: 1.12 },
-  jokic: { armL: -1.42, armR: -1.78, elbowL: -1.12, elbowR: -0.72, jump: 0.18 },
+  jokic: { armL: -0.95, armR: -1.72, elbowL: -1.42, elbowR: -0.62, jump: 0.08 },
   paul: { armL: -1.82, armR: -2.18, elbowL: -0.78, elbowR: -0.32, jump: 0.5 },
   harden: { armL: -2.02, armR: -2.42, elbowL: -0.52, elbowR: -0.2, jump: 0.68 },
   leonard: { armL: -2.28, armR: -2.7, elbowL: -0.24, elbowR: -0.08, jump: 1.05 },
@@ -906,6 +863,10 @@ const GEAR_LOOK = {
   jordan: { wrist: true, sleeve: false },
   pippen: { wrist: true, sleeve: false },
   stockton: { wrist: true, sleeve: false },
+  malone: { wrist: true, sleeve: false },
+  olajuwon: { wrist: false, sleeve: true },
+  thomas: { wrist: true, sleeve: false },
+  jokic: { wrist: false, sleeve: true },
   curry: { wrist: false, sleeve: true },
   wade: { wrist: true, sleeve: true },
   lebron: { wrist: true, sleeve: true },
@@ -914,13 +875,14 @@ const GEAR_LOOK = {
   paul: { wrist: true, sleeve: false },
   leonard: { wrist: false, sleeve: true },
   giannis: { wrist: true, sleeve: false },
+  barkley: { wrist: true, sleeve: false },
 };
 
 const CLOTH_LOOK = {
-  jordan: { headband: false, tights: false, knee: false, undershirt: false },
+  jordan: { headband: false, tights: false, knee: true, undershirt: false },
   pippen: { headband: true, tights: false, knee: false, undershirt: false },
   stockton: { headband: false, tights: true, knee: false, undershirt: true },
-  malone: { headband: false, tights: false, knee: true, undershirt: false },
+  malone: { headband: true, tights: false, knee: true, undershirt: false },
   olajuwon: { headband: true, tights: false, knee: false, undershirt: false },
   thomas: { headband: false, tights: false, knee: false, undershirt: true },
   curry: { headband: false, tights: true, knee: false, undershirt: false },
@@ -1050,7 +1012,7 @@ function addHair(hips, player, headR, H) {
     depthWrite: true,
   });
   const root = new THREE.Group();
-  root.position.set(0, H * 0.304, 0);
+  root.position.set(0, H * 0.332, 0);
   root.scale.set(1.02, 1.04, 1.02);
   const scalpMat = mat.clone();
   scalpMat.map = mat.map;
@@ -1263,20 +1225,20 @@ function sculptJersey(H) {
     let rx;
     let rz;
     if (t < 0.18) {
-      rx = H * 0.066;
-      rz = H * 0.048;
+      rx = H * 0.05;
+      rz = H * 0.038;
     } else if (t < 0.48) {
       const u = (t - 0.18) / 0.3;
-      rx = H * (0.066 + u * 0.016);
-      rz = H * (0.048 + u * 0.012);
+      rx = H * (0.05 + u * 0.014);
+      rz = H * (0.038 + u * 0.01);
     } else if (t < 0.78) {
       const u = (t - 0.48) / 0.3;
-      rx = H * (0.082 + u * 0.02);
-      rz = H * (0.06 + u * 0.01);
+      rx = H * (0.064 + u * 0.02);
+      rz = H * (0.048 + u * 0.008);
     } else {
       const u = (t - 0.78) / 0.22;
-      rx = H * (0.09 - u * 0.024);
-      rz = H * (0.064 - u * 0.014);
+      rx = H * (0.098 - u * 0.016);
+      rz = H * (0.058 - u * 0.01);
     }
     const x = pos.getX(i);
     const z = pos.getZ(i);
@@ -1360,81 +1322,75 @@ function sculptShoe(H, upper, sole, accent) {
 }
 
 function sculptNose(headR, material) {
-  // A bridge, a tip, and two nostril wings. A painted smear reads as a doll nose.
+  // A bridge, a rounded tip, and nostril wings. A block on the face reads as a doll.
   return mergedMesh([
-    placePart(new THREE.CylinderGeometry(headR * 0.028, headR * 0.048, headR * 0.32, 10), 0, headR * 0.05, headR * 0.04, 0.7, 1, 0.62, 0.2, 0, 0),
-    placePart(new THREE.SphereGeometry(headR * 0.055, 12, 8), 0, -headR * 0.13, headR * 0.11, 0.92, 0.7, 0.9),
-    placePart(new THREE.SphereGeometry(headR * 0.028, 8, 6), -headR * 0.042, -headR * 0.15, headR * 0.07, 1.05, 0.64, 0.78),
-    placePart(new THREE.SphereGeometry(headR * 0.028, 8, 6), headR * 0.042, -headR * 0.15, headR * 0.07, 1.05, 0.64, 0.78),
+    placePart(new THREE.SphereGeometry(headR * 0.045, 16, 12), 0, headR * 0.08, headR * 0.02, 0.42, 2.8, 0.7),
+    placePart(new THREE.SphereGeometry(headR * 0.07, 16, 12), 0, -headR * 0.16, headR * 0.16, 0.72, 0.62, 1.05),
+    placePart(new THREE.SphereGeometry(headR * 0.038, 12, 8), -headR * 0.055, -headR * 0.2, headR * 0.1, 1.05, 0.5, 0.7),
+    placePart(new THREE.SphereGeometry(headR * 0.038, 12, 8), headR * 0.055, -headR * 0.2, headR * 0.1, 1.05, 0.5, 0.7),
   ], material);
 }
 
 function addEyesAndMouth(face, headR, skinMat, irisHex, lipHex, hairHex) {
-  // Warm sclera and an almond opening. A bead or a bright white oval reads as a toy.
-  const white = new THREE.MeshStandardMaterial({ color: 0xd8d0c6, roughness: 0.28, metalness: 0 });
-  const irisMat = new THREE.MeshStandardMaterial({ color: irisHex, roughness: 0.18, metalness: 0.02 });
+  // Eyes, lids, and a mouth sit on the front of the skull. Tiny beads read as a doll.
+  const white = new THREE.MeshStandardMaterial({ color: 0xe7e1d8, roughness: 0.32, metalness: 0 });
+  const irisMat = new THREE.MeshStandardMaterial({ color: irisHex, roughness: 0.22, metalness: 0.02 });
   const pupilMat = new THREE.MeshBasicMaterial({ color: 0x090706 });
   const glintMat = new THREE.MeshBasicMaterial({ color: 0xf7f4ee });
-  const lipColor = new THREE.Color(lipHex).offsetHSL(0.0, 0.1, -0.04);
-  const lipMat = new THREE.MeshStandardMaterial({ color: lipColor, roughness: 0.36, metalness: 0 });
+  const lipColor = new THREE.Color(lipHex).offsetHSL(0.0, 0.08, -0.02);
+  const lipMat = new THREE.MeshStandardMaterial({ color: lipColor, roughness: 0.4, metalness: 0 });
   const lineMat = new THREE.MeshLambertMaterial({ color: 0x3a1c18 });
-  const socketMat = new THREE.MeshLambertMaterial({ color: new THREE.Color(lipHex).offsetHSL(0, -0.04, -0.16) });
+  const socketMat = new THREE.MeshLambertMaterial({ color: new THREE.Color(lipHex).offsetHSL(0, -0.04, -0.18) });
   const lashMat = new THREE.MeshLambertMaterial({ color: 0x1a120e });
   for (const side of [-1, 1]) {
     const eye = new THREE.Group();
-    // The eye sits in the socket, under the brow. A bead on the cheek reads as a doll.
-    // Sit the eye in the socket. A ball stuck on the cheek reads as a doll.
-    eye.position.set(side * headR * 0.23, headR * 0.045, headR * 0.9);
-    eye.rotation.y = side * -0.08;
-    const socket = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.062, 12, 8), socketMat);
-    socket.scale.set(1.15, 0.55, 0.26);
-    socket.position.z = -headR * 0.02;
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.038, 18, 14), white);
-    ball.scale.set(1.28, 0.72, 0.48);
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.022, 14, 10), irisMat);
-    iris.position.z = headR * 0.024;
-    iris.scale.set(1.02, 1.02, 0.4);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.012, 10, 8), pupilMat);
-    pupil.position.z = headR * 0.032;
-    const glint = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.004, 6, 4), glintMat);
-    glint.position.set(-headR * 0.006, headR * 0.006, headR * 0.03);
-    const lid = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.05, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), skinMat);
-    lid.scale.set(1.18, 0.42, 0.4);
-    lid.rotation.x = -0.55;
-    lid.position.set(0, headR * 0.016, headR * 0.002);
-    const crease = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.04, 8, 6), socketMat);
-    crease.scale.set(1.3, 0.1, 0.16);
-    crease.position.set(0, headR * 0.03, headR * 0.008);
-    const lowerLid = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.04, 10, 8, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.3), skinMat);
-    lowerLid.scale.set(1.12, 0.34, 0.4);
-    lowerLid.position.set(0, -headR * 0.012, headR * 0.006);
-    const lash = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.038, 8, 6), lashMat);
-    lash.scale.set(1.28, 0.06, 0.1);
-    lash.position.set(0, headR * 0.016, headR * 0.018);
-    eye.add(socket, ball, iris, pupil, glint, lid, lowerLid, crease, lash);
+    eye.position.set(side * headR * 0.27, headR * 0.07, headR * 0.88);
+    eye.rotation.y = side * -0.12;
+    const socket = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.1, 12, 8), socketMat);
+    socket.scale.set(1.35, 0.42, 0.2);
+    socket.position.z = -headR * 0.03;
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.052, 18, 14), white);
+    ball.scale.set(1.42, 0.68, 0.48);
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.034, 14, 10), irisMat);
+    iris.position.z = headR * 0.022;
+    iris.scale.set(1.05, 1.05, 0.42);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.016, 10, 8), pupilMat);
+    pupil.position.z = headR * 0.03;
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.006, 6, 4), glintMat);
+    glint.position.set(-headR * 0.008, headR * 0.008, headR * 0.036);
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.058, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), skinMat);
+    lid.scale.set(1.38, 0.5, 0.4);
+    lid.rotation.x = -0.22;
+    lid.position.set(0, headR * 0.02, headR * 0.004);
+    const lowerLid = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.056, 10, 8, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.28), skinMat);
+    lowerLid.scale.set(1.34, 0.28, 0.32);
+    lowerLid.position.set(0, -headR * 0.016, headR * 0.002);
+    const lash = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.056, 8, 6), lashMat);
+    lash.scale.set(1.45, 0.045, 0.07);
+    lash.position.set(0, headR * 0.024, headR * 0.02);
+    eye.add(socket, ball, iris, pupil, glint, lid, lowerLid, lash);
     face.add(eye);
     const browMat = new THREE.MeshLambertMaterial({ color: new THREE.Color(hairHex || 0x1a120c).offsetHSL(0, -0.02, -0.06) });
-    const brow = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.052, 10, 6), browMat);
-    brow.scale.set(1.85, 0.18, 0.24);
-    brow.position.set(side * headR * 0.24, headR * 0.128, headR * 0.86);
-    brow.rotation.z = side * -0.12;
+    const brow = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.05, 10, 6), browMat);
+    brow.scale.set(1.7, 0.22, 0.28);
+    brow.position.set(side * headR * 0.28, headR * 0.145, headR * 0.9);
+    brow.rotation.z = side * -0.18;
     face.add(brow);
   }
-  // Lips and a mouth line stay readable in a close view.
-  const upper = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.13, 16, 10), lipMat);
-  upper.scale.set(2.05, 0.5, 0.42);
-  upper.position.set(0, -headR * 0.3, headR * 0.98);
-  const lower = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.12, 16, 10), lipMat);
-  lower.scale.set(1.95, 0.55, 0.4);
-  lower.position.set(0, -headR * 0.36, headR * 0.96);
-  const mouth = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.1, 12, 6), lineMat);
-  mouth.scale.set(2.05, 0.22, 0.16);
-  mouth.position.set(0, -headR * 0.332, headR * 1.02);
+  const upper = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.09, 16, 10), lipMat);
+  upper.scale.set(1.85, 0.28, 0.34);
+  upper.position.set(0, -headR * 0.4, headR * 0.9);
+  const lower = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.07, 16, 10), lipMat);
+  lower.scale.set(1.7, 0.3, 0.32);
+  lower.position.set(0, -headR * 0.445, headR * 0.88);
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.05, 12, 6), lineMat);
+  mouth.scale.set(1.7, 0.08, 0.08);
+  mouth.position.set(0, -headR * 0.422, headR * 0.94);
   face.add(upper, lower, mouth);
 }
 
 function sculptHead(radius) {
-  const geo = new THREE.SphereGeometry(radius, 48, 36);
+  const geo = new THREE.SphereGeometry(radius, 72, 56);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
@@ -1442,66 +1398,56 @@ function sculptHead(radius) {
     let z = pos.getZ(i);
     const ny = y / radius;
     const nx = x / radius;
-    // A skull is taller than it is wide, with a jaw and a round chin. A ball reads as a doll.
+    // An adult head is a little taller than it is wide, with a flatter face. A ball or an egg reads as a doll.
     x *= 0.86;
-    z *= 0.94;
+    z *= 0.92;
     y *= 1.16;
-    if (ny > 0.42) {
-      const crown = Math.min(1, (ny - 0.42) / 0.58);
-      x *= 1 - crown * 0.04;
-      y -= crown * radius * 0.04;
-      z *= 1 - crown * 0.03;
+    if (z > radius * 0.5) z = radius * 0.5 + (z - radius * 0.5) * 0.62;
+    if (ny > 0.52) {
+      const crown = Math.min(1, (ny - 0.52) / 0.48);
+      x *= 1 - crown * 0.06;
+      z *= 1 - crown * 0.04;
     }
-    if (ny > 0.16 && ny < 0.4 && Math.abs(nx) < 0.72) {
-      // Brow ridge. A smooth egg reads as a mannequin.
-      z += radius * 0.09 * (1 - Math.abs(nx) / 0.72);
+    if (ny > 0.14 && ny < 0.5 && z > 0 && Math.abs(nx) < 0.72) {
+      z += radius * 0.035 * (1 - Math.abs(nx) / 0.72);
     }
-    if (ny < 0.02 && ny > -0.28 && Math.abs(nx) > 0.28) {
-      // Cheekbones. A smooth cheek reads as plastic.
-      const cheek = (1 - Math.abs(Math.abs(nx) - 0.48) / 0.28) * (1 - Math.abs(ny + 0.1) / 0.22);
-      if (cheek > 0 && z > 0) z += cheek * radius * 0.06;
+    if (ny > 0.02 && ny < 0.24 && z > 0 && Math.abs(nx) < 0.66) {
+      // Brow ridge. A smooth forehead reads as a mannequin.
+      z += radius * 0.11 * (1 - Math.abs(nx) / 0.66) * (1 - Math.abs(ny - 0.12) / 0.14);
     }
-    if (ny < 0.02) {
-      const jaw = Math.min(1, (0.02 - ny) / 0.62);
-      // A jaw narrows toward the chin. Halving the width turns the face into a cone.
-      x *= 1 - jaw * 0.2;
-      if (z > 0) z += jaw * radius * 0.06;
-    }
-    if (ny < -0.08 && ny > -0.34 && Math.abs(nx) > 0.34 && z > 0) {
-      // A hollow under the cheekbone. A smooth cheek reads as plastic.
-      z -= radius * 0.035;
-    }
-    if (ny < -0.42) {
-      const chin = Math.min(1, (-ny - 0.42) / 0.58);
-      x *= 1 - chin * 0.08;
-      y += chin * radius * 0.03;
-      if (z > 0) z += chin * radius * 0.05;
-    }
-    if (z < 0) z *= 0.9;
-    // Keep the face rounded. A flattened plane reads as a painted mannequin.
-    if (z > 0 && ny > -0.32 && ny < 0.46 && Math.abs(nx) < 0.7) {
-      z = z * 0.96 + radius * 0.03;
-    }
-    if (z > 0 && ny > 0.08 && ny < 0.32 && Math.abs(nx) < 0.56) z += radius * 0.04;
-    if (z > 0 && ny > -0.04 && ny < 0.16 && Math.abs(nx) > 0.08 && Math.abs(nx) < 0.46) z -= radius * 0.16;
-    if (z > 0 && Math.abs(nx) > 0.18 && Math.abs(nx) < 0.56 && ny > -0.26 && ny < 0.04) z += radius * 0.06;
-    if (z > 0 && Math.abs(nx) < 0.16 && ny > -0.3 && ny < 0.24) {
-      const bridge = 1 - Math.abs(nx) / 0.16;
-      const along = 1 - Math.abs(ny - 0.0) / 0.3;
-      z += Math.max(0, bridge * along) * radius * 0.38;
-    }
-    if (z > 0 && Math.abs(nx) < 0.1 && ny > -0.36 && ny < -0.06) z += radius * 0.08;
-    // Nostril wings. A single spike reads as a doll nose.
-    if (z > 0 && Math.abs(nx) > 0.06 && Math.abs(nx) < 0.18 && ny > -0.36 && ny < -0.18) z += radius * 0.05;
-    if (z > 0 && Math.abs(nx) < 0.18 && ny > -0.44 && ny < -0.26) z += radius * 0.04;
-    if (z > 0 && Math.abs(nx) < 0.22 && ny > -0.54 && ny < -0.4) z += radius * 0.025;
-    // Eye sockets. Eyes glued to a smooth cheek read as a mannequin.
     for (const side of [-1, 1]) {
-      const dx = (x - side * radius * 0.26) / (radius * 0.15);
-      const dy = (y - radius * 0.05) / (radius * 0.09);
+      const dx = (x - side * radius * 0.28) / (radius * 0.2);
+      const dy = (y - radius * 0.04) / (radius * 0.12);
       const d = dx * dx + dy * dy;
-      if (d < 1 && z > 0) z -= (1 - d) * radius * 0.1;
+      if (d < 1 && z > 0) z -= (1 - d) * radius * 0.22;
     }
+    if (z > 0 && Math.abs(x) < radius * 0.13 && ny > -0.34 && ny < 0.18) {
+      const bridge = 1 - Math.abs(x) / (radius * 0.13);
+      const tip = ny < -0.02 ? Math.max(0, (ny + 0.34) / 0.32) : Math.max(0, (0.18 - ny) / 0.2);
+      z += bridge * tip * radius * (ny < -0.08 ? 0.42 : 0.24);
+    }
+    if (z > 0 && ny < -0.14 && ny > -0.34 && Math.abs(x) > radius * 0.035 && Math.abs(x) < radius * 0.15) {
+      z += radius * 0.055 * (1 - Math.abs(Math.abs(x) - radius * 0.09) / (radius * 0.06));
+    }
+    if (ny < 0.02 && ny > -0.3 && Math.abs(nx) > 0.2 && z > 0) {
+      const cheek = Math.max(0, 1 - Math.abs(Math.abs(nx) - 0.46) / 0.26);
+      z += cheek * radius * 0.045;
+    }
+    if (ny < -0.28 && ny > -0.48 && Math.abs(nx) < 0.42 && z > 0) {
+      // Mouth plane sits behind the nose and in front of the chin.
+      z += radius * 0.03 * (1 - Math.abs(nx) / 0.42);
+    }
+    if (ny < -0.02) {
+      const jaw = Math.min(1, (-ny - 0.02) / 0.8);
+      x *= 1 - jaw * (Math.abs(nx) > 0.28 ? 0.22 : 0.34);
+      if (z > 0 && ny < -0.36) z += jaw * radius * 0.06;
+    }
+    if (ny < -0.58) {
+      const chin = Math.min(1, (-ny - 0.58) / 0.42);
+      x *= 1 - chin * 0.2;
+      if (z > 0) z += chin * radius * 0.1;
+    }
+    if (z < 0) z *= 0.94;
     pos.setXYZ(i, x, y, z);
   }
   geo.computeVertexNormals();
@@ -1540,7 +1486,7 @@ function makePlayer(team, player) {
   const baldHead = ((HAIR_LOOK[player.id] || {}).style || "short") === "bald";
   faceSkin.onBeforeCompile = (shader) => {
     shader.uniforms.uFace = { value: faceMap };
-    shader.uniforms.uHeadR = { value: H * 0.054 };
+    shader.uniforms.uHeadR = { value: H * 0.078 };
     shader.uniforms.uBald = { value: baldHead ? 1 : 0 };
     shader.uniforms.uHairOn = { value: baldHead ? 0 : 1 };
     shader.uniforms.uHairColor = { value: new THREE.Color((HAIR_LOOK[player.id] || {}).color || player.hair || 0x1c140e) };
@@ -1556,14 +1502,13 @@ function makePlayer(team, player) {
       float cheek = 1.0 - smoothstep(uHeadR * 0.7, uHeadR * 1.02, abs(vFaceP.x));
       float faceW = front * cheek;
       if (faceW > 0.02) {
-        float lon = atan(vFaceP.x, max(uHeadR * 0.2, vFaceP.z));
-        vec2 fuv = vec2(0.5 + lon * 0.62, 0.5 + vFaceP.y / (uHeadR * 1.86));
+        vec2 fuv = vec2(0.5 + vFaceP.x / (uHeadR * 2.35), 0.55 + vFaceP.y / (uHeadR * 2.2));
         vec4 face = texture2D(uFace, fuv);
-        diffuseColor.rgb = mix(diffuseColor.rgb, face.rgb, min(1.0, faceW * 1.85));
+        diffuseColor.rgb = mix(diffuseColor.rgb, face.rgb, min(1.0, faceW * 0.94));
       }
-      if (uBald > 0.5 && vFaceP.y > uHeadR * 0.18) {
-        float stubble = 0.74 + 0.14 * sin(vFaceP.x * 110.0) * sin(vFaceP.z * 86.0);
-        diffuseColor.rgb *= mix(1.0, stubble, smoothstep(uHeadR * 0.12, uHeadR * 0.48, vFaceP.y));
+      if (uBald > 0.5 && vFaceP.y > uHeadR * 0.42) {
+        float stubble = 0.86 + 0.1 * sin(vFaceP.x * 110.0) * sin(vFaceP.z * 86.0);
+        diffuseColor.rgb *= mix(1.0, stubble, smoothstep(uHeadR * 0.42, uHeadR * 0.7, vFaceP.y));
       }
       if (uHairOn > 0.5) {
         float hairFront = max(0.0, vFaceP.z / max(0.001, uHeadR));
@@ -1578,7 +1523,7 @@ function makePlayer(team, player) {
       }`
     );
   };
-  faceSkin.customProgramCacheKey = () => baldHead ? "face-project-painted-bald" : "face-project-painted-hair";
+  faceSkin.customProgramCacheKey = () => baldHead ? "face-project-adult-bald-10" : "face-project-adult-hair-10";
   const cloth = clothTexture(team.colors.primary);
   const kitTone = ((player.id || "").split("").reduce((n, ch) => n + ch.charCodeAt(0), 0) + (player.num || 0)) % 3;
   const shortColor = kitTone === 0 ? team.colors.secondary : kitTone === 1 ? team.colors.primary : team.colors.accent;
@@ -1603,23 +1548,29 @@ function makePlayer(team, player) {
   hips.position.y = hipY;
   group.add(hips);
 
-  // Basketball shorts sit on the hips. A wide seat and a hanging panel read as a skirt.
-  const seat = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.052, H * 0.058, H * 0.055, 18, 2), shortsMat);
-  seat.position.y = -H * 0.008;
-  seat.scale.set(1.04, 1, 0.78);
+  // Loose basketball shorts cover the hips and the seat. A short band leaves the thighs bare.
+  const seat = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.064, H * 0.07, H * 0.1, 22, 2), shortsMat);
+  seat.position.y = -H * 0.02;
+  seat.scale.set(1.05, 1, 0.9);
   seat.castShadow = true;
   hips.add(seat);
-  const gusset = new THREE.Mesh(new THREE.BoxGeometry(H * 0.028, H * 0.036, H * 0.04), shortsMat);
-  gusset.position.set(0, -H * 0.028, H * 0.004);
+  // The seat has to read from behind. A thin hip band leaves the skin showing under the jersey.
+  const seatBack = new THREE.Mesh(new THREE.SphereGeometry(H * 0.048, 16, 12), shortsMat);
+  seatBack.scale.set(1.18, 0.58, 0.4);
+  seatBack.position.set(0, -H * 0.03, -H * 0.03);
+  seatBack.castShadow = true;
+  hips.add(seatBack);
+  const gusset = new THREE.Mesh(new THREE.BoxGeometry(H * 0.03, H * 0.046, H * 0.048), shortsMat);
+  gusset.position.set(0, -H * 0.038, H * 0.002);
   gusset.castShadow = true;
   hips.add(gusset);
   const cord = new THREE.Mesh(new THREE.TorusGeometry(H * 0.01, H * 0.0028, 6, 10), trimMat);
   cord.rotation.x = Math.PI / 2;
   cord.position.set(0, H * 0.022, H * 0.046);
   hips.add(cord);
-  const waist = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.062, H * 0.064, H * 0.014, 16), trimMat);
-  waist.scale.set(1.02, 1, 0.8);
-  waist.position.y = H * 0.02;
+  const waist = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.074, H * 0.076, H * 0.016, 18), trimMat);
+  waist.scale.set(1.04, 1, 0.9);
+  waist.position.y = H * 0.028;
   hips.add(waist);
 
   const jerseyMap = playerJerseyTexture(team, player);
@@ -1643,8 +1594,8 @@ function makePlayer(team, player) {
     hips.add(strap);
   }
   // A shoulder yoke joins the arms to the shirt. Bare ball shoulders read as a mannequin.
-  const yoke = new THREE.Mesh(new THREE.SphereGeometry(H * 0.042, 12, 8), jerseyMat);
-  yoke.scale.set(1.62, 0.32, 0.68);
+  const yoke = new THREE.Mesh(new THREE.SphereGeometry(H * 0.036, 12, 8), jerseyMat);
+  yoke.scale.set(1.45, 0.32, 0.68);
   yoke.position.y = H * 0.198;
   yoke.castShadow = true;
   hips.add(yoke);
@@ -1652,32 +1603,32 @@ function makePlayer(team, player) {
   collar.rotation.x = Math.PI / 2;
   collar.position.y = H * 0.228;
   hips.add(collar);
-  const hem = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.076, H * 0.078, H * 0.01, 16), jerseyMat);
+  const hem = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.06, H * 0.062, H * 0.01, 16), jerseyMat);
   hem.scale.set(1.02, 1, 0.8);
   hem.position.y = H * 0.038;
   hips.add(hem);
   if (player.num) {
     const frontDecal = new THREE.Mesh(
-      new THREE.PlaneGeometry(H * 0.15, H * 0.19),
+      new THREE.PlaneGeometry(H * 0.17, H * 0.2),
       new THREE.MeshBasicMaterial({ map: jerseyDecal(team, player, false), transparent: true, depthWrite: false })
     );
-    frontDecal.position.set(0, H * 0.148, H * 0.078);
+    frontDecal.position.set(0, H * 0.148, H * 0.064);
     const backDecal = new THREE.Mesh(
-      new THREE.PlaneGeometry(H * 0.16, H * 0.2),
+      new THREE.PlaneGeometry(H * 0.17, H * 0.2),
       new THREE.MeshBasicMaterial({ map: jerseyDecal(team, player, true), transparent: true, depthWrite: false })
     );
-    backDecal.position.set(0, H * 0.152, -H * 0.074);
+    backDecal.position.set(0, H * 0.152, -H * 0.06);
     backDecal.rotation.y = Math.PI;
     hips.add(frontDecal, backDecal);
   }
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.03, H * 0.036, H * 0.04, 16), skin);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.03, H * 0.036, H * 0.05, 16), skin);
   neck.position.y = H * 0.246;
   neck.castShadow = true;
   hips.add(neck);
-  const traps = new THREE.Mesh(new THREE.SphereGeometry(H * 0.05, 12, 8), skin);
-  traps.scale.set(1.85, 0.38, 0.86);
-  traps.position.y = H * 0.22;
+  const traps = new THREE.Mesh(new THREE.SphereGeometry(H * 0.042, 12, 8), skin);
+  traps.scale.set(1.7, 0.34, 0.78);
+  traps.position.y = H * 0.222;
   traps.castShadow = false;
   traps.visible = true;
   hips.add(traps);
@@ -1687,13 +1638,14 @@ function makePlayer(team, player) {
   jaw.castShadow = false;
   jaw.visible = false;
   hips.add(jaw);
-  const headR = H * 0.054;
+  const headR = H * 0.078;
   const tune = faceTune(player.id);
   const head = new THREE.Mesh(sculptHead(headR), faceSkin);
-  head.position.y = H * 0.304;
-  head.scale.set(0.96, 0.98, 0.96);
+  head.position.y = H * 0.332;
+  head.scale.set(1, 1, 1);
   head.castShadow = true;
   head.userData.face = true;
+  head.userData.faceMap = faceMap;
   hips.add(head);
 
   // Features follow the head, so the face stays human in a close view.
@@ -1702,33 +1654,32 @@ function makePlayer(team, player) {
   face.scale.copy(head.scale);
   face.userData.skip = true;
   hips.add(face);
-  const lip = new THREE.Color(skinFor(player)).lerp(new THREE.Color(0x7a3a34), 0.55);
-  // One mouth lives in addEyesAndMouth. A second set of lips reads as a painted mask.
+  // The painted face carries the eyes and mouth. Modeled beads on top of that read as a second mask.
   const earL = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.15, 14, 10), skin);
   const earR = earL.clone();
-  earL.position.set(-headR * 0.8, -headR * 0.02, -headR * 0.02);
-  earR.position.set(headR * 0.8, -headR * 0.02, -headR * 0.02);
-  earL.scale.set(0.34, 1.28, 0.7);
-  earR.scale.set(0.34, 1.28, 0.7);
+  earL.position.set(-headR * 0.9, -headR * 0.02, -headR * 0.02);
+  earR.position.set(headR * 0.9, -headR * 0.02, -headR * 0.02);
+  earL.scale.set(0.42, 1.35, 0.78);
+  earR.scale.set(0.42, 1.35, 0.78);
   earL.rotation.z = 0.22;
   earR.rotation.z = -0.22;
   const earHoleL = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.07, 8, 6), new THREE.MeshLambertMaterial({ color: new THREE.Color(skinFor(player)).offsetHSL(0, 0.02, -0.12) }));
   const earHoleR = earHoleL.clone();
   earHoleL.scale.set(0.45, 0.7, 0.35);
   earHoleR.scale.set(0.45, 0.7, 0.35);
-  earHoleL.position.set(-headR * 0.86, -headR * 0.02, headR * 0.01);
-  earHoleR.position.set(headR * 0.86, -headR * 0.02, headR * 0.01);
+  earHoleL.position.set(-headR * 0.92, -headR * 0.02, headR * 0.01);
+  earHoleR.position.set(headR * 0.92, -headR * 0.02, headR * 0.01);
   face.add(earL, earR, earHoleL, earHoleR);
   // A sculpted nose gives the face depth. A painted smear on a ball still reads as a doll.
   const nose = sculptNose(headR, skin);
-  nose.position.set(0, -headR * 0.04, headR * 0.98);
-  nose.scale.set(1.15, 1.05, 1.2);
+  nose.position.set(0, -headR * 0.02, headR * 0.78);
+  nose.scale.set(0.82, 0.9, 0.78);
   face.add(nose);
   addHair(hips, player, headR, H);
 
   function makeArm(side) {
     const shoulder = new THREE.Group();
-    shoulder.position.set(side * H * 0.104, H * 0.2, 0);
+    shoulder.position.set(side * H * 0.108, H * 0.2, 0);
     const armName = side < 0 ? "L" : "R";
     const sleeveSide = gearSide(player.id, "sleeve");
     // A sleeve and a wristband stay on opposite arms.
@@ -1744,7 +1695,7 @@ function makePlayer(team, player) {
     sleeve.castShadow = true;
     // The ball at the shoulder is the mannequin joint. The jersey yoke covers the arm where it meets the shirt.
     sleeve.visible = false;
-    const upper = limb(H * 0.044, H * 0.158, skin);
+    const upper = limb(H * 0.025, H * 0.162, skin);
     upper.position.y = -H * 0.1;
     // A short sleeve covers the shoulder where the arm meets the shirt.
     // The sleeve is plain cloth. The number belongs on the chest, not wrapped around the arm.
@@ -1752,13 +1703,13 @@ function makePlayer(team, player) {
     jerseySleeve.position.set(side * -H * 0.004, -H * 0.02, 0);
     // A basketball jersey is a tank. A short sleeve reads as a street shirt.
     jerseySleeve.visible = Boolean(wearSleeve);
-    const delt = new THREE.Mesh(new THREE.SphereGeometry(H * 0.03, 14, 10), jerseyMat);
-    delt.scale.set(1.08, 0.52, 0.78);
+    const delt = new THREE.Mesh(new THREE.SphereGeometry(H * 0.026, 14, 10), skin);
+    delt.scale.set(1.02, 0.7, 0.82);
     delt.position.set(side * -H * 0.012, -H * 0.004, 0);
     delt.castShadow = true;
     const elbow = new THREE.Group();
     elbow.position.y = -H * 0.168;
-    const forearm = limb(H * 0.033, H * 0.136, skin);
+    const forearm = limb(H * 0.022, H * 0.146, skin);
     forearm.position.y = -H * 0.08;
     if (wearSleeve) {
       const armSleeve = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.03, H * 0.026, H * 0.12, 12), gearMat);
@@ -1776,11 +1727,11 @@ function makePlayer(team, player) {
     }
     const hand = makeHand(skin, side, H);
     hand.scale.setScalar(1.22);
-    hand.position.y = -H * 0.148;
+    hand.position.y = -H * 0.156;
     // Palms face the body at rest. A palm aimed at the lens reads as a paddle.
-    hand.rotation.y = side * 0.15;
+    hand.rotation.y = side * (Math.PI / 2);
     hand.rotation.x = 0.08;
-    hand.rotation.z = side * 0.04;
+    hand.rotation.z = side * 0.02;
     elbow.add(forearm, hand);
     shoulder.add(sleeve, delt, upper, jerseySleeve, elbow);
     shoulder.userData.hand = hand;
@@ -1794,30 +1745,31 @@ function makePlayer(team, player) {
 
   function makeLeg(side) {
     const hip = new THREE.Group();
-    hip.position.set(side * H * 0.07, -H * 0.01, 0);
-    const thighLen = H * 0.248;
-    // Each short follows its own thigh and ends above the knee. Joined tubes read as a skirt.
-    const shortLen = H * (0.145 + ((player.num || 0) % 3) * 0.022);
-    const shortLeg = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.05, H * 0.056, shortLen, 18), shortsMat);
-    shortLeg.position.set(side * H * 0.004, -shortLen * 0.46, 0);
-    shortLeg.scale.set(1.06, 1, 1.02);
+    hip.position.set(side * H * 0.048, -H * 0.01, 0);
+    const thighLen = H * 0.255;
+    // Each short hangs outside the thigh and ends around the knee. A short tube reads as underwear.
+    const shortLen = thighLen * (0.99 + ((player.num || 0) % 3) * 0.012);
+    const shortLeg = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.048, H * 0.056, shortLen, 18), shortsMat);
+    shortLeg.position.set(side * H * 0.008, -shortLen * 0.5, 0);
+    shortLeg.scale.set(1.04, 1, 1.02);
     shortLeg.castShadow = true;
-    const shortHem = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.063, H * 0.06, H * 0.01, 18), shortsMat);
+    const shortHem = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.058, H * 0.056, H * 0.012, 18), shortsMat);
     shortHem.scale.set(1.04, 1, 1.0);
-    shortHem.position.set(side * H * 0.004, -shortLen * 0.92, 0);
+    shortHem.position.set(side * H * 0.008, -shortLen * 0.98, 0);
     const stripeW = H * (0.008 + ((player.num || 0) % 4) * 0.003);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(stripeW, H * (0.16 + ((player.num || 0) % 3) * 0.02), H * 0.014), trimMat);
-    stripe.position.set(side * H * 0.058, -H * 0.098, H * 0.006);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(stripeW, shortLen * 0.92, H * 0.012), trimMat);
+    stripe.position.set(side * H * 0.054, -shortLen * 0.5, H * 0.004);
     if ((player.num || 0) % 2 === 0) {
       const second = stripe.clone();
-      second.position.x = side * H * 0.046;
+      second.position.x = side * H * 0.048;
       hip.add(second);
     }
     stripe.castShadow = false;
     // Shorts follow the thigh so a seated leg stays covered instead of showing an open tube.
     hip.add(shortLeg, shortHem, stripe);
-    const thigh = limb(H * 0.062, thighLen, skin);
-    thigh.scale.set(1.08, 1, 1.04);
+    // The thigh stays inside the shorts. A thicker leg breaks through and reads as bare skin.
+    const thigh = limb(H * 0.03, thighLen, skin);
+    thigh.scale.set(0.92, 1, 0.88);
     thigh.position.y = -thighLen * 0.5;
     const knee = new THREE.Group();
     knee.position.y = -thighLen;
@@ -1827,15 +1779,15 @@ function makePlayer(team, player) {
     kneeCap.castShadow = false;
     knee.add(kneeCap);
     const shinLen = H * 0.228;
-    const shin = limb(H * 0.037, shinLen * 0.7, skin);
-    const calf = new THREE.Mesh(new THREE.SphereGeometry(H * 0.032, 10, 8), skin);
-    calf.position.set(0, -shinLen * 0.26, -H * 0.014);
-    calf.scale.set(0.92, 1.4, 0.8);
+    const shin = limb(H * 0.022, shinLen * 0.72, skin);
+    const calf = new THREE.Mesh(new THREE.SphereGeometry(H * 0.022, 10, 8), skin);
+    calf.position.set(0, -shinLen * 0.26, -H * 0.012);
+    calf.scale.set(0.86, 1.25, 0.72);
     calf.castShadow = false;
     shin.position.y = -shinLen * 0.34;
     // Cover the lower shin completely. A short sock sitting on the skin capsule z-fought into stripes.
     const sockH = H * (0.08 + ((player.num || 0) % 5) * 0.028);
-    const sock = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.034, H * 0.032, sockH, 14), sockMat);
+    const sock = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.026, H * 0.025, sockH, 14), sockMat);
     sock.position.y = -shinLen + sockH * 0.42;
     sock.castShadow = true;
     const shoe = sculptShoe(H, shoeMat, soleMat, shoeAccent);
@@ -1857,28 +1809,29 @@ function makePlayer(team, player) {
     hips.add(undershirt);
   }
   if (clothLook.headband) {
-    const band = new THREE.Mesh(new THREE.TorusGeometry(headR * 0.92, headR * 0.07, 8, 18), new THREE.MeshLambertMaterial({ color: team.colors.accent, roughness: 0.55 }));
+    const band = new THREE.Mesh(new THREE.TorusGeometry(headR * 0.78, headR * 0.045, 8, 22), new THREE.MeshLambertMaterial({ color: team.colors.accent, roughness: 0.55 }));
     band.rotation.x = Math.PI / 2;
+    band.scale.set(1.02, 1.08, 1);
     band.position.y = head.position.y + headR * 0.18;
     hips.add(band);
   }
   if (clothLook.tights) {
     for (const leg of [legL, legR]) {
-      const tight = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.04, H * 0.036, H * 0.16, 12), tightMat);
+      const tight = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.032, H * 0.028, H * 0.16, 12), tightMat);
       tight.position.y = -H * 0.3;
       leg.userData.knee.add(tight);
     }
   }
   if (clothLook.knee) {
-    const pad = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.038, H * 0.036, H * 0.07, 12), new THREE.MeshLambertMaterial({ color: 0x1c1c1c, roughness: 0.62 }));
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.026, H * 0.024, H * 0.07, 12), new THREE.MeshLambertMaterial({ color: 0x1c1c1c, roughness: 0.62 }));
     pad.position.y = H * 0.01;
     (player.num % 2 === 0 ? legL : legR).userData.knee.add(pad);
   }
 
-  const sideStripeL = new THREE.Mesh(new THREE.BoxGeometry(H * 0.01, H * 0.15, H * 0.008), trimMat);
+  const sideStripeL = new THREE.Mesh(new THREE.BoxGeometry(H * 0.01, H * 0.2, H * 0.008), trimMat);
   const sideStripeR = sideStripeL.clone();
-  sideStripeL.position.set(-H * 0.112, -H * 0.09, 0);
-  sideStripeR.position.set(H * 0.112, -H * 0.09, 0);
+  sideStripeL.position.set(-H * 0.078, -H * 0.1, 0);
+  sideStripeR.position.set(H * 0.078, -H * 0.1, 0);
   sideStripeL.scale.y = 1.15;
   sideStripeR.scale.y = 1.15;
   hips.add(sideStripeL, sideStripeR);
@@ -1989,30 +1942,30 @@ function makeHoop(zSign) {
   const armY = 12.15;
   const armEndZ = boardZ + zSign * 0.12;
 
-  const base = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.45, 5.6), padMat);
-  base.position.set(0, 1.05, stanchionZ);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(7.6, 2.85, 6.5), padMat);
+  base.position.set(0, 1.22, stanchionZ);
   base.castShadow = true;
   base.receiveShadow = true;
-  const baseCap = new THREE.Mesh(new THREE.BoxGeometry(6.7, 0.28, 5.9), new THREE.MeshLambertMaterial({ color: 0x0e2748, roughness: 0.7 }));
-  baseCap.position.set(0, 2.32, stanchionZ);
-  const baseSkirt = new THREE.Mesh(new THREE.BoxGeometry(6.55, 0.18, 5.75), new THREE.MeshLambertMaterial({ color: 0xc8102e, roughness: 0.55 }));
-  baseSkirt.position.set(0, 0.12, stanchionZ);
+  const baseCap = new THREE.Mesh(new THREE.BoxGeometry(7.95, 0.34, 6.85), new THREE.MeshLambertMaterial({ color: 0x0e2748, roughness: 0.7 }));
+  baseCap.position.set(0, 2.68, stanchionZ);
+  const baseSkirt = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.22, 6.7), new THREE.MeshLambertMaterial({ color: 0xc8102e, roughness: 0.55 }));
+  baseSkirt.position.set(0, 0.14, stanchionZ);
 
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.58, 13.6, 20), steel);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.86, 13.6, 20), steel);
   pole.position.set(0, 7.25, stanchionZ);
   pole.castShadow = true;
-  const padSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.96, 6.6, 18), padMat);
-  padSleeve.position.set(0, 3.55, stanchionZ);
-  const shotClock = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.15, 0.28), new THREE.MeshLambertMaterial({ color: 0x111418, roughness: 0.4 }));
-  shotClock.position.set(0, 8.55, stanchionZ - zSign * 0.72);
-  const shotFace = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.72, 0.06), new THREE.MeshBasicMaterial({ color: 0xff3b1f }));
-  shotFace.position.set(0, 8.55, stanchionZ - zSign * 0.88);
+  const padSleeve = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.2, 7.1, 18), padMat);
+  padSleeve.position.set(0, 3.75, stanchionZ);
+  const shotClock = new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.45, 0.36), new THREE.MeshLambertMaterial({ color: 0x111418, roughness: 0.4 }));
+  shotClock.position.set(0, 8.7, stanchionZ - zSign * 0.92);
+  const shotFace = new THREE.Mesh(new THREE.BoxGeometry(1.95, 1.02, 0.08), new THREE.MeshBasicMaterial({ color: 0xff3b1f }));
+  shotFace.position.set(0, 8.7, stanchionZ - zSign * 1.12);
   padSleeve.castShadow = true;
   const sleeveBand = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.18, 16), new THREE.MeshLambertMaterial({ color: 0xf2f4f6, roughness: 0.45 }));
   sleeveBand.position.set(0, 6.35, stanchionZ);
 
   const armLen = Math.abs(stanchionZ - armEndZ);
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.52, armLen), steel);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.82, armLen), steel);
   arm.position.set(0, armY, (stanchionZ + armEndZ) / 2);
   arm.castShadow = true;
   const armL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, armLen * 0.94), darkSteel);
@@ -2021,22 +1974,34 @@ function makeHoop(zSign) {
   armR.position.set(0.52, armY - 0.12, (stanchionZ + armEndZ) / 2);
 
   const brace = strut(
-    new THREE.Vector3(0, 7.4, stanchionZ),
+    new THREE.Vector3(0, 6.6, stanchionZ),
     new THREE.Vector3(0, armY - 0.05, boardZ + zSign * 1.6),
-    0.07,
+    0.11,
     darkSteel
   );
   const braceL = strut(
-    new THREE.Vector3(-0.55, 8.4, stanchionZ),
-    new THREE.Vector3(-1.7, 11.4, boardZ + zSign * 0.18),
-    0.045,
+    new THREE.Vector3(-0.7, 7.6, stanchionZ),
+    new THREE.Vector3(-1.9, 11.55, boardZ + zSign * 0.18),
+    0.07,
     darkSteel
   );
   const braceR = strut(
-    new THREE.Vector3(0.55, 8.4, stanchionZ),
-    new THREE.Vector3(1.7, 11.4, boardZ + zSign * 0.18),
-    0.045,
+    new THREE.Vector3(0.7, 7.6, stanchionZ),
+    new THREE.Vector3(1.9, 11.55, boardZ + zSign * 0.18),
+    0.07,
     darkSteel
+  );
+  const braceLowL = strut(
+    new THREE.Vector3(-0.62, 5.4, stanchionZ),
+    new THREE.Vector3(-1.15, 11.2, boardZ + zSign * 0.55),
+    0.055,
+    steel
+  );
+  const braceLowR = strut(
+    new THREE.Vector3(0.62, 5.4, stanchionZ),
+    new THREE.Vector3(1.15, 11.2, boardZ + zSign * 0.55),
+    0.055,
+    steel
   );
 
   const hanger = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 0.12), steel);
@@ -2102,12 +2067,14 @@ function makeHoop(zSign) {
   sidePadL.position.set(-3.08, 10.5, boardZ);
   sidePadR.position.set(3.08, 10.5, boardZ);
 
-  g.add(base, baseCap, baseSkirt, pole, padSleeve, sleeveBand, shotClock, shotFace, arm, armL, armR, brace, braceL, braceR, hanger, hangerDropL, hangerDropR, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
+  g.add(base, baseCap, baseSkirt, pole, padSleeve, sleeveBand, shotClock, shotFace, arm, armL, armR, brace, braceL, braceR, braceLowL, braceLowR, hanger, hangerDropL, hangerDropR, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
 
     // Diamond net. The bottom opening stays wider than the ball so a make can drop through.
   // The net group sits on the rim. A make flares it around the rim, not around center court.
+  const netPivot = new THREE.Group();
+  netPivot.position.set(0, 10, rimZ);
   const net = new THREE.Group();
-  net.position.set(0, 0, rimZ);
+  net.position.set(0, -10, 0);
   const strands = 28;
   for (let i = 0; i < strands; i++) {
     const a = (i / strands) * Math.PI * 2;
@@ -2116,7 +2083,7 @@ function makeHoop(zSign) {
     const midR = 0.58;
     const botR = 0.46;
     const cord = (x1, y1, z1, x2, y2, z2) => {
-      const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.022, 1, 6), netMat);
+      const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 1, 5), netMat);
       const dx = x2 - x1;
       const dy = y2 - y1;
       const dz = z2 - z1;
@@ -2130,14 +2097,15 @@ function makeHoop(zSign) {
     cord(Math.cos(b) * topR, 9.94, Math.sin(b) * topR, Math.cos(a + 0.12) * midR, 9.18, Math.sin(a + 0.12) * midR);
     cord(Math.cos(a + 0.12) * midR, 9.18, Math.sin(a + 0.12) * midR, Math.cos(a - 0.04) * botR, 8.05, Math.sin(a - 0.04) * botR);
   }
-  const netRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.028, 8, 36), netMat);
+  const netRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.016, 8, 36), netMat);
   netRing.rotation.x = Math.PI / 2;
   netRing.position.set(0, 8.02, 0);
   net.add(netRing);
-  g.add(net);
+  netPivot.add(net);
+  g.add(netPivot);
 
   g.userData.rim = rim;
-  g.userData.net = net;
+  g.userData.net = netPivot;
   g.userData.rimZ = rimZ;
   return g;
 }
@@ -3162,6 +3130,9 @@ export function createCourt(canvas, labelRoot, options = {}) {
   const fill = new THREE.DirectionalLight(0xe7f0ff, 0.58);
   fill.position.set(-24, 20, -12);
   scene.add(fill);
+  const portraitKey = new THREE.DirectionalLight(0xfff1dc, 0);
+  portraitKey.position.set(4, 8, 10);
+  scene.add(portraitKey);
 
   const courtGlow = new THREE.SpotLight(0xfff6e4, 32, 120, Math.PI / 4.2, 0.38, 1.02);
   courtGlow.position.set(0, 30, 0);
@@ -3297,10 +3268,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
 
   const ball = new THREE.Mesh(
     new THREE.SphereGeometry(BALL_RADIUS, 36, 28),
-    new THREE.MeshLambertMaterial({ map: ballTexture(), roughness: 0.7, metalness: 0.02 })
+    new THREE.MeshLambertMaterial({ map: ballTexture(), roughness: 0.62, metalness: 0.02, emissive: 0x6a2a08, emissiveIntensity: 0.22 })
   );
   ball.castShadow = true;
   ball.position.set(0, 4, 0);
+  ball.scale.setScalar(1);
   scene.add(ball);
 
   let home = null;
@@ -3328,6 +3300,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
   let pausedFn = () => false;
   let speedFn = () => 1;
   let liveEvent = null;
+  let tripIndex = 0;
   let rimReached = false;
     let makeShown = false;
     let playShown = false;
@@ -3341,6 +3314,9 @@ export function createCourt(canvas, labelRoot, options = {}) {
   let pendingMake = null;
   let shotReleased = false;
   let livePass = null;
+  let passSpan = 12;
+  let netHoldUntil = 0;
+  let netHoldSign = 1;
   let stealLive = null;
   let inboundHoldAt = 0;
   let inboundPass = null;
@@ -3453,26 +3429,28 @@ export function createCourt(canvas, labelRoot, options = {}) {
     const hoop = sign * HOOP_Z;
     const players = lineupIds(team, event).map((id) => team.players.find((p) => p.id === id)).filter(Boolean);
     const offenseSpot = {
-      PG: [0.4, hoop - sign * 30.2],
-      SG: [-22.4, hoop - sign * 20.4],
-      SF: [22.4, hoop - sign * 20.4],
-      PF: [-14.6, hoop - sign * 11.2],
-      C: [12.4, hoop - sign * 6.8],
+      PG: [1.6, hoop - sign * 30.2],
+      SG: [10.2, hoop - sign * 20.4],
+      SF: [-2.4, hoop - sign * 20.4],
+      PF: [8.4, hoop - sign * 11.2],
+      C: [-1.2, hoop - sign * 6.8],
     };
     const defenseSpot = {
-      PG: [0.2, hoop - sign * 24.2],
-      SG: [-16.6, hoop - sign * 15.4],
-      SF: [16.6, hoop - sign * 15.4],
-      PF: [-9.4, hoop - sign * 7.6],
-      C: [7.6, hoop - sign * 4.2],
+      PG: [1.2, hoop - sign * 24.2],
+      SG: [8.6, hoop - sign * 15.4],
+      SF: [-1.6, hoop - sign * 15.4],
+      PF: [6.8, hoop - sign * 7.6],
+      C: [-0.4, hoop - sign * 4.2],
     };
-    const trip = (event?.index || 0);
+    const trip = tripIndex || event?.index || 0;
     return players.map((p, i) => {
       const spot = (offense ? offenseSpot : defenseSpot)[p.pos] || [0, hoop - sign * 18];
       // Standing spots move several feet from one possession to the next.
-      const x = spot[0] + (((trip * 5 + i * 7) % 11) - 5) * 2.35 + ((trip % 4) - 1.5) * 1.8;
-      const z = spot[1] + sign * (((trip * 2 + i * 3) % 9) - 4) * 2.05;
-      return { id: p.id, x: THREE.MathUtils.clamp(x, -22, 22), z };
+      const x = spot[0] + (((trip * 5 + i * 7) % 11) - 5) * 2.4 + ((trip % 5) - 2) * 1.8;
+      const z = spot[1] + sign * (((trip * 2 + i * 3) % 9) - 4) * 2.4;
+      // Keep the camera sideline open. A player parked at x=22 fills the broadcast frame with his back.
+      // Keep the watched play on the camera side. A far-wing pass is a speck, and the hands disappear.
+      return { id: p.id, x: THREE.MathUtils.clamp(x, -4.5, 12.2), z };
     });
   }
 
@@ -3636,6 +3614,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
     if (portraitHold) return;
     // One sideline, one distance, one field of view. The camera only slides along that sideline.
     camSide = CAM_SIDE;
+    let playCamX = CAM_X;
     let targetZ;
     let lookX;
     let lookY;
@@ -3654,6 +3633,52 @@ export function createCourt(canvas, labelRoot, options = {}) {
       lookX = 0;
       lookY = 6.5;
       lookZ = lineZ + freeThrowSign * 3.2;
+    } else if (livePass?.fromId && livePass?.toId) {
+      // Stay close enough that the hands, the ball, and the receiver read. A wide frame turns the pass into a speck.
+      const from = figures.get(livePass.fromId);
+      const to = figures.get(livePass.toId);
+      const span = from && to ? Math.hypot(from.position.x - to.position.x, from.position.z - to.position.z) : 12;
+      const fromX = from ? from.position.x : ball.position.x;
+      const toX = to ? to.position.x : ball.position.x;
+      const fromZ = from ? from.position.z : ball.position.z;
+      const toZ = to ? to.position.z : ball.position.z;
+      const pushing = Boolean(from && from.userData.passPhase !== "release");
+      if (pushing) {
+        lookX = fromX * 0.62 + ball.position.x * 0.38;
+        lookZ = fromZ * 0.62 + ball.position.z * 0.38;
+        lookY = Math.max(4.7, ball.position.y);
+        targetZ = THREE.MathUtils.clamp(fromZ, -38, 38);
+      } else {
+        // Keep the passer, the ball in the air, and the receiver in the same frame.
+        lookX = fromX * 0.3 + ball.position.x * 0.38 + toX * 0.32;
+        lookZ = fromZ * 0.3 + ball.position.z * 0.38 + toZ * 0.32;
+        lookY = Math.max(5.2, ball.position.y);
+        targetZ = THREE.MathUtils.clamp((fromZ + toZ) * 0.5, -38, 38);
+      }
+      passSpan = Math.max(10, span);
+      playCamX = CAM_SIDE * (COURT_W / 2 + (pushing ? 1.4 : 2.6));
+    } else if (![...figures.values()].some((fig) => (fig.userData.pose === "shoot" || fig.userData.pose === "dunk") && ball.position.distanceTo(fig.position) < 6.4) && (makeShown && animTime < netHoldUntil || netShake > 0.05 || (ball.position.y > 8.4 && Math.abs(Math.abs(ball.position.z) - HOOP_Z) < 2.2 && Math.abs(ball.position.x) < 2.4))) {
+      // Look into the rim from the court side so the ball in the net, the moving net, the support, and the players stay in frame.
+      const hoopZ = Math.sign((makeShown ? netHoldSign : 0) || ball.position.z || attackDir || 1) * HOOP_Z;
+      const maker = figures.get(liveEvent?.shooterId);
+      const makerZ = maker ? maker.position.z : hoopZ - Math.sign(hoopZ) * 16;
+      // A three is released well away from the rim. Frame the net and the shooter together.
+      const farMake = Math.abs(hoopZ - makerZ) > 12;
+      // Stand between the wing and the rim so the shooter, the ball in the net, and the support share the frame.
+      targetZ = THREE.MathUtils.clamp(farMake ? makerZ * 0.46 + hoopZ * 0.54 : hoopZ - Math.sign(hoopZ) * 10.5, -40, 40);
+      lookX = farMake && maker ? maker.position.x * 0.38 + 0.2 : 0.15;
+      lookY = farMake ? 7.2 : 9.05;
+      lookZ = farMake ? makerZ * 0.42 + hoopZ * 0.58 : hoopZ;
+      playCamX = CAM_SIDE * (COURT_W / 2 + (farMake ? 9.2 : 2.6));
+    } else if (!livePass && [...figures.values()].some((fig) => fig.userData.pose === "shoot" || fig.userData.pose === "dunk") && (!shotReleased || (figures.get(liveEvent?.shooterId) && ball.position.distanceTo(figures.get(liveEvent.shooterId).position) < 8))) {
+      // Hold the frame on the shooter so the release and the shooting form are readable.
+      const shooter = [...figures.values()].find((fig) => fig.userData.pose === "shoot" || fig.userData.pose === "dunk") || figures.get(liveEvent?.shooterId);
+      const shotZ = shooter ? shooter.position.z : ball.position.z;
+      targetZ = THREE.MathUtils.clamp(shotZ, -40, 40);
+      lookX = shooter ? shooter.position.x : ball.position.x;
+      lookY = 6.4;
+      lookZ = shotZ;
+      playCamX = CAM_SIDE * (COURT_W / 2 + 2.4);
     } else if (retrieveSign && (inboundPending || Math.abs(ball.position.z - retrieveSign * BASELINE) < 16)) {
       // Stay on this sideline and slide to the scored basket so the ball boy,
       // the inbounder behind the baseline, and the ball stay in the same frame.
@@ -3662,31 +3687,6 @@ export function createCourt(canvas, labelRoot, options = {}) {
       lookX = 7.2;
       lookY = 4.4;
       lookZ = retrieveSign * (BASELINE + 0.8);
-    } else if (liveEvent?.shooterId && liveEvent.type === "shot" && liveEvent.shotType !== "dunk" && liveEvent.shotType !== "layup" && (!shotReleased || (figures.get(liveEvent.shooterId) && ball.position.distanceTo(figures.get(liveEvent.shooterId).position) < 7))) {
-      // Hold the frame on the shooter so the release and the jump are readable.
-      const shooter = figures.get(liveEvent.shooterId);
-      const shotZ = shooter ? shooter.position.z : ball.position.z;
-      const hoopZ = (attackDir || 1) * HOOP_Z;
-      targetZ = THREE.MathUtils.clamp(shotZ, -38, 38);
-      lookX = shooter ? shooter.position.x * 0.55 : ball.position.x;
-      lookY = 5.6;
-      lookZ = shotZ * 0.78 + hoopZ * 0.22;
-    } else if (livePass?.fromId && livePass?.toId) {
-      // Frame the passer, the ball, and the receiver. A loose ball in the air is not a pass.
-      const from = figures.get(livePass.fromId);
-      const to = figures.get(livePass.toId);
-      const midZ = from && to ? (from.position.z + to.position.z) * 0.5 : ball.position.z;
-      targetZ = THREE.MathUtils.clamp(midZ, -36, 36);
-      lookX = from && to ? from.position.x * 0.62 + to.position.x * 0.38 : ball.position.x * 0.35;
-      lookY = 4.3;
-      lookZ = from && to ? from.position.z * 0.58 + to.position.z * 0.42 : midZ;
-    } else if (netShake > 0.05 || (ball.position.y > 7.6 && Math.abs(Math.abs(ball.position.z) - HOOP_Z) < 2.2 && Math.abs(ball.position.x) < 2.4)) {
-      // A make is readable at the rim. Following the ball away hides the net.
-      const hoopZ = Math.sign(ball.position.z || attackDir || 1) * HOOP_Z;
-      targetZ = THREE.MathUtils.clamp(hoopZ, -43.5, 43.5);
-      lookX = 0;
-      lookY = 9.1;
-      lookZ = hoopZ;
     } else {
       // Once the ball leaves the baseline, follow the possession. A leftover
       // retrieve flag must not leave the camera on an empty end of the floor.
@@ -3694,27 +3694,47 @@ export function createCourt(canvas, labelRoot, options = {}) {
       // A dunk finishes at the rim. Stopping the slide at 38 leaves the rise off the edge of the frame.
       const rimPlay = Boolean(liveEvent && (liveEvent.shotType === "dunk" || liveEvent.shotType === "layup") && Math.abs(ball.position.z) > 32);
       targetZ = THREE.MathUtils.clamp(ball.position.z, rimPlay ? -43.5 : -38, rimPlay ? 43.5 : 38);
-      lookX = ball.position.x;
-      lookY = 4.6;
-      lookZ = ball.position.z;
+      const handler = dribbleOwner ? figures.get(dribbleOwner) : null;
+      const marker = handler ? [...figures.values()].find((fig) => fig.userData.guardId === dribbleOwner) : null;
+      lookX = handler && marker ? (handler.position.x * 0.46 + marker.position.x * 0.54) : ball.position.x * 0.45;
+      lookY = 4.8;
+      lookZ = handler && marker ? (handler.position.z * 0.52 + marker.position.z * 0.48) : ball.position.z;
+      if (handler) {
+        // Keep the handler and the defender in front of him large enough to read as guarding.
+        targetZ = THREE.MathUtils.clamp(handler.position.z + ((attackDir || 1) * 2.4), rimPlay ? -43.5 : -38, rimPlay ? 43.5 : 38);
+        playCamX = CAM_SIDE * (COURT_W / 2 + 2.2);
+      }
     }
-    const follow = dt <= 0 ? 1 : 1 - Math.exp(-dt * 3.4);
-    camZ += (targetZ - camZ) * follow;
     const inboundCam = Boolean(retrieveSign && (inboundPending || Math.abs(ball.position.z - retrieveSign * BASELINE) < 16));
     // A low, tight sideline fills the frame with the backs of the near players and hides the ball.
-    const rimCam = netShake > 0.05 || (ball.position.y > 7.6 && Math.abs(Math.abs(ball.position.z) - HOOP_Z) < 2.2 && Math.abs(ball.position.x) < 2.4);
-    const shotCam = Boolean(liveEvent?.shooterId && liveEvent.type === "shot" && liveEvent.shotType !== "dunk" && liveEvent.shotType !== "layup" && !rimCam && !livePass);
-    const wantY = tipView ? 11.8 : freeThrowSign ? 8.5 : inboundCam ? 6.6 : livePass ? 7.2 : rimCam ? 8.4 : shotCam ? 8.2 : 11.6;
+    const shooterNow = [...figures.values()].find((fig) => fig.userData.pose === "shoot" || fig.userData.pose === "dunk");
+    const formOnScreen = Boolean(shooterNow && ball.position.distanceTo(shooterNow.position) < 6.4);
+    const rimCam = !formOnScreen && (Boolean(makeShown && animTime < netHoldUntil) || netShake > 0.05 || (ball.position.y > 8.4 && Math.abs(Math.abs(ball.position.z) - HOOP_Z) < 2.2 && Math.abs(ball.position.x) < 2.4));
+    const shotCam = Boolean(!livePass && !rimCam && shooterNow && (!shotReleased || ball.position.distanceTo(shooterNow.position) < 6.4));
+    const guardCamEarly = Boolean(!livePass && !rimCam && !shotCam && dribbleOwner);
+    const snapCam = Boolean(livePass || shotCam || rimCam || guardCamEarly);
+    const follow = dt <= 0 ? 1 : 1 - Math.exp(-dt * (snapCam ? 12 : 3.4));
+    camZ += (targetZ - camZ) * follow;
+    const makerNow = figures.get(liveEvent?.shooterId);
+    const farMake = Boolean(rimCam && makerNow && Math.abs(Math.abs(ball.position.z) - Math.abs(makerNow.position.z)) > 12);
+    const wantY = tipView ? 15.4 : freeThrowSign ? 9.2 : livePass ? 6.4 : rimCam ? (farMake ? 9.4 : 9.5) : shotCam ? 7.2 : inboundCam ? 8.4 : guardCamEarly ? 6.8 : 14.8;
     camY += (wantY - camY) * follow;
-    camera.fov = tipView ? 42 : freeThrowSign ? CAM_FOV : inboundCam ? 36 : livePass ? 28 : rimCam ? 28 : shotCam ? 28 : 38;
+    const passPushing = Boolean(livePass?.fromId && figures.get(livePass.fromId)?.userData.passPhase !== "release");
+    camera.fov = tipView ? 44 : freeThrowSign ? 32 : livePass ? (passPushing ? 28 : 36) : rimCam ? (farMake ? 54 : 28) : shotCam ? 26 : inboundCam ? 36 : guardCamEarly ? 30 : 34;
     camera.updateProjectionMatrix();
-    desired.set(CAM_X, camY, camZ);
+    desired.set(playCamX, camY, camZ);
     look.set(lookX, lookY, lookZ);
-    const posFollow = dt <= 0 ? 1 : 1 - Math.exp(-dt * 4.2);
+    const posFollow = dt <= 0 ? 1 : 1 - Math.exp(-dt * (snapCam ? 9 : 4.2));
     camera.position.lerp(desired, posFollow);
-    camera.position.x = CAM_X;
+    camera.position.x = playCamX;
     camera.position.y = camY;
-    focus.lerp(look, dt <= 0 ? 1 : 1 - Math.exp(-dt * 5));
+    if (rimCam || shotCam || livePass || guardCamEarly) {
+      camZ = targetZ;
+      camY = wantY;
+      camera.position.set(playCamX, camY, camZ);
+      focus.copy(look);
+    }
+    focus.lerp(look, dt <= 0 ? 1 : 1 - Math.exp(-dt * (snapCam ? 10 : 5)));
     camera.lookAt(focus);
   }
 
@@ -3848,10 +3868,10 @@ export function createCourt(canvas, labelRoot, options = {}) {
         elbowL = release ? -0.18 : -0.72;
         elbowR = release ? -0.16 : -0.68;
       } else {
-        armL = release ? -1.62 : -1.18;
-        armR = release ? -1.68 : -1.24;
-        elbowL = release ? -0.12 : -0.78;
-        elbowR = release ? -0.1 : -0.74;
+        armL = release ? -1.78 : -1.52;
+        armR = release ? -1.82 : -1.56;
+        elbowL = release ? -0.02 : -0.18;
+        elbowR = release ? -0.02 : -0.16;
       }
     } else if (pose === "catch") {
       armL = -1.28;
@@ -3866,8 +3886,8 @@ export function createCourt(canvas, labelRoot, options = {}) {
       const passPush = pose === "pass";
       const passHold = passPush && data.passPhase !== "release";
       const guarding = pose === "guard";
-      data.armL.rotation.y = data.inboundHold ? 0.42 : passHold ? 0.55 : passPush ? 0.12 : guarding ? 0.62 : pose === "catch" ? 0.38 : 0;
-      data.armR.rotation.y = data.inboundHold ? -0.42 : passHold ? -0.55 : passPush ? -0.12 : guarding ? -0.62 : pose === "catch" ? -0.38 : 0;
+      data.armL.rotation.y = data.inboundHold ? 0.42 : passHold ? 0.38 : passPush ? 0.08 : guarding ? 0.62 : pose === "catch" ? 0.38 : 0;
+      data.armR.rotation.y = data.inboundHold ? -0.42 : passHold ? -0.38 : passPush ? -0.08 : guarding ? -0.62 : pose === "catch" ? -0.38 : 0;
       data.armL.rotation.z = data.inboundHold ? 0.62 : passHold ? 0.28 : passPush ? 0.04 : guarding ? 0.92 : pose === "catch" ? 0.22 : -0.03;
       data.armR.rotation.z = data.inboundHold ? -0.62 : passHold ? -0.28 : passPush ? -0.04 : guarding ? -0.92 : pose === "catch" ? -0.22 : 0.03;
       data.armL.userData.elbow.rotation.x = elbowL;
@@ -3916,7 +3936,10 @@ export function createCourt(canvas, labelRoot, options = {}) {
     // Face the basket, or the direction of travel. Turning every idle player toward the ball
     // puts a row of backs between a courtside camera and the play.
     let targetYaw = data.faceYaw ?? fig.rotation.y;
-    if (moving && Math.hypot(data.moveX || 0, data.moveZ || 0) > 0.0004) {
+    if (pose === "pass" || pose === "catch" || pose === "shoot" || pose === "guard" || pose === "contest") {
+      // A pass, a shot, and a defensive stance keep facing the play. Turning with a step hides the ball.
+      targetYaw = data.faceYaw ?? fig.rotation.y;
+    } else if (moving && Math.hypot(data.moveX || 0, data.moveZ || 0) > 0.0004) {
       // Face the way the player is actually moving, including a dribble.
       targetYaw = Math.atan2(data.moveX, data.moveZ);
     } else if (dribbleOwner && data.player.id === dribbleOwner) {
@@ -3930,6 +3953,92 @@ export function createCourt(canvas, labelRoot, options = {}) {
     fig.rotation.y = yaw + delta * Math.min(1, dt * 8);
   }
 
+  function openLane() {
+    // Bodies between the sideline camera and the play hide the pass, the shot, and the defender.
+    if (makeShown && animTime < netHoldUntil) return;
+    const passer = livePass?.fromId ? figures.get(livePass.fromId) : null;
+    const receiver = livePass?.toId ? figures.get(livePass.toId) : null;
+    const shooter = [...figures.values()].find((fig) => fig.userData.pose === "shoot" || fig.userData.pose === "dunk");
+    const handler = dribbleOwner ? figures.get(dribbleOwner) : null;
+    const focus = passer || shooter || handler;
+    const focusX = focus ? focus.position.x : ball.position.x;
+    const focusZ = focus ? focus.position.z : ball.position.z;
+    const keep = new Set();
+    if (livePass?.fromId) keep.add(livePass.fromId);
+    if (livePass?.toId) keep.add(livePass.toId);
+    if (shooter) keep.add(shooter.userData.player.id);
+    if (dribbleOwner) keep.add(dribbleOwner);
+    for (const fig of figures.values()) {
+      if (fig.userData.guardId && keep.has(fig.userData.guardId)) keep.add(fig.userData.player.id);
+    }
+    const nearX = receiver ? Math.max(focusX, receiver.position.x) : focusX;
+    for (const fig of figures.values()) {
+      if (fig.userData.sitting || keep.has(fig.userData.player.id)) continue;
+      if (fig.userData.guardId && !(livePass && Math.hypot(fig.position.x - ball.position.x, fig.position.z - ball.position.z) < 3.2)) continue;
+      if (fig.userData.pose === "pass" || fig.userData.pose === "catch" || fig.userData.pose === "shoot" || fig.userData.pose === "dunk") continue;
+      const onCameraSide = fig.position.x * camSide > 4.2;
+      const nearBall = livePass && Math.hypot(fig.position.x - ball.position.x, fig.position.z - ball.position.z) < 3.6;
+      const blocks = (livePass && (onCameraSide || nearBall)) || (fig.position.x * camSide > Math.abs(nearX) + 1.4 && Math.abs(fig.position.z - focusZ) < 9);
+      if (!blocks) continue;
+      // Step off the sight line. A body on the camera sideline fills the frame with a back.
+      if (livePass && onCameraSide) {
+        fig.position.x = camSide * 2.4;
+        fig.userData.tx = fig.position.x;
+      }
+      const clearZ = THREE.MathUtils.clamp(fig.position.z + (fig.position.z >= focusZ ? 7.5 : -7.5), -44, 44);
+      fig.position.z = clearZ;
+      fig.userData.tz = clearZ;
+    }
+  }
+
+  function stickDefense() {
+    if (!liveEvent || tipView || freeThrowSign || portraitHold) return;
+    if (liveEvent.type === "tip" || liveEvent.type === "period_end" || liveEvent.type === "game_end" || liveEvent.type === "timeout" || liveEvent.type === "freethrow") return;
+    const offense = liveEvent.offenseId === home?.id ? home : away;
+    const defense = offense === home ? away : home;
+    if (!offense || !defense) return;
+    const hoop = (attackDir || 1) * HOOP_Z;
+    const ballManId = dribbleOwner || livePass?.toId || liveEvent.shooterId;
+    const offIds = lineupIds(offense, liveEvent);
+    for (const defId of lineupIds(defense, liveEvent)) {
+      const defenderFig = figures.get(defId);
+      if (!defenderFig || defenderFig.userData.sitting) continue;
+      if (liveEvent.type === "turnover" && liveEvent.steal && stealLive && defenderFig.userData.player.id === stealLive.stealerId && dribbleOwner !== stealLive.stealerId) continue;
+      const manId = offIds.find((oid) => figures.get(oid)?.userData.player.pos === defenderFig.userData.player.pos);
+      const man = manId ? figures.get(manId) : null;
+      if (!man) continue;
+      const dx = 0 - man.position.x;
+      const dz = hoop - man.position.z;
+      const len = Math.hypot(dx, dz) || 1;
+      const onBall = man.userData.player.id === ballManId;
+      const shooting = man.userData.pose === "shoot" || man.userData.pose === "dunk";
+      const gapWanted = shooting ? 2.6 : onBall ? 2.7 : 2.95;
+      const side = shooting ? 1.7 : onBall ? 1.55 : 1.75;
+      // Stand goal-side and a step toward the camera so the defender is in front of his man and the ball stays visible.
+      // Stand on the basket side of the man, a step off the camera line so both bodies stay visible.
+      const camStep = livePass ? -1.8 : onBall ? -1.15 : -0.7;
+      let nx = THREE.MathUtils.clamp(man.position.x + camStep + (onBall ? 0 : (-dz / len) * side * 0.35), -6.5, 13.2);
+      // The broadcast camera has to see the defender between the man and the basket, not behind him.
+      let nz = man.position.z + Math.sign(hoop - man.position.z || 1) * Math.min(gapWanted, Math.max(2.4, Math.abs(hoop - man.position.z) * 0.46));
+      // A defender standing on the passer hides the hands and the ball.
+      if (livePass && man.userData.player.id === livePass.fromId) {
+        nx = THREE.MathUtils.clamp(man.position.x - 2.6, -6.5, 13.2);
+        nz = man.position.z + Math.sign(hoop - man.position.z || 1) * 3.4;
+      }
+      defenderFig.userData.tx = nx;
+      defenderFig.userData.tz = nz;
+      // Stay on the man. A defender who is still running over is not guarding.
+      defenderFig.position.x = nx;
+      defenderFig.position.z = nz;
+      defenderFig.userData.guardId = man.userData.player.id;
+      const manGap = Math.hypot(defenderFig.position.x - man.position.x, defenderFig.position.z - man.position.z);
+      if (shooting && manGap < 7.2) defenderFig.userData.pose = "contest";
+      else defenderFig.userData.pose = "guard";
+      defenderFig.userData.faceYaw = Math.atan2(man.position.x - defenderFig.position.x, man.position.z - defenderFig.position.z);
+      defenderFig.rotation.y = defenderFig.userData.faceYaw;
+    }
+  }
+
   function tick() {
     if (!running || !courtLive) {
       raf = 0;
@@ -3937,6 +4046,21 @@ export function createCourt(canvas, labelRoot, options = {}) {
     }
     raf = requestAnimationFrame(tick);
     if (portraitHold) {
+      const held = [...figures.values(), ballBoys[1], ballBoys[-1]].find((fig) => fig?.visible);
+      if (held?.userData?.armL && held.userData.armR) {
+        held.userData.armL.rotation.set(-0.04, 0, -0.24);
+        held.userData.armR.rotation.set(-0.04, 0, 0.24);
+        held.userData.armL.userData.elbow.rotation.set(0.12, 0, 0);
+        held.userData.armR.userData.elbow.rotation.set(0.12, 0, 0);
+        if (held.userData.handL) {
+          held.userData.handL.rotation.set(0.04, 1.15, 0.04);
+          held.userData.handR.rotation.set(0.04, -1.15, -0.04);
+          curlHand(held.userData.handL, 0.12);
+          curlHand(held.userData.handR, 0.12);
+          held.userData.handL.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.1; });
+          held.userData.handR.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.1; });
+        }
+      }
       renderer.render(scene, camera);
       return;
     }
@@ -3951,6 +4075,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
     if (dt > 0) animTime += dt;
     const t = animTime;
     if (dt > 0) {
+      openLane();
       for (const fig of figures.values()) {
         const tx = THREE.MathUtils.clamp(fig.userData.tx ?? fig.position.x, -23.6, 23.6);
         // The inbounder has to stand behind the baseline. A tighter clamp pulled him back onto the court.
@@ -4019,7 +4144,14 @@ export function createCourt(canvas, labelRoot, options = {}) {
           b.position.z += nz * push;
         }
       }
+      stickDefense();
+      openLane();
       for (const fig of figures.values()) {
+        // A defender is placed on his man after the step. That placement is not a run.
+        if (fig.userData.guardId) {
+          fig.userData.fromX = fig.position.x;
+          fig.userData.fromZ = fig.position.z;
+        }
         const fromX = fig.userData.fromX ?? fig.position.x;
         const fromZ = fig.userData.fromZ ?? fig.position.z;
         const moveX = fig.position.x - fromX;
@@ -4088,6 +4220,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
       // A paused inbound must not freeze a half-swung leg. A jumper keeps the bent knees of the dunk.
       const plant = (fig) => {
         if (!fig?.userData?.legL || fig.userData.sitting) return;
+        const pose = fig.userData.pose;
+        if (pose === "guard" || pose === "contest" || pose === "shoot" || pose === "dunk" || pose === "pass" || pose === "catch") {
+          animateLimbs(fig, 1, animTime);
+          return;
+        }
         if ((fig.userData.jump || 0) > 0.35) {
           const bend = fig.userData.pose === "dunk" ? 1.18 : 0.72;
           fig.userData.legL.rotation.x = 0.18;
@@ -4173,17 +4310,24 @@ export function createCourt(canvas, labelRoot, options = {}) {
             // The ball sits in the hands. Lifting it off the palms leaves a gap.
             ball.position.set(mid.x, mid.y, mid.z);
             ballDriven = true;
+          } else if ((owner.userData.moveSpeed || 0) < 1.6) {
+            // A stopped handler holds the ball. A ball parked on the floor reads as a loose ball.
+            owner.userData.inboundHold = false;
+            ball.position.set(hold.x, Math.max(hold.y, 3.35), hold.z);
+            ballDriven = true;
           } else {
             owner.userData.inboundHold = false;
             const bounce = Math.abs(Math.sin(t * 8.4));
             const radius = BALL_RADIUS;
-            const floor = radius;
-            // At the top of the bounce the ball meets the dribbling hand.
-            // A bounce that never leaves the floor reads as a loose ball.
-            const peak = Math.max(2.7, hold.y - radius * 0.05);
-            const target = bounce > 0.78
+            // Keep the bounce beside the handler. A ball parked on the floor away from him reads as a loose ball.
+            const floor = Math.max(radius, 1.15);
+            const peak = Math.max(2.85, hold.y - radius * 0.05);
+            const beside = hold.clone();
+            beside.x = owner.position.x + Math.sin(owner.rotation.y) * 0.85 + Math.cos(owner.rotation.y) * 0.55;
+            beside.z = owner.position.z + Math.cos(owner.rotation.y) * 0.85 - Math.sin(owner.rotation.y) * 0.55;
+            const target = bounce > 0.62
               ? hold.clone()
-              : new THREE.Vector3(hold.x, floor + bounce * (peak - floor), hold.z);
+              : new THREE.Vector3(beside.x, floor + bounce * (peak - floor), beside.z);
             // The ball travels to the hand. It does not jump there.
             const gap = ball.position.distanceTo(target);
             // A ball already with the dribbler stays in the bounce. A ball coming from a pass still travels.
@@ -4206,30 +4350,83 @@ export function createCourt(canvas, labelRoot, options = {}) {
         if (gap > reach) ball.position.lerp(ballGuide, reach / gap);
         else ball.position.copy(ballGuide);
       }
+      if (makeShown && animTime < netHoldUntil) {
+        ballMode = "free";
+        dribbleOwner = null;
+        ball.position.set(0.62, 9.02, netHoldSign * HOOP_Z);
+        ballDriven = true;
+        // Keep the rim clear, and leave the nearby players in the frame so the make is a play, not an empty hoop.
+        for (const fig of figures.values()) {
+          if (fig.userData.sitting) continue;
+          const nearRim = Math.hypot(fig.position.x, fig.position.z - netHoldSign * HOOP_Z) < 3.4;
+          if (!nearRim) continue;
+          fig.position.x += fig.position.x >= 0 ? 0.18 : -0.18;
+          fig.userData.tx = fig.position.x;
+        }
+      }
+      ball.scale.setScalar(makeShown && animTime < netHoldUntil ? 1.95 : livePass ? 1.15 : 1);
+      if (livePass?.fromId && livePass?.toId) {
+        const from = figures.get(livePass.fromId);
+        const to = figures.get(livePass.toId);
+        if (from && to) {
+          const holding = from.userData.passPhase !== "release";
+          if (holding || ball.position.y < 3.4) {
+            if (holding) {
+              const left = handPoint(from, 4.5);
+              const right = handPoint(from, 4.5);
+              from.updateMatrixWorld(true);
+              const palmL = from.userData.handL ? from.userData.handL.localToWorld(from.userData.handL.userData.palm.clone()) : left;
+              const palmR = from.userData.handR ? from.userData.handR.localToWorld(from.userData.handR.userData.palm.clone()) : right;
+              ball.position.copy(palmL).add(palmR).multiplyScalar(0.5);
+              ball.position.y = Math.max(ball.position.y, 4.15);
+            } else {
+              ball.position.y = Math.max(ball.position.y, 4.25);
+            }
+          }
+        }
+      }
       ball.rotation.x += dt * 5;
       ball.rotation.z += dt * 2.4;
       updateCrowd(dt, t);
       if (netShake > 0) {
-        netShake = Math.max(0, netShake - dt * 0.48);
-        const wave = Math.sin(netShake * 22) * netShake;
+        netShake = Math.max(0, netShake - dt * 0.32);
+        const amp = Math.min(1, netShake / 4.4);
+        const wave = Math.sin(animTime * 16) * amp;
         for (const hoop of [hoopPos, hoopNeg]) {
           if (!hoop?.userData?.net) continue;
-          hoop.userData.net.rotation.z = wave * 0.55;
-          hoop.userData.net.rotation.x = wave * 0.42;
-          hoop.userData.net.position.y = Math.abs(wave) * 0.18;
-          hoop.userData.net.scale.set(1 + Math.abs(wave) * 0.55, 1 - Math.abs(wave) * 0.28, 1 + Math.abs(wave) * 0.55);
+          // Swing the net around the rim. A rotation around the floor throws the net onto the court.
+          hoop.userData.net.rotation.z = wave * 1.25;
+          hoop.userData.net.rotation.x = wave * 0.9;
+          hoop.userData.net.position.y = 10 - Math.abs(wave) * 0.55;
+          hoop.userData.net.position.x = wave * 0.48;
+          hoop.userData.net.scale.set(1 + Math.abs(wave) * 0.8, 1 + Math.abs(wave) * 0.28, 1 + Math.abs(wave) * 0.8);
         }
       } else {
         for (const hoop of [hoopPos, hoopNeg]) {
           if (!hoop?.userData?.net) continue;
           hoop.userData.net.rotation.set(0, 0, 0);
-          hoop.userData.net.position.y = 0;
+          hoop.userData.net.position.set(0, 10, hoop.userData.rimZ);
           hoop.userData.net.scale.set(1, 1, 1);
         }
       }
       applyCamera(dt);
     } else {
+      stickDefense();
+      for (const fig of figures.values()) animateLimbs(fig, 0, animTime);
       // Snap the courtside frame while paused so the held ball stays centered.
+      ball.scale.setScalar(makeShown && animTime < netHoldUntil ? 1.95 : livePass ? 1.15 : 1);
+      if (netShake > 0) {
+        const amp = Math.min(1, netShake / 4.4);
+        const wave = Math.sin(animTime * 16) * amp;
+        for (const hoop of [hoopPos, hoopNeg]) {
+          if (!hoop?.userData?.net) continue;
+          hoop.userData.net.rotation.z = wave * 1.25;
+          hoop.userData.net.rotation.x = wave * 0.9;
+          hoop.userData.net.position.y = 10 - Math.abs(wave) * 0.55;
+          hoop.userData.net.position.x = wave * 0.48;
+          hoop.userData.net.scale.set(1 + Math.abs(wave) * 0.8, 1 + Math.abs(wave) * 0.28, 1 + Math.abs(wave) * 0.8);
+        }
+      }
       applyCamera(0);
     }
     renderer.render(scene, camera);
@@ -4237,8 +4434,9 @@ export function createCourt(canvas, labelRoot, options = {}) {
 
   function passKindFor(from, to, seed = 0) {
     const dist = from && to ? Math.hypot(from.position.x - to.position.x, from.position.z - to.position.z) : 12;
-    if (dist > 28) return "overhead";
-    if (dist < 13 && seed % 3 === 0) return "bounce";
+    void dist;
+    void seed;
+    // A watched pass is a chest pass. An overhead hold reads as a shot.
     return "chest";
   }
 
@@ -4248,7 +4446,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
     ballDriven = true;
     // The first part of a pass stays in the hands so the push is visible. A ball that leaves at once reads as a toss.
     const held = kind === "chest" || kind === "bounce" || kind === "overhead";
-    const travel = held ? Math.max(0, (u - 0.34) / 0.66) : u;
+    const travel = held ? Math.max(0, (u - 0.42) / 0.58) : u;
     ball.position.lerpVectors(from, to, travel);
     if (kind === "bounce") {
       // A bounce pass drops to the floor, then comes up into the hands.
@@ -4259,18 +4457,20 @@ export function createCourt(canvas, labelRoot, options = {}) {
     } else if (kind === "overhead") {
       ball.position.y = from.y + (to.y - from.y) * travel + Math.sin(Math.PI * travel) * Math.max(arc, 1.35);
     } else if (kind === "chest") {
-      // A chest pass stays at chest height. A high lob reads as a volleyball set.
-      ball.position.y = from.y + (to.y - from.y) * travel + Math.sin(Math.PI * travel) * 0.18;
+      // A chest pass leaves the hands and travels. A flat line disappears between the bodies.
+      ball.position.y = from.y + (to.y - from.y) * travel + Math.sin(Math.PI * travel) * 2.35;
     } else {
       ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * arc;
     }
   }
 
-  function passChest(fig, kind = "chest") {
+  function passChest(fig, kind = "chest", toward = null) {
     if (!fig) return new THREE.Vector3(0, 4.2, 0);
-    const yaw = fig.rotation.y;
-    const reach = kind === "overhead" ? 0.38 : 0.92;
-    const y = kind === "overhead" ? (fig.userData.hipY || 3.4) + 2.9 : kind === "bounce" ? 3.2 : 4.25;
+    const yaw = toward
+      ? Math.atan2(toward.position.x - fig.position.x, toward.position.z - fig.position.z)
+      : fig.rotation.y;
+    const reach = kind === "overhead" ? 0.7 : 1.35;
+    const y = kind === "overhead" ? (fig.userData.hipY || 3.4) + 2.9 : 4.55;
     return new THREE.Vector3(
       fig.position.x + Math.sin(yaw) * reach,
       y + (fig.position.y || 0),
@@ -4280,17 +4480,20 @@ export function createCourt(canvas, labelRoot, options = {}) {
 
   function drivePass(from, to, u, kind) {
     if (!from || !to) return kind || "chest";
-    const passKind = kind || "chest";
+    const passKind = kind === "bounce" ? "chest" : (kind || "chest");
     from.userData.pose = "pass";
     from.userData.passKind = passKind;
-    from.userData.passPhase = u < 0.34 ? "hold" : "release";
+    from.userData.passPhase = u < 0.42 ? "hold" : "release";
     to.userData.pose = "catch";
-    from.userData.faceYaw = Math.atan2(to.position.x - from.position.x, to.position.z - from.position.z);
+    // Turn the passer a little toward the sideline so both hands and the ball stay visible.
+    const passYaw = Math.atan2(to.position.x - from.position.x, to.position.z - from.position.z);
+    from.userData.faceYaw = passYaw + (from.userData.passPhase === "release" ? 0.12 : 0.42);
     to.userData.faceYaw = Math.atan2(from.position.x - to.position.x, from.position.z - to.position.z);
+    from.rotation.y = from.userData.faceYaw;
     livePass = { fromId: from.userData.player.id, toId: to.userData.player.id };
     ballMode = "free";
     dribbleOwner = null;
-    lerpBall(passChest(from, passKind), passChest(to, "chest"), u, passKind === "overhead" ? 1.35 : 0.2, passKind);
+    lerpBall(passChest(from, passKind, to), passChest(to, "chest", from), u, passKind === "overhead" ? 1.35 : 0.2, passKind);
     return passKind;
   }
 
@@ -4561,7 +4764,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
       }
     }
     if (inboundPass?.from && inboundPass?.to) {
-      const u = Math.min(1, (animTime - inboundPass.at) / 0.7);
+      const u = Math.min(1, (animTime - inboundPass.at) / 1.35);
       const inboundKind = inboundPass.kind || markPass(inboundPass.from, inboundPass.to, event?.index || 0);
       drivePass(inboundPass.from, inboundPass.to, u, inboundKind);
       if (u >= 1) {
@@ -4596,7 +4799,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
     // After the inbound or the rebound, the ball keeps moving. A handler who stands on the ball is a stall.
     attackDir = newSign;
     if (outletPass?.from && outletPass?.to) {
-      const u = Math.min(1, (animTime - outletPass.at) / 0.62);
+      const u = Math.min(1, (animTime - outletPass.at) / 1.25);
       ballMode = "free";
       dribbleOwner = null;
       const outletKind = outletPass.kind || markPass(outletPass.from, outletPass.to, event?.index || 0);
@@ -4685,6 +4888,16 @@ export function createCourt(canvas, labelRoot, options = {}) {
       fig.userData.pose = "run";
       fig.userData.faceYaw = Math.atan2(-spot.x * 0.2, sign * HOOP_Z - spot.z);
     }
+    if (!onOffense) {
+      stickDefense();
+      for (const id of lineupIds(team, liveEvent)) {
+        const fig = figures.get(id);
+        if (!fig || fig.userData.tx == null) continue;
+        fig.position.x = fig.userData.tx;
+        fig.position.z = fig.userData.tz;
+        fig.userData.pose = "guard";
+      }
+    }
   }
 
   function layoutInbound(scoredSign, inboundTeam, defendTeam, event) {
@@ -4744,13 +4957,15 @@ export function createCourt(canvas, labelRoot, options = {}) {
     // A long frame can jump the ball from above the rim to the floor. That crossing still counts.
     const y = ball.position.y;
     const inRim = Math.abs(ball.position.x) < 0.85 && Math.abs(ball.position.z - sign * HOOP_Z) < 0.85;
-    // The rim is at 10 feet and the net ends near 8.4. The score waits until the ball is through the net.
-    const inside = y < 8.15 && y > 2.2;
-    const crossed = rimPrevY != null && rimPrevY >= 9.72 && y < 8.15;
+    // The rim is at 10 feet and the net ends near 8.0. The make is shown while the ball is in the net.
+    const inside = y < 9.72 && y > 8.15;
+    const crossed = rimPrevY != null && rimPrevY >= 9.72 && y < 9.72;
     if (inRim && (inside || crossed)) {
       makeShown = true;
       rimReached = true;
-      netShake = 3.2;
+      netShake = 4.4;
+      netHoldSign = sign;
+      if (!netHoldUntil || animTime > netHoldUntil) netHoldUntil = animTime + 2.8;
     }
     rimPrevY = y;
   }
@@ -4761,18 +4976,15 @@ export function createCourt(canvas, labelRoot, options = {}) {
     dribbleOwner = null;
     // Through the rim and into the net first. Then out the bottom onto the floor.
     const t = Math.min(1, Math.max(0, u));
-    const held = Math.min(1, t / 0.62);
-    const fall = t <= 0.62 ? 0 : (t - 0.62) / 0.38;
-    // Low enough that the ball is inside the net, below the rim, before it drops out.
-    const yIn = 9.12;
-    let y = t <= 0.62
+    const held = Math.min(1, t / 0.78);
+    const fall = t <= 0.78 ? 0 : (t - 0.78) / 0.22;
+    // Hold the ball inside the net, below the rim, so the make and the moving net stay visible.
+    const yIn = 9.02;
+    let y = t <= 0.78
       ? 9.78 - held * (9.78 - yIn)
       : Math.max(BALL_RADIUS, yIn - fall * (yIn - BALL_RADIUS));
-    // A made ball that is already falling does not jump back up to the rim.
-    if (ball.position.y < y - 0.05 && Math.abs(ball.position.x) < 1.1 && Math.abs(ball.position.z - sign * HOOP_Z) < 1.1) {
-      y = Math.max(BALL_RADIUS, ball.position.y - 0.12);
-    }
-    ball.position.set(0, y, sign * HOOP_Z);
+    if (makeShown && animTime < netHoldUntil) y = 9.02;
+    ball.position.set(makeShown && animTime < netHoldUntil ? 0.62 : 0, y, sign * HOOP_Z);
     ballDriven = true;
     noteMake(sign);
   }
@@ -4794,8 +5006,8 @@ export function createCourt(canvas, labelRoot, options = {}) {
     const offIds = lineupIds(offense, event).filter((id) => !used.has(id));
     const defIds = lineupIds(defense, event).filter((id) => !used.has(id));
     // NBA free throw: both sides of the lane, defense nearest the basket, then offense, alternating.
-    const trip = (event.index || 0) + (event.attempt || 1);
-    const jitter = ((trip % 5) - 2) * 2.15;
+    const trip = tripIndex + (event.attempt || 1);
+    const jitter = ((trip % 5) - 2) * 2.85;
     const lane = [
       { id: defIds[0], x: -6.15 - jitter, dist: 6.3 + (trip % 3) * 0.35 },
       { id: defIds[1], x: 6.15 + jitter, dist: 6.5 - (trip % 3) * 0.28 },
@@ -4829,9 +5041,9 @@ export function createCourt(canvas, labelRoot, options = {}) {
     }
     if (shooter) {
       const away = Math.hypot(shooter.position.x, shooter.position.z - standZ);
-      const standShift = (((event.index || 0) + (event.attempt || 1)) % 5 - 2) * 1.85;
+      const standShift = ((tripIndex + (event.attempt || 1)) % 5 - 2) * 2.45;
       shooter.userData.tx = standShift;
-      shooter.userData.tz = standZ + sign * ((((event.attempt || 1) + (event.index || 0)) % 3) - 1) * 0.85;
+      shooter.userData.tz = standZ + sign * ((((event.attempt || 1) + tripIndex) % 3) - 1) * 0.85;
       shooter.userData.faceYaw = Math.atan2(0 - shooter.position.x, sign * HOOP_Z - shooter.position.z);
       if (shooting) {
         shooter.userData.pose = "shoot";
@@ -5009,7 +5221,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
 
     if (shooter) shooter.userData.jump = 0;
     const hoop = sign > 0 ? hoopPos : hoopNeg;
-    if (hoop?.userData?.net) hoop.userData.net.scale.set(1, 1, 1);
+    if (hoop?.userData?.net) {
+      hoop.userData.net.scale.set(1, 1, 1);
+      hoop.userData.net.rotation.set(0, 0, 0);
+      hoop.userData.net.position.y = 10;
+    }
     freeThrowSign = 0;
     if (event.made && !makeShown) {
       // The stoppage ended before the ball was shown in the rim. Show the free throw, then the drop.
@@ -5033,12 +5249,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
     const rim = new THREE.Vector3(0, 9.78, sign * HOOP_Z);
     const alreadyDropping = ball.position.y < 9.35 && Math.abs(ball.position.x) < 1.05 && Math.abs(ball.position.z - sign * HOOP_Z) < 1.05;
     if (alreadyDropping) {
-      const fromY = ball.position.y;
-      await animate(520, (u) => {
+      if (ball.position.y < 8.4) ball.position.set(0, 9.7, sign * HOOP_Z);
+      await animate(1500, (u) => {
         ballMode = "free";
         dribbleOwner = null;
-        ball.position.set(0, Math.max(BALL_RADIUS, fromY - u * (fromY - BALL_RADIUS)), sign * HOOP_Z);
-        noteMake(sign);
+        dropThroughRim(sign, u);
       });
       return makeShown;
     }
@@ -5106,7 +5321,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
         });
       }
     }
-    await animate(620, (u) => {
+    await animate(1500, (u) => {
       ballMode = "free";
       dribbleOwner = null;
       dropThroughRim(sign, u);
@@ -5121,9 +5336,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
   async function playEvent(event, durationMs, timing = {}) {
     if (!home || !event) return;
     liveEvent = event;
+    tripIndex += 1;
     rimReached = false;
     makeShown = false;
     rimPrevY = null;
+    netHoldUntil = 0;
     playShown = false;
     shownPass = false;
     shownPasserId = null;
@@ -5181,7 +5398,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
       await animate(durationMs, (_u, elapsed) => {
         const t = elapsed / 1000;
         if (openPass?.from && openPass?.to) {
-          const u = Math.min(1, (t - openPass.at) / 1.35);
+          const u = Math.min(1, (t - openPass.at) / 1.75);
           livePass = { fromId: openPass.from.userData.player.id, toId: openPass.to.userData.player.id };
           ballMode = "free";
           dribbleOwner = null;
@@ -5216,12 +5433,13 @@ export function createCourt(canvas, labelRoot, options = {}) {
           const dx = 0 - man.position.x;
           const dz = hoop - man.position.z;
           const len = Math.hypot(dx, dz) || 1;
-          const gapWanted = man.userData.player.id === dribbleOwner ? 3.8 : 4.8;
-          defenderFig.userData.tx = THREE.MathUtils.clamp(man.position.x + (dx / len) * gapWanted + (-dz / len) * 2.6, -22.5, 22.5);
-          defenderFig.userData.tz = man.position.z + (dz / len) * gapWanted + (dx / len) * 2.6;
+          const gapWanted = man.userData.player.id === dribbleOwner ? 3.15 : 3.7;
+          const side = man.userData.player.id === dribbleOwner ? 1.15 : 1.45;
+          defenderFig.userData.tx = THREE.MathUtils.clamp(man.position.x + (dx / len) * gapWanted + (-dz / len) * side, -22.5, 22.5);
+          defenderFig.userData.tz = man.position.z + (dz / len) * gapWanted + (dx / len) * side;
           defenderFig.userData.guardId = man.userData.player.id;
-          const gap = Math.hypot(defenderFig.position.x - defenderFig.userData.tx, defenderFig.position.z - defenderFig.userData.tz);
-          defenderFig.userData.pose = gap > 1.35 ? "run" : "guard";
+          const manGap = Math.hypot(defenderFig.position.x - man.position.x, defenderFig.position.z - man.position.z);
+          defenderFig.userData.pose = manGap < 6.2 ? "guard" : "run";
           defenderFig.userData.faceYaw = Math.atan2(man.position.x - defenderFig.position.x, man.position.z - defenderFig.position.z);
         }
       });
@@ -5394,13 +5612,23 @@ export function createCourt(canvas, labelRoot, options = {}) {
     const shotSpot = { x: 0, z: sign * 28 };
     if (shooter) {
       if (event.shotSpot) {
-        shotSpot.x = event.shotSpot.x + (((event.index || 0) % 5) - 2) * 1.15;
+        shotSpot.x = event.shotSpot.x + ((tripIndex % 5) - 2) * 1.15;
         shotSpot.z = sign * (HOOP_Z - event.shotSpot.zFromHoop);
       } else {
         const three = event.shotType === "three";
         const side = shooter.position.x >= 0 ? 1 : -1;
-        shotSpot.x = (event.shotType === "dunk" || event.shotType === "layup" ? 1.5 : three ? 18.2 : 8) * side;
-        shotSpot.z = sign * (HOOP_Z - (event.shotType === "dunk" || event.shotType === "layup" ? 2.4 : three ? 18.4 : 12.5));
+        shotSpot.x = (event.shotType === "dunk" || event.shotType === "layup" ? 1.5 : three ? 10.6 : 8) * side;
+        shotSpot.z = sign * (HOOP_Z - (event.shotType === "dunk" || event.shotType === "layup" ? 2.4 : three ? 22.6 : 12.5));
+      }
+      // Keep the watched shot on the camera side. A far-wing release hides the form and the make.
+      if (event.shotType !== "dunk" && event.shotType !== "layup") {
+        shotSpot.x = THREE.MathUtils.clamp(shotSpot.x, 2.2, 12.2);
+        if (event.shotType === "three") {
+          // A three from the wing stays on the camera side. A shot from the middle of the floor hides the shooter.
+          shotSpot.x = THREE.MathUtils.clamp(Math.max(shotSpot.x, 7.4), 7.4, 12.2);
+          const hoopDist = Math.hypot(shotSpot.x, shotSpot.z - sign * HOOP_Z);
+          if (hoopDist < 24.4) shotSpot.z = sign * (HOOP_Z - Math.max(22.8, event.shotSpot?.zFromHoop || 22.8));
+        }
       }
       // Space to the wing first. Sending him to the shot spot now makes him run there and then back.
       const shooterSpot = spots(offense, true, sign).find((spot) => spot.id === shooter.userData.player.id);
@@ -5452,8 +5680,8 @@ export function createCourt(canvas, labelRoot, options = {}) {
     const needsPass = Boolean(passer && shooter && passer !== shooter && event.type !== "turnover");
     const flightSec = shotFlightSeconds(event);
     const finishSec = 1.9;
-    const gatherSec = 1.15;
-    const passSec = needsPass ? 1.4 : 0;
+    const gatherSec = 1.7;
+    const passSec = needsPass ? 1.85 : 0;
     let actionSec = passSec + gatherSec + flightSec + finishSec;
     const liveWindow = Math.max(0.45, liveSec || totalSec);
     if (actionSec > liveWindow * 0.9) actionSec = liveWindow * 0.9;
@@ -5479,8 +5707,12 @@ export function createCourt(canvas, labelRoot, options = {}) {
       } else if (name === "gather") {
         ballMode = "free";
         dribbleOwner = null;
+        livePass = null;
         shotAnchor = shooter || null;
-        if (shooter) setPose(shooter, event.shotType === "dunk" ? "dunk" : "shoot");
+        if (shooter) {
+          setPose(shooter, event.shotType === "dunk" ? "dunk" : "shoot");
+          shooter.userData.faceYaw = Math.atan2(0 - shooter.position.x, sign * HOOP_Z - shooter.position.z);
+        }
       } else if (name === "flight") {
         ballMode = "free";
         shotAnchor = shooter || null;
@@ -5531,9 +5763,9 @@ export function createCourt(canvas, labelRoot, options = {}) {
         const len = Math.hypot(dx, dz) || 1;
         // Stay between the man and the basket, and move when the man moves.
         const onBall = man.userData.player.id === ballManId;
-        const gapWanted = onBall ? 3.8 : 4.8;
-        // A step toward the sideline keeps the pair readable from the broadcast camera.
-        const side = 2.6;
+        const gapWanted = onBall ? 3.15 : 3.7;
+        // A small step toward the sideline keeps the pair readable from the broadcast camera.
+        const side = onBall ? 1.15 : 1.45;
         let nx = THREE.MathUtils.clamp(man.position.x + (dx / len) * gapWanted + (-dz / len) * side, -22.5, 22.5);
         let nz = man.position.z + (dz / len) * gapWanted + (dx / len) * side;
         // Stay between the man and the basket even after the sideline step.
@@ -5543,9 +5775,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
         defenderFig.userData.tx = nx;
         defenderFig.userData.tz = nz;
         defenderFig.userData.guardId = man.userData.player.id;
-        const gap = Math.hypot(defenderFig.position.x - nx, defenderFig.position.z - nz);
+        const manGap = Math.hypot(defenderFig.position.x - man.position.x, defenderFig.position.z - man.position.z);
+        const goalSide = (hoop - defenderFig.position.z) * (hoop - man.position.z) >= 0
+          && Math.abs(hoop - defenderFig.position.z) <= Math.abs(hoop - man.position.z) + 0.6;
         const shooting = man.userData.pose === "shoot" || man.userData.pose === "dunk";
-        defenderFig.userData.pose = shooting ? "contest" : gap > 1.35 ? "run" : "guard";
+        defenderFig.userData.pose = shooting && manGap < 6.5 ? "contest" : manGap < 7.4 && goalSide ? "guard" : "run";
         defenderFig.userData.faceYaw = Math.atan2(man.position.x - defenderFig.position.x, man.position.z - defenderFig.position.z);
       }
     };
@@ -5638,7 +5872,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
         }
         if (inbounder && receiver && inbounder !== receiver) {
           if (!chainPass) chainPass = { from: inbounder, to: receiver, at: t, start: handPoint(inbounder, 4.5).clone(), inbound: true };
-          const u = Math.min(1, (t - chainPass.at) / 0.9);
+          const u = Math.min(1, (t - chainPass.at) / 1.55);
           ballMode = "free";
           dribbleOwner = null;
           const inboundKind = markPass(inbounder, receiver, event.index || 0);
@@ -5664,7 +5898,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
       const passesLeft = Math.max(0, passChain.length - 1 - chainAt);
       const timeLeft = actionStart - t;
       if (chainPass && chainPass.from && chainPass.to) {
-        const u = Math.min(1, (t - chainPass.at) / 1.35);
+        const u = Math.min(1, (t - chainPass.at) / 1.75);
         ballMode = "free";
         dribbleOwner = null;
         livePass = { fromId: chainPass.from.userData.player.id, toId: chainPass.to.userData.player.id };
@@ -5689,7 +5923,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
       }
 
       if (swingPass && swingPass.from && swingPass.to) {
-        const u = Math.min(1, (t - swingPass.at) / 1.35);
+        const u = Math.min(1, (t - swingPass.at) / 1.75);
         ballMode = "free";
         dribbleOwner = null;
         livePass = { fromId: swingPass.from.userData.player.id, toId: swingPass.to.userData.player.id };
@@ -5917,7 +6151,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
             if (!victimPass || victimPass.toId !== victim.userData.player.id) {
               victimPass = { at: t, start: ball.position.clone(), fromId: holder.userData.player.id, toId: victim.userData.player.id, kind: markPass(holder, victim, event.index || 0) };
             }
-            const u = Math.min(1, (t - victimPass.at) / 0.75);
+            const u = Math.min(1, (t - victimPass.at) / 1.35);
             ballMode = "free";
             dribbleOwner = null;
             livePass = { fromId: victimPass.fromId, toId: victimPass.toId };
@@ -6032,7 +6266,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
         }
         enter("pass");
         livePass = { fromId: finalPass.fromId, toId: target.userData.player.id };
-        const passU = Math.min(1, (t - finalPass.at) / Math.max(1.2, passLen || 1.2));
+        const passU = Math.min(1, (t - finalPass.at) / Math.max(1.55, passLen || 1.55));
         const fromFig = finalPass.fromId ? figures.get(finalPass.fromId) : passer;
         const finalKind = markPass(fromFig, target, event.index || 0);
         if (fromFig && fromFig !== target) drivePass(fromFig, target, passU, finalKind);
@@ -6214,6 +6448,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
         }
       }
       if (shotAt == null) shotAt = t;
+      livePass = null;
       const gatherAt = shotAt;
       const flightAt = gatherAt + gatherLen;
       const finishAt = flightAt + flightLen;
@@ -6239,15 +6474,30 @@ export function createCourt(canvas, labelRoot, options = {}) {
       } else if (t < flightAt) {
         enter("gather");
         if (shooter) shooter.userData.pose = event.shotType === "dunk" ? "dunk" : "shoot";
+        if (shooter && event.shotType !== "dunk" && event.shotType !== "layup") {
+          for (const fig of figures.values()) {
+            if (fig === shooter || fig.userData.sitting) continue;
+            const gap = Math.hypot(fig.position.x - shooter.position.x, fig.position.z - shooter.position.z);
+            if (gap >= 5.6 || gap < 0.05) continue;
+            const awayX = (fig.position.x - shooter.position.x) / gap;
+            const awayZ = (fig.position.z - shooter.position.z) / gap;
+            fig.userData.tx = THREE.MathUtils.clamp(shooter.position.x + awayX * 6.4, -22, 22);
+            fig.userData.tz = shooter.position.z + awayZ * 6.4;
+          }
+        }
         if (event.shotType === "dunk" && shooter) {
           shooter.userData.tx = shotSpot.x * 0.35;
           shooter.userData.tz = sign * (HOOP_Z - 2.4);
         }
         const form = shooter ? (SHOOT_FORM[shooter.userData.player.id] || SHOOT_FORM.jordan) : SHOOT_FORM.jordan;
-        const holdY = event.shotType === "dunk" ? 6.2 : 5.15 + Math.max(0, -form.armR - 1.5) * 0.55;
-        const hold = shooter ? passChest(shooter, "overhead") : handPoint(shooter, holdY);
-        hold.y = holdY;
-        lerpBall(phaseFrom, hold, Math.min(1, (t - gatherAt) / Math.max(0.08, gatherLen)), 0.25);
+        const holdY = event.shotType === "dunk" ? 6.2 : 6.85 + Math.max(0, -form.armR - 1.5) * 0.28;
+        const hold = shooter ? handPoint(shooter, holdY) : new THREE.Vector3(0, holdY, 0);
+        hold.y = Math.max(hold.y, holdY);
+        hold.x += 0.2;
+        const rise = Math.min(1, (t - gatherAt) / Math.max(0.08, gatherLen));
+        lerpBall(phaseFrom, hold, rise, 0.25);
+        // Once the form is set, the ball stays in the shooting hand. A ball left at the chest hides the shot.
+        if (rise > 0.55) ball.position.copy(hold);
       } else if (t < finishAt) {
         enter("flight");
         if (shooter) shooter.userData.pose = event.shotType === "dunk" ? "dunk" : "shoot";
@@ -6648,10 +6898,15 @@ export function createCourt(canvas, labelRoot, options = {}) {
         const shooterName = liveEvent?.shooterName || figures.get(liveEvent?.shooterId)?.userData.player?.short;
         return shooterName ? `${shooterName} shoots.` : "The shot is in the air.";
       }
-      if (makeShown && (retrieveSign || ball.position.y > 1.2)) return "";
+      if (makeShown && (retrieveSign || ball.position.y > 1.2)) {
+        const scorer = liveEvent?.shooterName || figures.get(liveEvent?.shooterId)?.userData.player?.short;
+        const three = liveEvent?.shotType === "three" || pendingMake?.shotType === "three";
+        if (!scorer) return three ? "The three is good." : "The shot is good.";
+        return three ? `${scorer} hits the three.` : `${scorer} scores.`;
+      }
       if (shooterFig && shooterFig.userData.pose === "shoot" && !shotReleased) {
         const shooterName = shooterFig.userData.player?.short;
-        return shooterName ? `${shooterName} has the ball.` : "The shooter has the ball.";
+        return shooterName ? `${shooterName} shoots.` : "The shooter is shooting.";
       }
       if (!dribbleOwner && ball.position.y > 4.2) return "The ball is in the air.";
       if (!dribbleOwner && ball.position.y > 1.35) return "The ball is coming down.";
@@ -6665,6 +6920,8 @@ export function createCourt(canvas, labelRoot, options = {}) {
       const fig = id === "boy" ? ballBoys[1] : figures.get(id);
       if (!fig) return null;
       portraitHold = true;
+      portraitKey.intensity = 2.35;
+      portraitKey.position.set(fig.position.x + 5.6, fig.position.y + 7.4, fig.position.z + 3.6);
       // Close views have to show the person, not another player's arm across the lens.
       for (const other of figures.values()) other.visible = other === fig;
       for (const boy of [ballBoys[1], ballBoys[-1]]) boy.visible = boy === fig;
@@ -6672,16 +6929,19 @@ export function createCourt(canvas, labelRoot, options = {}) {
       fig.userData.pose = "idle";
       fig.userData.jump = 0;
       if (fig.userData.armL && fig.userData.armR) {
-        fig.userData.armL.rotation.x = -0.18;
-        fig.userData.armR.rotation.x = -0.18;
-        fig.userData.armL.userData.elbow.rotation.x = -0.35;
-        fig.userData.armR.userData.elbow.rotation.x = -0.35;
+        // Arms hang beside the body. Hands meeting in front read as a doll.
+        fig.userData.armL.rotation.set(-0.04, 0, -0.24);
+        fig.userData.armR.rotation.set(-0.04, 0, 0.24);
+        fig.userData.armL.userData.elbow.rotation.set(0.12, 0, 0);
+        fig.userData.armR.userData.elbow.rotation.set(0.12, 0, 0);
         if (fig.userData.handL) {
-          // Hands hang with the fingers visible. A palm aimed at the lens reads as a claw.
-          fig.userData.handL.rotation.set(0.12, 0.55, 0.18);
-          fig.userData.handR.rotation.set(0.12, -0.55, -0.18);
-          curlHand(fig.userData.handL, 0.22);
-          curlHand(fig.userData.handR, 0.22);
+          // Backs of the hands face the lens and the fingers hang apart. An edge-on palm reads as a block.
+          fig.userData.handL.rotation.set(0.04, 1.15, 0.04);
+          fig.userData.handR.rotation.set(0.04, -1.15, -0.04);
+          curlHand(fig.userData.handL, 0.12);
+          curlHand(fig.userData.handR, 0.12);
+          fig.userData.handL.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.1; });
+          fig.userData.handR.userData.fingers?.forEach((finger, i) => { finger.rotation.z = (i - 1.5) * -0.1; });
         }
       }
       if (fig.userData.legL && fig.userData.legR) {
@@ -6711,27 +6971,36 @@ export function createCourt(canvas, labelRoot, options = {}) {
       }
       // The face is built on the player's +Z. A head mesh direction can point the camera at the back.
       const faceDir = new THREE.Vector3(Math.sin(fig.rotation.y), 0, Math.cos(fig.rotation.y));
-      if (view === "body") {
+      if (view === "body" || view === "back") {
         // Stand in front of the face so the close view shows the person, head to shoes.
-        const dist = id === "boy" ? 8.4 : 9.2;
+        const dist = id === "boy" ? 9.6 : 8.8;
+        const height = fig.userData.heightFt || 6.4;
+        const sideSign = view === "back" ? -1 : 1;
         camera.position.set(
-          fig.position.x + faceDir.x * dist,
-          fig.position.y + (fig.userData.heightFt || 6.4) * 0.52,
-          fig.position.z + faceDir.z * dist
+          fig.position.x + faceDir.x * dist * sideSign,
+          fig.position.y + height * 0.52,
+          fig.position.z + faceDir.z * dist * sideSign
         );
-        camera.lookAt(fig.position.x, fig.position.y + (fig.userData.heightFt || 6.4) * 0.48, fig.position.z);
+        camera.lookAt(fig.position.x, fig.position.y + height * 0.5, fig.position.z);
       } else {
-        const close = id === "boy" ? 2.35 : 2.7;
-        camera.position.set(face.x + faceDir.x * close, face.y + 0.02, face.z + faceDir.z * close);
-        camera.lookAt(face.x, face.y - 0.08, face.z);
+        const close = id === "boy" ? 2.7 : 3.35;
+        // A three-quarter view shows the nose, the jaw, the ears, and the eyes in the sockets.
+        const side = new THREE.Vector3(faceDir.z, 0, -faceDir.x);
+        camera.position.set(
+          face.x + faceDir.x * close * 0.92 + side.x * 0.72,
+          face.y + 0.04,
+          face.z + faceDir.z * close * 0.92 + side.z * 0.72
+        );
+        camera.lookAt(face.x, face.y - 0.04, face.z);
       }
-      camera.fov = view === "body" ? 32 : 34;
+      camera.fov = view === "body" || view === "back" ? 32 : 28;
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
       return { id, view };
     },
     releasePortrait() {
       portraitHold = false;
+      portraitKey.intensity = 0;
       for (const other of figures.values()) other.visible = true;
       for (const boy of [ballBoys[1], ballBoys[-1]]) boy.visible = true;
     },
@@ -6825,6 +7094,14 @@ export function createCourt(canvas, labelRoot, options = {}) {
         shooterId: liveEvent?.shooterId || null,
         players,
       };
+    },
+    debugFace() {
+      const fig = figures.get("jordan");
+      let url = null;
+      fig?.traverse((node) => {
+        if (node.userData?.faceMap?.image) url = node.userData.faceMap.image.toDataURL("image/png");
+      });
+      return url;
     },
     debugCamera() {
       return {
