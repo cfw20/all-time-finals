@@ -511,6 +511,8 @@ button, .btn {
   font: inherit;
 }
 .commentary-choice button.on { background: #1b3d63; color: #fff; }
+#btnSound { font-weight: 700; }
+.ratings-wrap .box-scroll { display: block; overflow-x: auto; }
 .commentary-caption {
   position: absolute;
   left: 16px;
@@ -949,6 +951,7 @@ table.box th { color: var(--gold); letter-spacing: 0.06em; font-weight: 700; }
   .choice-row { grid-template-columns: 1fr; }
   .choice-card span { font-size: 18px; }
   .box-scroll { display: none; }
+  .ratings-wrap .box-scroll { display: block; }
   .box-cards { display: grid; gap: 8px; }
   .highlight-banner strong { font-size: 34px; }
   .mvp-card { grid-template-columns: 1fr; text-align: center; justify-items: center; }

@@ -72,18 +72,20 @@ function faceTexture(skinHex, hairHex, irisHex, hairStyle = "short") {
   const hair = new THREE.Color(hairHex);
   const iris = new THREE.Color(irisHex);
   const skinCss = `#${skin.getHexString()}`;
+  const skinDeep = skin.clone().offsetHSL(0.01, 0.04, -0.12);
+  const skinLight = skin.clone().offsetHSL(-0.01, -0.02, 0.08);
   g.fillStyle = skinCss;
   g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 4200; i++) {
-    const warm = Math.random() > 0.45;
+  for (let i = 0; i < 9000; i++) {
+    const warm = Math.random() > 0.5;
     g.fillStyle = warm
-      ? `rgba(255, 228, 206, ${0.02 + Math.random() * 0.04})`
-      : `rgba(48, 24, 16, ${0.025 + Math.random() * 0.04})`;
-    g.fillRect(Math.random() * 512, Math.random() * 512, 1.1, 1.1);
+      ? `rgba(255, 226, 204, ${0.015 + Math.random() * 0.035})`
+      : `rgba(42, 20, 14, ${0.02 + Math.random() * 0.04})`;
+    g.fillRect(Math.random() * 512, Math.random() * 512, 0.8 + Math.random(), 0.8 + Math.random());
   }
   // The face is projected onto the front of the head, so it is painted in the center of the canvas.
   const cx = 256;
-  const eyeY = 228;
+  const eyeY = 226;
   const shade = (x, y, rx, ry, color) => {
     const grad = g.createRadialGradient(x, y, 1, x, y, Math.max(rx, ry));
     grad.addColorStop(0, color);
@@ -94,132 +96,180 @@ function faceTexture(skinHex, hairHex, irisHex, hairStyle = "short") {
     g.fill();
   };
   // Forehead, temples, cheeks, and jaw. Flat skin reads as a doll.
-  shade(cx, 128, 156, 78, "rgba(255, 236, 220, 0.34)");
-  shade(cx - 122, 214, 54, 78, "rgba(42, 22, 14, 0.42)");
-  shade(cx + 122, 214, 54, 78, "rgba(42, 22, 14, 0.42)");
-  shade(cx - 80, 288, 62, 44, "rgba(148, 68, 48, 0.38)");
-  shade(cx + 80, 288, 62, 44, "rgba(148, 68, 48, 0.38)");
-  shade(cx - 46, 300, 18, 28, "rgba(90, 42, 30, 0.16)");
-  shade(cx + 46, 300, 18, 28, "rgba(90, 42, 30, 0.16)");
-  shade(cx, 372, 36, 16, "rgba(70, 36, 26, 0.18)");
-  shade(cx - 58, eyeY + 6, 40, 22, "rgba(28, 14, 10, 0.55)");
-  shade(cx + 58, eyeY + 6, 40, 22, "rgba(28, 14, 10, 0.55)");
-  shade(cx, 250, 28, 70, "rgba(255, 230, 210, 0.16)");
-  shade(cx - 70, 250, 28, 40, "rgba(40, 22, 14, 0.2)");
-  shade(cx + 70, 250, 28, 40, "rgba(40, 22, 14, 0.2)");
-  shade(cx - 108, 250, 36, 48, "rgba(48, 24, 16, 0.22)");
-  shade(cx + 108, 250, 36, 48, "rgba(48, 24, 16, 0.22)");
-  shade(cx, 328, 62, 28, "rgba(70, 36, 26, 0.16)");
-  shade(cx, 392, 78, 42, "rgba(52, 28, 20, 0.24)");
-  shade(cx - 54, 344, 20, 26, "rgba(48, 26, 18, 0.12)");
-  shade(cx + 54, 344, 20, 26, "rgba(48, 26, 18, 0.12)");
+  shade(cx, 118, 150, 70, "rgba(255, 236, 220, 0.28)");
+  shade(cx - 128, 210, 58, 86, "rgba(42, 22, 14, 0.38)");
+  shade(cx + 128, 210, 58, 86, "rgba(42, 22, 14, 0.38)");
+  shade(cx - 78, 286, 58, 40, "rgba(150, 70, 52, 0.28)");
+  shade(cx + 78, 286, 58, 40, "rgba(150, 70, 52, 0.28)");
+  shade(cx, 300, 22, 48, "rgba(255, 228, 210, 0.16)");
+  shade(cx - 18, 292, 16, 34, `rgba(${Math.round(skinDeep.r * 255)}, ${Math.round(skinDeep.g * 255)}, ${Math.round(skinDeep.b * 255)}, 0.28)`);
+  shade(cx + 18, 292, 16, 34, `rgba(${Math.round(skinDeep.r * 255)}, ${Math.round(skinDeep.g * 255)}, ${Math.round(skinDeep.b * 255)}, 0.24)`);
+  shade(cx, 318, 16, 12, "rgba(255, 230, 214, 0.28)");
+  shade(cx, 368, 70, 36, "rgba(52, 28, 20, 0.2)");
+  shade(cx, 404, 48, 22, "rgba(40, 22, 16, 0.16)");
   if (hairStyle === "bald") {
-    // A shaved head still has a hairline and scalp shadow. A blank crown reads as plastic.
-    const stubble = hair.clone().offsetHSL(0, -0.05, -0.02);
+    const stubble = hair.clone().offsetHSL(0, -0.04, -0.04);
     g.fillStyle = `#${stubble.getHexString()}`;
-    g.globalAlpha = 0.2;
-    for (let i = 0; i < 1400; i++) {
-      const x = cx - 96 + Math.random() * 192;
-      const y = 78 + Math.random() * 92;
-      if (y > 148 && Math.abs(x - cx) < 70) continue;
-      g.fillRect(x, y, 1.15, 1.15);
+    g.globalAlpha = 0.22;
+    for (let i = 0; i < 2200; i++) {
+      const x = cx - 110 + Math.random() * 220;
+      const y = 62 + Math.random() * 108;
+      if (y > 150 && Math.abs(x - cx) < 78) continue;
+      g.fillRect(x, y, 1.05, 1.05);
     }
     g.globalAlpha = 1;
-    shade(cx, 118, 88, 40, "rgba(30, 18, 12, 0.16)");
+    shade(cx, 108, 96, 46, "rgba(28, 16, 12, 0.18)");
   } else {
-    const line = hair.clone().offsetHSL(0, -0.02, -0.04);
+    const line = hair.clone().offsetHSL(0, -0.02, -0.05);
     g.fillStyle = `#${line.getHexString()}`;
-    g.globalAlpha = hairStyle === "crop" || hairStyle === "fade" ? 0.28 : 0.18;
-    for (let i = 0; i < 700; i++) {
-      const x = cx - 92 + Math.random() * 184;
-      const y = 132 + Math.random() * 42;
-      if (y > 158 && Math.abs(x - cx) < 42) continue;
-      g.fillRect(x, y, 1.2, 1.4);
+    g.globalAlpha = hairStyle === "crop" || hairStyle === "fade" ? 0.34 : 0.22;
+    for (let i = 0; i < 1100; i++) {
+      const x = cx - 100 + Math.random() * 200;
+      const y = 118 + Math.random() * 52;
+      if (y > 156 && Math.abs(x - cx) < 48) continue;
+      g.fillRect(x, y, 1.15, 1.5);
     }
     g.globalAlpha = 1;
   }
-  const brow = hair.clone().offsetHSL(0, -0.02, -0.12);
-  g.fillStyle = `#${brow.getHexString()}`;
-  g.globalAlpha = 0.82;
-  g.beginPath();
-  g.moveTo(cx - 104, 184);
-  g.quadraticCurveTo(cx - 64, 172, cx - 22, 182);
-  g.quadraticCurveTo(cx - 62, 190, cx - 104, 190);
-  g.closePath();
-  g.fill();
-  g.beginPath();
-  g.moveTo(cx + 104, 184);
-  g.quadraticCurveTo(cx + 64, 172, cx + 22, 182);
-  g.quadraticCurveTo(cx + 62, 190, cx + 104, 190);
-  g.closePath();
-  g.fill();
-  g.globalAlpha = 1;
-  const browHair = brow.clone().offsetHSL(0, -0.02, -0.06);
-  g.strokeStyle = `#${browHair.getHexString()}`;
+  const brow = hair.clone().offsetHSL(0, -0.02, -0.14);
+  g.strokeStyle = `#${brow.getHexString()}`;
   g.lineCap = "round";
-  for (let i = 0; i < 46; i++) {
-    const side = i < 23 ? -1 : 1;
-    const u = (i % 23) / 22;
-    const x = cx + side * (18 + u * 78);
-    const y = 184 + Math.sin(u * Math.PI) * -8 + (u > 0.7 ? (u - 0.7) * 14 : 0);
-    g.globalAlpha = 0.35 + (i % 5) * 0.08;
-    g.lineWidth = 1.1;
-    g.beginPath();
-    g.moveTo(x, y + 5);
-    g.quadraticCurveTo(x + side * 2, y - 2, x + side * 7, y - 1);
-    g.stroke();
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 70; i++) {
+      const u = i / 69;
+      const x = cx + side * (16 + u * 86);
+      const arch = Math.sin(u * Math.PI) * 10;
+      const y = 188 - arch + (u > 0.72 ? (u - 0.72) * 18 : 0);
+      g.globalAlpha = 0.28 + (i % 4) * 0.12;
+      g.lineWidth = 1.15 + (i % 3) * 0.25;
+      g.beginPath();
+      g.moveTo(x, y + 4);
+      g.quadraticCurveTo(x + side * 1.5, y - 1, x + side * (5 + (i % 3)), y - 2);
+      g.stroke();
+    }
   }
   g.globalAlpha = 1;
-  const eye = (x) => {
-    // Socket shadow under the eyeball. The open eye itself is the 3D eye, so this stays a shadow.
-    shade(x, eyeY + 2, 42, 22, "rgba(42, 24, 16, 0.5)");
-    shade(x, eyeY - 10, 32, 12, "rgba(255, 228, 210, 0.16)");
+  const paintEye = (x, side) => {
+    shade(x, eyeY + 4, 40, 20, "rgba(36, 18, 12, 0.42)");
+    shade(x, eyeY - 14, 34, 12, "rgba(255, 230, 214, 0.18)");
+    // An open eye with a lid, sclera, iris, and pupil. A blank socket reads as a doll.
+    g.save();
+    g.beginPath();
+    g.moveTo(x - 28, eyeY + 1);
+    g.quadraticCurveTo(x - 8, eyeY - 13, x + 26, eyeY - 1);
+    g.quadraticCurveTo(x + 8, eyeY + 12, x - 28, eyeY + 1);
+    g.closePath();
+    g.clip();
+    const sclera = g.createLinearGradient(x, eyeY - 12, x, eyeY + 12);
+    sclera.addColorStop(0, "#d9d2c8");
+    sclera.addColorStop(0.45, "#f3eee6");
+    sclera.addColorStop(1, "#cfc6bc");
+    g.fillStyle = sclera;
+    g.fillRect(x - 32, eyeY - 16, 64, 32);
+    const irisGrad = g.createRadialGradient(x + side * 1.2, eyeY, 1, x + side * 1.2, eyeY, 11);
+    irisGrad.addColorStop(0, `#${iris.clone().offsetHSL(0, 0.05, 0.08).getHexString()}`);
+    irisGrad.addColorStop(0.62, `#${iris.getHexString()}`);
+    irisGrad.addColorStop(1, "#120c08");
+    g.fillStyle = irisGrad;
+    g.beginPath();
+    g.arc(x + side * 1.2, eyeY + 0.4, 10.2, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#0a0706";
+    g.beginPath();
+    g.arc(x + side * 1.2, eyeY + 0.4, 4.4, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "rgba(255,255,255,0.9)";
+    g.beginPath();
+    g.arc(x + side * 1.2 - 3.2, eyeY - 2.6, 1.8, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    g.strokeStyle = "rgba(32, 16, 12, 0.92)";
+    g.lineWidth = 2.1;
+    g.beginPath();
+    g.moveTo(x - 28, eyeY + 1);
+    g.quadraticCurveTo(x - 6, eyeY - 14, x + 27, eyeY - 1);
+    g.stroke();
+    g.strokeStyle = "rgba(70, 36, 28, 0.7)";
+    g.lineWidth = 1.3;
+    g.beginPath();
+    g.moveTo(x - 26, eyeY + 2);
+    g.quadraticCurveTo(x, eyeY + 12, x + 24, eyeY + 1);
+    g.stroke();
+    g.strokeStyle = "rgba(18, 10, 8, 0.75)";
+    g.lineWidth = 0.8;
+    for (let i = 0; i < 11; i++) {
+      const u = i / 10;
+      const lx = x - 24 + u * 48;
+      const ly = eyeY - 8 - Math.sin(u * Math.PI) * 5;
+      g.beginPath();
+      g.moveTo(lx, ly);
+      g.lineTo(lx + side * 0.4, ly - 3.2);
+      g.stroke();
+    }
   };
-  // Soft socket shade. A dark band across both eyes reads as a mask.
-  shade(cx - 58, eyeY + 2, 28, 14, "rgba(42, 24, 16, 0.22)");
-  shade(cx + 58, eyeY + 2, 28, 14, "rgba(42, 24, 16, 0.22)");
-  shade(cx, 250, 10, 36, "rgba(255, 232, 214, 0.28)");
-  shade(cx - 12, 300, 14, 26, "rgba(78, 42, 30, 0.28)");
-  shade(cx + 12, 304, 14, 28, "rgba(62, 32, 22, 0.28)");
-  shade(cx, 322, 18, 14, "rgba(255, 226, 206, 0.22)");
-  const lip = skin.clone().offsetHSL(-0.01, 0.16, -0.1);
-  const lipDark = lip.clone().offsetHSL(0, 0.04, -0.08);
-  shade(cx, 348, 20, 8, "rgba(70, 36, 26, 0.12)");
-  // A visible closed mouth. The lips stay readable in a close view.
+  paintEye(cx - 56, -1);
+  paintEye(cx + 56, 1);
+  // Nose bridge, tip, and nostrils stay painted on the sculpted nose.
+  shade(cx, 248, 8, 42, "rgba(255, 232, 214, 0.34)");
+  shade(cx - 14, 286, 12, 28, "rgba(70, 36, 26, 0.32)");
+  shade(cx + 14, 286, 12, 28, "rgba(62, 32, 22, 0.3)");
+  shade(cx, 304, 18, 12, "rgba(255, 226, 206, 0.26)");
+  g.fillStyle = `rgba(${Math.round(skinDeep.r * 180)}, ${Math.round(skinDeep.g * 140)}, ${Math.round(skinDeep.b * 120)}, 0.72)`;
+  g.beginPath();
+  g.ellipse(cx - 11, 312, 6.5, 3.6, -0.3, 0, Math.PI * 2);
+  g.ellipse(cx + 11, 312, 6.5, 3.6, 0.3, 0, Math.PI * 2);
+  g.fill();
+  const lip = skin.clone().lerp(new THREE.Color(0x8a4038), 0.48);
+  const lipDark = lip.clone().offsetHSL(0, 0.04, -0.1);
+  const lipLight = lip.clone().offsetHSL(0, -0.02, 0.08);
+  shade(cx, 338, 28, 10, "rgba(70, 36, 26, 0.16)");
   g.fillStyle = `#${lip.getHexString()}`;
   g.beginPath();
-  g.ellipse(cx, 348, 42, 9, 0, Math.PI, Math.PI * 2);
+  g.moveTo(cx - 40, 352);
+  g.quadraticCurveTo(cx - 18, 340, cx - 6, 346);
+  g.quadraticCurveTo(cx, 340, cx + 6, 346);
+  g.quadraticCurveTo(cx + 18, 340, cx + 40, 352);
+  g.quadraticCurveTo(cx, 358, cx - 40, 352);
   g.fill();
   g.fillStyle = `#${lipDark.getHexString()}`;
   g.beginPath();
-  g.ellipse(cx, 360, 40, 11, 0, 0, Math.PI);
+  g.moveTo(cx - 38, 353);
+  g.quadraticCurveTo(cx, 374, cx + 38, 353);
+  g.quadraticCurveTo(cx, 362, cx - 38, 353);
   g.fill();
-  g.strokeStyle = "rgba(42, 18, 14, 0.95)";
-  g.lineWidth = 2.6;
+  g.fillStyle = `#${lipLight.getHexString()}`;
+  g.globalAlpha = 0.35;
   g.beginPath();
-  g.moveTo(cx - 36, 354);
-  g.quadraticCurveTo(cx, 358, cx + 36, 354);
+  g.ellipse(cx, 362, 16, 4, 0, 0, Math.PI * 2);
+  g.fill();
+  g.globalAlpha = 1;
+  g.strokeStyle = "rgba(48, 20, 16, 0.9)";
+  g.lineWidth = 1.8;
+  g.beginPath();
+  g.moveTo(cx - 36, 353);
+  g.quadraticCurveTo(cx, 357, cx + 36, 353);
   g.stroke();
-  shade(cx, 392, 22, 10, "rgba(48, 26, 18, 0.14)");
+  shade(cx, 392, 24, 10, "rgba(48, 26, 18, 0.12)");
   if (hairStyle === "beard") {
     const beard = hair.clone().offsetHSL(0, -0.04, -0.06);
     g.fillStyle = `#${beard.getHexString()}`;
-    g.globalAlpha = 0.62;
-    for (let i = 0; i < 1800; i++) {
-      const x = cx - 78 + Math.random() * 156;
-      const y = 352 + Math.random() * 86;
-      const jaw = Math.hypot((x - cx) / 78, (y - 404) / 40);
+    g.globalAlpha = 0.7;
+    for (let i = 0; i < 2600; i++) {
+      const x = cx - 82 + Math.random() * 164;
+      const y = 348 + Math.random() * 92;
+      const jaw = Math.hypot((x - cx) / 82, (y - 408) / 42);
       if (jaw > 1) continue;
-      if (Math.abs(x - cx) < 36 && y < 408) continue;
-      if (y < 366 && Math.abs(x - cx) > 42) continue;
-      g.fillRect(x, y, 1.4, 2.1);
+      if (Math.abs(x - cx) < 34 && y < 372) continue;
+      if (y < 362 && Math.abs(x - cx) > 46) continue;
+      g.fillRect(x, y, 1.3, 2.2);
     }
-    g.globalAlpha = 0.75;
+    g.globalAlpha = 0.8;
     g.beginPath();
-    g.ellipse(cx, 356, 30, 5, 0, 0, Math.PI * 2);
+    g.ellipse(cx, 338, 28, 6, 0, 0, Math.PI * 2);
     g.fill();
     g.globalAlpha = 1;
   }
+  void skinLight;
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -265,25 +315,18 @@ function hairCardTexture(hex) {
   g.clearRect(0, 0, 128, 256);
   const rgb = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255].map((v) => Math.max(0, v - 18));
   // A filled lock with strands on top. Sparse lines read as scratches on a cap.
-  g.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
-  g.beginPath();
-  g.moveTo(46, 8);
-  g.quadraticCurveTo(28, 120, 40, 248);
-  g.lineTo(88, 248);
-  g.quadraticCurveTo(100, 120, 82, 8);
-  g.closePath();
-  g.fill();
+  // Separate strands. A filled lock reads as a patch on a cap.
   g.lineCap = "round";
-  for (let i = 0; i < 70; i++) {
-    const delta = Math.round((Math.random() - 0.5) * 46);
+  for (let i = 0; i < 46; i++) {
+    const delta = Math.round((Math.random() - 0.45) * 52);
     const shade = rgb.map((v) => Math.max(0, Math.min(255, v + delta)));
     g.strokeStyle = `rgb(${shade[0]}, ${shade[1]}, ${shade[2]})`;
-    g.globalAlpha = 0.7 + Math.random() * 0.3;
-    g.lineWidth = 1.6 + Math.random() * 2.2;
-    const x = 40 + Math.random() * 48;
+    g.globalAlpha = 0.78 + Math.random() * 0.22;
+    g.lineWidth = 2.2 + Math.random() * 2.8;
+    const x = 28 + Math.random() * 72;
     g.beginPath();
-    g.moveTo(x, 10 + Math.random() * 8);
-    g.quadraticCurveTo(x + (Math.random() - 0.5) * 6, 120, x + (Math.random() - 0.5) * 8, 244);
+    g.moveTo(x, 6 + Math.random() * 10);
+    g.quadraticCurveTo(x + (Math.random() - 0.5) * 10, 120, x + (Math.random() - 0.5) * 14, 246);
     g.stroke();
   }
   g.globalAlpha = 1;
@@ -539,14 +582,21 @@ function playerJerseyTexture(team, player) {
   };
   panel(0);
   panel(256);
+  // Each player gets a different trim so the uniforms are not one shared shirt.
+  const kit = (player.id || "").length + (player.num || 0);
+  g.fillStyle = kit % 2 ? team.colors.accent : team.colors.secondary;
+  g.fillRect(0, 18 + (kit % 4) * 6, 512, 5 + (kit % 3));
+  g.fillStyle = team.colors.accent;
+  g.fillRect(kit % 2 ? 8 : 236, 0, 10, 256);
+  g.fillRect(kit % 2 ? 264 : 492, 0, 10, 256);
   const stamp = (x, label, num) => {
     if (!num && !label) return;
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.lineJoin = "round";
     if (label) {
-      g.font = "700 22px sans-serif";
-      g.lineWidth = 4;
+      g.font = "800 36px sans-serif";
+      g.lineWidth = 5;
       g.strokeStyle = team.colors.secondary;
       g.fillStyle = team.colors.ink;
       g.strokeText(label, x, 62, 200);
@@ -569,8 +619,9 @@ function playerJerseyTexture(team, player) {
     stamp(0, label, num);
     g.restore();
   };
-  stampMirrored(384, (team.jerseyFront || team.name || "").toUpperCase(), player.num ? String(player.num) : "");
-  stampMirrored(128, (player.short || "").toUpperCase(), player.num ? String(player.num) : "");
+  // Names and numbers live on the front and back decals, where they stay readable.
+  stamp(384, "", "");
+  stamp(128, "", "");
   // Cloth grain keeps the shirt from reading as a plastic shell.
   for (let i = 0; i < 1800; i++) {
     g.fillStyle = i % 2 ? "rgba(255,255,255,0.045)" : "rgba(0,0,0,0.05)";
@@ -595,13 +646,13 @@ function jerseyDecal(team, player, back) {
   g.textBaseline = "middle";
   g.lineJoin = "round";
   const label = back ? player.short.toUpperCase() : (team.jerseyFront || team.name).toUpperCase();
-  g.font = back ? "700 36px sans-serif" : "700 34px sans-serif";
+  g.font = back ? "800 64px sans-serif" : "800 58px sans-serif";
   g.lineWidth = 7;
   g.strokeStyle = team.colors.secondary;
   g.fillStyle = team.colors.ink;
   g.strokeText(label, 128, 48, 236);
   g.fillText(label, 128, 48, 236);
-  g.font = "800 168px sans-serif";
+  g.font = "800 176px sans-serif";
   g.lineWidth = 12;
   const num = String(player.num);
   g.strokeText(num, 128, 190);
@@ -614,39 +665,45 @@ function jerseyDecal(team, player, back) {
 
 function makeHand(material, side, H) {
   const hand = new THREE.Group();
-  // A palm with separate fingers. One fused blob reads as a mitten.
+  // An adult palm with a heel, a thenar pad, and separate fingers. Thin rods read as claws.
   const palm = mergedMesh([
-    placePart(new THREE.CylinderGeometry(H * 0.016, H * 0.02, H * 0.03, 12), 0, H * 0.01, 0, 1.2, 1, 0.82),
-    placePart(new THREE.SphereGeometry(H * 0.034, 14, 10), 0, -H * 0.008, H * 0.004, 1.42, 0.62, 0.78),
-    placePart(new THREE.SphereGeometry(H * 0.022, 10, 8), 0, -H * 0.026, H * 0.008, 1.28, 0.55, 0.7),
+    placePart(new THREE.CylinderGeometry(H * 0.014, H * 0.016, H * 0.028, 14), 0, H * 0.01, 0, 1.15, 1, 0.72),
+    placePart(new THREE.SphereGeometry(H * 0.02, 16, 12), 0, -H * 0.008, H * 0.003, 1.22, 0.62, 0.7),
+    placePart(new THREE.SphereGeometry(H * 0.014, 12, 8), side * H * 0.012, -H * 0.003, H * 0.008, 1.0, 0.72, 0.7),
+    placePart(new THREE.SphereGeometry(H * 0.013, 12, 8), 0, -H * 0.024, H * 0.006, 1.18, 0.52, 0.64),
   ], material);
   hand.add(palm);
-  const lengths = [0.042, 0.048, 0.044, 0.036];
-  const spreads = [-0.0135, -0.0045, 0.0045, 0.0135];
-  const nailMat = new THREE.MeshStandardMaterial({ color: 0xe7c2ae, roughness: 0.38, metalness: 0 });
+  const lengths = [0.062, 0.07, 0.064, 0.054];
+  const spreads = [-0.024, -0.008, 0.008, 0.024];
+  const nailMat = new THREE.MeshStandardMaterial({ color: 0xe4c4b0, roughness: 0.42, metalness: 0 });
   const fingers = [];
   for (let i = 0; i < 4; i++) {
     const finger = new THREE.Group();
     const len = H * lengths[i];
-    const thick = H * (i === 3 ? 0.0092 : 0.0102);
-    finger.position.set(spreads[i] * H, -H * 0.03, H * 0.006);
-    const knuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 1.15, 8, 6), material);
-    knuckle.position.y = 0;
-    const prox = new THREE.Mesh(new THREE.CylinderGeometry(thick * 0.92, thick, len * 0.42, 8), material);
+    const thick = H * (i === 3 ? 0.0118 : 0.0132);
+    finger.position.set(spreads[i] * H, -H * 0.036, H * 0.008);
+    finger.rotation.z = (i - 1.5) * -0.04;
+    const knuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 1.22, 10, 8), material);
+    knuckle.scale.set(1.05, 0.82, 0.9);
+    const prox = new THREE.Mesh(new THREE.CylinderGeometry(thick * 0.9, thick * 1.02, len * 0.4, 10), material);
     prox.position.set(0, -len * 0.2, H * 0.002);
     const midJoint = new THREE.Group();
-    midJoint.position.set(0, -len * 0.4, H * 0.004);
-    const mid = new THREE.Mesh(new THREE.CylinderGeometry(thick * 0.78, thick * 0.88, len * 0.3, 8), material);
+    midJoint.position.set(0, -len * 0.4, H * 0.003);
+    const midKnuckle = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.95, 8, 6), material);
+    const mid = new THREE.Mesh(new THREE.CylinderGeometry(thick * 0.78, thick * 0.9, len * 0.28, 10), material);
     mid.position.y = -len * 0.14;
     const tipJoint = new THREE.Group();
     tipJoint.position.set(0, -len * 0.28, 0);
-    const tip = new THREE.Mesh(new THREE.CylinderGeometry(thick * 0.62, thick * 0.74, len * 0.22, 8), material);
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(thick * 0.62, thick * 0.76, len * 0.22, 10), material);
     tip.position.y = -len * 0.1;
-    const nail = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.55, 6, 4), nailMat);
-    nail.scale.set(1.05, 0.38, 0.7);
-    nail.position.set(0, -len * 0.2, thick * 0.35);
-    tipJoint.add(tip, nail);
-    midJoint.add(mid, tipJoint);
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.7, 8, 6), material);
+    pad.scale.set(1.05, 0.7, 0.85);
+    pad.position.set(0, -len * 0.2, thick * 0.15);
+    const nail = new THREE.Mesh(new THREE.SphereGeometry(thick * 0.52, 8, 6), nailMat);
+    nail.scale.set(1.15, 0.32, 0.72);
+    nail.position.set(0, -len * 0.16, thick * 0.42);
+    tipJoint.add(tip, pad, nail);
+    midJoint.add(midKnuckle, mid, tipJoint);
     finger.add(knuckle, prox, midJoint);
     finger.userData.mid = midJoint;
     finger.userData.tip = tipJoint;
@@ -654,21 +711,26 @@ function makeHand(material, side, H) {
     fingers.push(finger);
   }
   const thumb = new THREE.Group();
-  thumb.position.set(side * H * 0.028, -H * 0.004, H * 0.01);
-  thumb.rotation.z = side * 0.85;
-  thumb.rotation.x = 0.35;
-  const thumbBase = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.0072, H * 0.0084, H * 0.028, 8), material);
-  thumbBase.position.y = -H * 0.012;
-  const thumbTip = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.0056, H * 0.0066, H * 0.02, 8), material);
-  thumbTip.position.set(side * H * 0.002, -H * 0.032, H * 0.006);
-  thumbTip.rotation.x = 0.45;
-  thumb.add(thumbBase, thumbTip);
+  thumb.position.set(side * H * 0.02, -H * 0.002, H * 0.01);
+  thumb.rotation.z = side * 0.72;
+  thumb.rotation.x = 0.28;
+  const thumbBase = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.011, H * 0.013, H * 0.036, 10), material);
+  thumbBase.position.y = -H * 0.016;
+  const thumbJoint = new THREE.Mesh(new THREE.SphereGeometry(H * 0.012, 8, 6), material);
+  thumbJoint.position.y = -H * 0.034;
+  const thumbTip = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.0085, H * 0.01, H * 0.026, 10), material);
+  thumbTip.position.set(side * H * 0.002, -H * 0.046, H * 0.006);
+  thumbTip.rotation.x = 0.4;
+  const thumbPad = new THREE.Mesh(new THREE.SphereGeometry(H * 0.01, 8, 6), material);
+  thumbPad.scale.set(1, 0.7, 0.8);
+  thumbPad.position.set(side * H * 0.002, -H * 0.058, H * 0.01);
+  thumb.add(thumbBase, thumbJoint, thumbTip, thumbPad);
   hand.add(thumb);
   hand.userData.fingers = fingers;
   hand.userData.thumb = thumb;
   hand.userData.side = side;
   // The ball meets the finger pads. A point behind the palm leaves a gap.
-  hand.userData.palm = new THREE.Vector3(0, -H * 0.028, H * 0.04);
+  hand.userData.palm = new THREE.Vector3(0, -H * 0.04, H * 0.046);
   return hand;
 }
 
@@ -725,6 +787,31 @@ function ballTexture() {
   tex.wrapS = THREE.RepeatWrapping;
   return tex;
 }
+
+const SHOOT_FORM = {
+  stockton: { armL: -2.18, armR: -2.34, elbowL: -0.46, elbowR: -0.28, jump: 0.72 },
+  jordan: { armL: -2.52, armR: -2.78, elbowL: -0.18, elbowR: -0.06, jump: 1.72 },
+  pippen: { armL: -2.36, armR: -2.58, elbowL: -0.32, elbowR: -0.16, jump: 1.28 },
+  malone: { armL: -2.08, armR: -2.22, elbowL: -0.52, elbowR: -0.34, jump: 0.64 },
+  olajuwon: { armL: -2.28, armR: -2.12, elbowL: -0.4, elbowR: -0.48, jump: 0.88 },
+  thomas: { armL: -2.14, armR: -2.4, elbowL: -0.5, elbowR: -0.22, jump: 0.8 },
+  drexler: { armL: -2.44, armR: -2.66, elbowL: -0.24, elbowR: -0.1, jump: 1.46 },
+  wilkins: { armL: -2.48, armR: -2.7, elbowL: -0.2, elbowR: -0.08, jump: 1.58 },
+  barkley: { armL: -2.02, armR: -2.26, elbowL: -0.58, elbowR: -0.3, jump: 0.7 },
+  robinson: { armL: -2.32, armR: -2.5, elbowL: -0.34, elbowR: -0.18, jump: 1.12 },
+  curry: { armL: -2.22, armR: -2.08, elbowL: -0.36, elbowR: -0.54, jump: 0.92 },
+  wade: { armL: -2.4, armR: -2.62, elbowL: -0.26, elbowR: -0.12, jump: 1.34 },
+  lebron: { armL: -2.3, armR: -2.54, elbowL: -0.3, elbowR: -0.14, jump: 1.22 },
+  durant: { armL: -2.64, armR: -2.86, elbowL: -0.12, elbowR: -0.04, jump: 1.08 },
+  jokic: { armL: -1.92, armR: -2.16, elbowL: -0.62, elbowR: -0.4, jump: 0.42 },
+  paul: { armL: -2.16, armR: -2.38, elbowL: -0.48, elbowR: -0.24, jump: 0.76 },
+  harden: { armL: -2.26, armR: -2.46, elbowL: -0.38, elbowR: -0.2, jump: 0.86 },
+  leonard: { armL: -2.34, armR: -2.56, elbowL: -0.28, elbowR: -0.14, jump: 1.04 },
+  giannis: { armL: -2.46, armR: -2.68, elbowL: -0.22, elbowR: -0.1, jump: 1.4 },
+  howard: { armL: -2.1, armR: -2.3, elbowL: -0.44, elbowR: -0.26, jump: 0.96 },
+  boy: { armL: -2.2, armR: -2.36, elbowL: -0.4, elbowR: -0.24, jump: 0.5 },
+  "boy-away": { armL: -2.2, armR: -2.36, elbowL: -0.4, elbowR: -0.24, jump: 0.5 },
+};
 
 const HAIR_LOOK = {
   stockton: { style: "short", color: 0x4a3424 },
@@ -832,7 +919,7 @@ function hairScalp(headR, style) {
   const pos = geo.attributes.position;
   const nrm = geo.attributes.normal;
   // The shell has to sit outside the skull. A hair-thin lift lets the head hide the hair, and the leftover cards read as scratches.
-  const lift = headR * (crop ? 0.055 : 0.078);
+  const lift = headR * (crop ? 0.028 : 0.04);
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     let y = pos.getY(i);
@@ -842,8 +929,8 @@ function hairScalp(headR, style) {
     const ny = nrm.getY(i);
     const nz = nrm.getZ(i);
     if (y >= lineY) {
-      const bump = Math.abs(Math.sin(x * 34 + z * 19)) * headR * 0.07 + Math.abs(Math.cos(y * 23 + x * 11)) * headR * 0.05 + Math.abs(Math.sin(x * 9 - z * 27)) * headR * 0.035;
-      const crown = Math.max(0, y / headR) * headR * (crop ? 0.06 : 0.09);
+      const bump = Math.abs(Math.sin(x * 46 + z * 27)) * headR * 0.09 + Math.abs(Math.cos(y * 31 + x * 17)) * headR * 0.07 + Math.abs(Math.sin(x * 13 - z * 35)) * headR * 0.05;
+      const crown = Math.max(0, y / headR) * headR * (crop ? 0.04 : 0.07);
       // Lift away from the skull. A normal that points inward opens skin-colored holes in the hair.
       const len = Math.hypot(x, y, z) || 1;
       const push = lift + bump + crown;
@@ -896,14 +983,14 @@ function addHair(hips, player, headR, H) {
     color: 0xffffff,
     map: hairCardTexture(look.color),
     transparent: true,
-    alphaTest: 0.18,
+    alphaTest: 0.28,
     side: THREE.DoubleSide,
     roughness: 0.92,
     metalness: 0,
     depthWrite: true,
   });
   const root = new THREE.Group();
-  root.position.set(0, H * 0.322, 0);
+  root.position.set(0, H * 0.304, 0);
   root.scale.set(1.02, 1.04, 1.02);
   const scalpMat = mat.clone();
   scalpMat.map = mat.map;
@@ -918,13 +1005,13 @@ function addHair(hips, player, headR, H) {
     return;
   }
   const crop = look.style === "crop" || look.style === "fade";
-  // A short shell keeps the scalp covered. Cards alone leave a bald head with stray marks.
+  // A low, uneven underlayer keeps the scalp from showing through. The visible hair is the strands.
   const scalp = new THREE.Mesh(hairScalp(headR, look.style), scalpMat);
   scalp.castShadow = false;
   root.add(scalp);
 
-  // Visible locks break the hairline. A smooth shell reads as a cap.
-  const cards = crop ? 220 : 240;
+  // Visible strands break the outline. A smooth shell reads as a cap.
+  const cards = crop ? 160 : 190;
   let seed = 0;
   for (let i = 0; i < player.id.length; i++) seed += player.id.charCodeAt(i) * (i + 3);
   const rand = () => {
@@ -954,8 +1041,8 @@ function addHair(hips, player, headR, H) {
     uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
     indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
   };
-  const rows = crop ? 7 : 9;
-  const cols = crop ? 16 : 18;
+  const rows = crop ? 12 : 14;
+  const cols = crop ? 28 : 32;
   for (let row = 0; row < rows; row++) {
     const lift = 0.16 + (row / Math.max(1, rows - 1)) * 0.8;
     for (let col = 0; col < cols; col++) {
@@ -969,8 +1056,8 @@ function addHair(hips, player, headR, H) {
       const side = Math.abs(x) / headR;
       const shortSide = look.style === "fade" && side > 0.42;
       const room = Math.max(headR * 0.035, y - lineY);
-      const len = Math.min(Math.max(room * 1.35, headR * 0.16), headR * (crop ? (shortSide ? 0.28 : 0.46) : 0.62) * (0.82 + rand() * 0.36));
-      const wide = headR * (crop ? 0.15 : 0.17) * (0.75 + rand() * 0.4);
+      const len = Math.min(Math.max(room * 1.45, headR * 0.18), headR * (crop ? (shortSide ? 0.34 : 0.52) : 0.74) * (0.82 + rand() * 0.36));
+      const wide = headR * (crop ? 0.11 : 0.12) * (0.75 + rand() * 0.4);
       const normal = new THREE.Vector3(x, y * 0.92, z).normalize();
       // Locks follow the skull and break the outline. Upright cards read as scratches.
       const growth = crop
@@ -981,7 +1068,7 @@ function addHair(hips, player, headR, H) {
       if (growth.lengthSq() < 1e-6) growth.set(0, 0, -1);
       growth.normalize();
       const across = new THREE.Vector3().crossVectors(growth, normal).normalize();
-      const origin = normal.clone().multiplyScalar(headR * (crop ? 1.2 : 1.26));
+      const origin = normal.clone().multiplyScalar(headR * (crop ? 1.16 : 1.22));
       if (z > headR * 0.28 && y < lineY + headR * 0.08) continue;
       pushCard(origin, across, growth, normal, wide, len);
     }
@@ -996,8 +1083,8 @@ function addHair(hips, player, headR, H) {
     const z = Math.sin(yaw) * ring;
     const lineY = hairLine(headR, look.style, x, z);
     if (y < lineY) continue;
-    const len = headR * (crop ? 0.34 : 0.46) * (0.75 + rand() * 0.45);
-    const wide = headR * (crop ? 0.12 : 0.14);
+    const len = headR * (crop ? 0.4 : 0.58) * (0.75 + rand() * 0.45);
+    const wide = headR * (crop ? 0.09 : 0.1);
     const normal = new THREE.Vector3(x, y, z).normalize();
     const growth = crop
       ? new THREE.Vector3((rand() - 0.5) * 0.35, 0.25, -0.7)
@@ -1007,7 +1094,7 @@ function addHair(hips, player, headR, H) {
     if (growth.lengthSq() < 1e-6) growth.set(0, -1, 0);
     growth.normalize();
     const across = new THREE.Vector3().crossVectors(growth, normal).normalize();
-    pushCard(normal.clone().multiplyScalar(headR * 1.24), across, growth, normal, wide, len);
+    pushCard(normal.clone().multiplyScalar(headR * 1.2), across, growth, normal, wide, len);
   }
   // A broken fringe along the hairline. A straight cap edge reads as a helmet.
   if (!bald) {
@@ -1338,10 +1425,10 @@ function sculptHead(radius) {
     if (z > 0 && ny > 0.08 && ny < 0.32 && Math.abs(nx) < 0.56) z += radius * 0.04;
     if (z > 0 && ny > -0.04 && ny < 0.16 && Math.abs(nx) > 0.08 && Math.abs(nx) < 0.46) z -= radius * 0.16;
     if (z > 0 && Math.abs(nx) > 0.18 && Math.abs(nx) < 0.56 && ny > -0.26 && ny < 0.04) z += radius * 0.06;
-    if (z > 0 && Math.abs(nx) < 0.14 && ny > -0.28 && ny < 0.22) {
-      const bridge = 1 - Math.abs(nx) / 0.14;
-      const along = 1 - Math.abs(ny - 0.0) / 0.28;
-      z += Math.max(0, bridge * along) * radius * 0.22;
+    if (z > 0 && Math.abs(nx) < 0.16 && ny > -0.3 && ny < 0.24) {
+      const bridge = 1 - Math.abs(nx) / 0.16;
+      const along = 1 - Math.abs(ny - 0.0) / 0.3;
+      z += Math.max(0, bridge * along) * radius * 0.3;
     }
     if (z > 0 && Math.abs(nx) < 0.1 && ny > -0.36 && ny < -0.06) z += radius * 0.08;
     // Nostril wings. A single spike reads as a doll nose.
@@ -1384,16 +1471,16 @@ function makePlayer(team, player) {
     map: skinTexture(skinTone),
     bumpMap: bump,
     bumpScale: 0.05,
-    roughness: 0.54,
+    roughness: 0.68,
     metalness: 0,
-    sheen: 0.24,
-    sheenRoughness: 0.58,
+    sheen: 0.08,
+    sheenRoughness: 0.72,
     sheenColor: new THREE.Color(skinTone).offsetHSL(0.02, 0.18, 0.1),
   });
   const baldHead = ((HAIR_LOOK[player.id] || {}).style || "short") === "bald";
   faceSkin.onBeforeCompile = (shader) => {
     shader.uniforms.uFace = { value: faceMap };
-    shader.uniforms.uHeadR = { value: H * 0.051 };
+    shader.uniforms.uHeadR = { value: H * 0.054 };
     shader.uniforms.uBald = { value: baldHead ? 1 : 0 };
     shader.uniforms.uHairOn = { value: baldHead ? 0 : 1 };
     shader.uniforms.uHairColor = { value: new THREE.Color((HAIR_LOOK[player.id] || {}).color || player.hair || 0x1c140e) };
@@ -1405,13 +1492,14 @@ function makePlayer(team, player) {
     shader.fragmentShader = `varying vec3 vFaceP;\nuniform sampler2D uFace;\nuniform float uHeadR;\nuniform float uBald;\nuniform float uHairOn;\nuniform vec3 uHairColor;\nuniform float uCropHair;\n${shader.fragmentShader}`.replace(
       "#include <map_fragment>",
       `#include <map_fragment>
-      float front = smoothstep(-uHeadR * 0.04, uHeadR * 0.1, vFaceP.z);
-      float cheek = 1.0 - smoothstep(uHeadR * 0.78, uHeadR * 1.08, abs(vFaceP.x));
+      float front = smoothstep(-uHeadR * 0.02, uHeadR * 0.16, vFaceP.z);
+      float cheek = 1.0 - smoothstep(uHeadR * 0.7, uHeadR * 1.02, abs(vFaceP.x));
       float faceW = front * cheek;
       if (faceW > 0.02) {
-        vec2 fuv = vec2(0.5 + vFaceP.x / (uHeadR * 1.78), 0.5 + vFaceP.y / (uHeadR * 1.9));
+        float lon = atan(vFaceP.x, max(uHeadR * 0.2, vFaceP.z));
+        vec2 fuv = vec2(0.5 + lon * 0.62, 0.5 + vFaceP.y / (uHeadR * 1.86));
         vec4 face = texture2D(uFace, fuv);
-        diffuseColor.rgb = mix(diffuseColor.rgb, face.rgb, min(1.0, faceW * 1.7));
+        diffuseColor.rgb = mix(diffuseColor.rgb, face.rgb, min(1.0, faceW * 1.85));
       }
       if (uBald > 0.5 && vFaceP.y > uHeadR * 0.18) {
         float stubble = 0.74 + 0.14 * sin(vFaceP.x * 110.0) * sin(vFaceP.z * 86.0);
@@ -1430,7 +1518,7 @@ function makePlayer(team, player) {
       }`
     );
   };
-  faceSkin.customProgramCacheKey = () => baldHead ? "face-project-bald" : "face-project-hair";
+  faceSkin.customProgramCacheKey = () => baldHead ? "face-project-painted-bald" : "face-project-painted-hair";
   const cloth = clothTexture(team.colors.primary);
   const shortCloth = clothTexture(team.colors.secondary);
   const jerseyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: cloth, roughness: 0.78, metalness: 0 });
@@ -1503,14 +1591,28 @@ function makePlayer(team, player) {
   hem.scale.set(1.02, 1, 0.8);
   hem.position.y = H * 0.038;
   hips.add(hem);
+  if (player.num) {
+    const frontDecal = new THREE.Mesh(
+      new THREE.PlaneGeometry(H * 0.15, H * 0.19),
+      new THREE.MeshBasicMaterial({ map: jerseyDecal(team, player, false), transparent: true, depthWrite: false })
+    );
+    frontDecal.position.set(0, H * 0.148, H * 0.078);
+    const backDecal = new THREE.Mesh(
+      new THREE.PlaneGeometry(H * 0.16, H * 0.2),
+      new THREE.MeshBasicMaterial({ map: jerseyDecal(team, player, true), transparent: true, depthWrite: false })
+    );
+    backDecal.position.set(0, H * 0.152, -H * 0.074);
+    backDecal.rotation.y = Math.PI;
+    hips.add(frontDecal, backDecal);
+  }
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.022, H * 0.028, H * 0.058, 16), skin);
-  neck.position.y = H * 0.262;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.03, H * 0.036, H * 0.04, 16), skin);
+  neck.position.y = H * 0.246;
   neck.castShadow = true;
   hips.add(neck);
-  const traps = new THREE.Mesh(new THREE.SphereGeometry(H * 0.046, 12, 8), skin);
-  traps.scale.set(1.7, 0.34, 0.8);
-  traps.position.y = H * 0.222;
+  const traps = new THREE.Mesh(new THREE.SphereGeometry(H * 0.05, 12, 8), skin);
+  traps.scale.set(1.85, 0.38, 0.86);
+  traps.position.y = H * 0.22;
   traps.castShadow = false;
   traps.visible = true;
   hips.add(traps);
@@ -1520,10 +1622,10 @@ function makePlayer(team, player) {
   jaw.castShadow = false;
   jaw.visible = false;
   hips.add(jaw);
-  const headR = H * 0.051;
+  const headR = H * 0.054;
   const tune = faceTune(player.id);
   const head = new THREE.Mesh(sculptHead(headR), faceSkin);
-  head.position.y = H * 0.322;
+  head.position.y = H * 0.304;
   head.scale.set(0.96, 0.98, 0.96);
   head.castShadow = true;
   head.userData.face = true;
@@ -1552,19 +1654,7 @@ function makePlayer(team, player) {
   earHoleL.position.set(-headR * 0.86, -headR * 0.02, headR * 0.01);
   earHoleR.position.set(headR * 0.86, -headR * 0.02, headR * 0.01);
   face.add(earL, earR, earHoleL, earHoleR);
-  const nose = sculptNose(headR, skin);
-  nose.position.set(0, -headR * 0.01, headR * 0.98);
-  nose.scale.set(1.05, 1.12, 1.28);
-  face.add(nose);
-  const nostrilMat = new THREE.MeshLambertMaterial({ color: new THREE.Color(skinFor(player)).offsetHSL(0, 0.02, -0.16) });
-  const nostrilL = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.014, 8, 6), nostrilMat);
-  const nostrilR = nostrilL.clone();
-  nostrilL.position.set(-headR * 0.028, -headR * 0.2, headR * 1.08);
-  nostrilR.position.set(headR * 0.028, -headR * 0.2, headR * 1.08);
-  nostrilL.scale.set(1.1, 0.7, 0.6);
-  nostrilR.scale.set(1.1, 0.7, 0.6);
-  face.add(nostrilL, nostrilR);
-  addEyesAndMouth(face, headR, skin, tune.iris, lip.getHex(), (HAIR_LOOK[player.id] || {}).color || player.hair || 0x1c140e);
+  // Eyes, nose, and mouth are painted on the head. Glued beads and lips read as a doll.
   addHair(hips, player, headR, H);
 
   function makeArm(side) {
@@ -1585,7 +1675,7 @@ function makePlayer(team, player) {
     sleeve.castShadow = true;
     // The ball at the shoulder is the mannequin joint. The jersey yoke covers the arm where it meets the shirt.
     sleeve.visible = false;
-    const upper = limb(H * 0.04, H * 0.158, skin);
+    const upper = limb(H * 0.044, H * 0.158, skin);
     upper.position.y = -H * 0.1;
     // A short sleeve covers the shoulder where the arm meets the shirt.
     // The sleeve is plain cloth. The number belongs on the chest, not wrapped around the arm.
@@ -1599,7 +1689,7 @@ function makePlayer(team, player) {
     delt.castShadow = true;
     const elbow = new THREE.Group();
     elbow.position.y = -H * 0.168;
-    const forearm = limb(H * 0.03, H * 0.136, skin);
+    const forearm = limb(H * 0.033, H * 0.136, skin);
     forearm.position.y = -H * 0.08;
     if (wearSleeve) {
       const armSleeve = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.03, H * 0.026, H * 0.12, 12), gearMat);
@@ -1644,8 +1734,14 @@ function makePlayer(team, player) {
     const shortHem = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.063, H * 0.06, H * 0.01, 18), shortsMat);
     shortHem.scale.set(1.04, 1, 1.0);
     shortHem.position.set(side * H * 0.004, -H * 0.198, 0);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(H * 0.01, H * 0.186, H * 0.014), trimMat);
+    const stripeW = H * (0.008 + ((player.num || 0) % 4) * 0.003);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(stripeW, H * (0.16 + ((player.num || 0) % 3) * 0.02), H * 0.014), trimMat);
     stripe.position.set(side * H * 0.058, -H * 0.098, H * 0.006);
+    if ((player.num || 0) % 2 === 0) {
+      const second = stripe.clone();
+      second.position.x = side * H * 0.046;
+      hip.add(second);
+    }
     stripe.castShadow = false;
     // Shorts follow the thigh so a seated leg stays covered instead of showing an open tube.
     hip.add(shortLeg, shortHem, stripe);
@@ -1798,30 +1894,53 @@ function makeHoop(zSign) {
   const armY = 12.15;
   const armEndZ = boardZ + zSign * 0.12;
 
-  const base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.15, 2.4), padMat);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.35, 3.1), padMat);
   base.position.set(0, 0.58, stanchionZ);
   base.castShadow = true;
   base.receiveShadow = true;
 
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 12.4, 16), steel);
-  pole.position.set(0, 6.7, stanchionZ);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 12.6, 18), steel);
+  pole.position.set(0, 6.8, stanchionZ);
   pole.castShadow = true;
+  const padSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 4.4, 16), padMat);
+  padSleeve.position.set(0, 2.5, stanchionZ);
+  padSleeve.castShadow = true;
 
   const armLen = Math.abs(stanchionZ - armEndZ);
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, armLen), steel);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, armLen), steel);
   arm.position.set(0, armY, (stanchionZ + armEndZ) / 2);
   arm.castShadow = true;
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, armLen * 0.92), darkSteel);
+  const armR = armL.clone();
+  armL.position.set(-0.42, armY - 0.08, (stanchionZ + armEndZ) / 2);
+  armR.position.set(0.42, armY - 0.08, (stanchionZ + armEndZ) / 2);
 
   const brace = strut(
-    new THREE.Vector3(0, 8.1, stanchionZ),
-    new THREE.Vector3(0, armY - 0.05, boardZ + zSign * 1.4),
-    0.055,
+    new THREE.Vector3(0, 7.4, stanchionZ),
+    new THREE.Vector3(0, armY - 0.05, boardZ + zSign * 1.6),
+    0.07,
+    darkSteel
+  );
+  const braceL = strut(
+    new THREE.Vector3(-0.55, 8.4, stanchionZ),
+    new THREE.Vector3(-1.7, 11.4, boardZ + zSign * 0.18),
+    0.045,
+    darkSteel
+  );
+  const braceR = strut(
+    new THREE.Vector3(0.55, 8.4, stanchionZ),
+    new THREE.Vector3(1.7, 11.4, boardZ + zSign * 0.18),
+    0.045,
     darkSteel
   );
 
-  const hanger = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 0.14), steel);
-  hanger.position.set(0, 11.35, boardZ + zSign * 0.2);
+  const hanger = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 0.12), steel);
+  hanger.position.set(0, 12.05, boardZ + zSign * 0.16);
   hanger.castShadow = true;
+  const hangerDropL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.5, 0.1), steel);
+  const hangerDropR = hangerDropL.clone();
+  hangerDropL.position.set(-1.1, 11.3, boardZ + zSign * 0.16);
+  hangerDropR.position.set(1.1, 11.3, boardZ + zSign * 0.16);
 
   const board = new THREE.Mesh(new THREE.BoxGeometry(6, 3.5, 0.08), glass);
   board.position.set(0, 10.5, boardZ);
@@ -1878,21 +1997,21 @@ function makeHoop(zSign) {
   sidePadL.position.set(-3.08, 10.5, boardZ);
   sidePadR.position.set(3.08, 10.5, boardZ);
 
-  g.add(base, pole, arm, brace, hanger, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
+  g.add(base, pole, padSleeve, arm, armL, armR, brace, braceL, braceR, hanger, hangerDropL, hangerDropR, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
 
     // Diamond net. The bottom opening stays wider than the ball so a make can drop through.
   // The net group sits on the rim. A make flares it around the rim, not around center court.
   const net = new THREE.Group();
   net.position.set(0, 0, rimZ);
-  const strands = 36;
+  const strands = 48;
   for (let i = 0; i < strands; i++) {
     const a = (i / strands) * Math.PI * 2;
     const b = ((i + 1) / strands) * Math.PI * 2;
     const topR = 0.74;
-    const midR = 0.64;
-    const botR = 0.56;
+    const midR = 0.6;
+    const botR = 0.5;
     const cord = (x1, y1, z1, x2, y2, z2) => {
-      const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.007, 1, 6), netMat);
+      const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.005, 1, 5), netMat);
       const dx = x2 - x1;
       const dy = y2 - y1;
       const dz = z2 - z1;
@@ -1902,13 +2021,13 @@ function makeHoop(zSign) {
       strand.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz).normalize());
       net.add(strand);
     };
-    cord(Math.cos(a) * topR, 9.94, Math.sin(a) * topR, Math.cos(a + 0.14) * midR, 9.18, Math.sin(a + 0.14) * midR);
-    cord(Math.cos(b) * topR, 9.94, Math.sin(b) * topR, Math.cos(a + 0.14) * midR, 9.18, Math.sin(a + 0.14) * midR);
-    cord(Math.cos(a + 0.14) * midR, 9.18, Math.sin(a + 0.14) * midR, Math.cos(a) * botR, 8.28, Math.sin(a) * botR);
+    cord(Math.cos(a) * topR, 9.94, Math.sin(a) * topR, Math.cos(a + 0.12) * midR, 9.22, Math.sin(a + 0.12) * midR);
+    cord(Math.cos(b) * topR, 9.94, Math.sin(b) * topR, Math.cos(a + 0.12) * midR, 9.22, Math.sin(a + 0.12) * midR);
+    cord(Math.cos(a + 0.12) * midR, 9.22, Math.sin(a + 0.12) * midR, Math.cos(a - 0.04) * botR, 8.18, Math.sin(a - 0.04) * botR);
   }
-  const netRing = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.008, 6, 28), netMat);
+  const netRing = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.007, 6, 32), netMat);
   netRing.rotation.x = Math.PI / 2;
-  netRing.position.set(0, 8.26, 0);
+  netRing.position.set(0, 8.16, 0);
   net.add(netRing);
   g.add(net);
 
@@ -2376,68 +2495,175 @@ function crowdBowlTexture() {
   return tex;
 }
 
-function buildCrowd(scene) {
-  const bowl = crowdBowlTexture();
-  const bowlMat = new THREE.MeshLambertMaterial({ map: bowl, roughness: 0.86 });
-  const placeBowl = (w, h, x, y, z, yaw) => {
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), bowlMat);
-    mesh.position.set(x, y, z);
-    mesh.rotation.y = yaw;
-    scene.add(mesh);
+function spectatorAtlas() {
+  const cols = 8;
+  const rows = 4;
+  const cell = 256;
+  const c = document.createElement("canvas");
+  c.width = cols * cell;
+  c.height = rows * cell;
+  const g = c.getContext("2d");
+  g.clearRect(0, 0, c.width, c.height);
+  const shirts = ["#9d2434", "#1d6f72", "#c4a15a", "#e7e1d6", "#2a4664", "#6d4a32", "#1b3d63", "#7a3048", "#f2efe6", "#2a2a2a", "#3d4a38", "#24506a"];
+  const skins = ["#8d5524", "#c68642", "#e0ac69", "#f1c27d", "#6b3f24", "#4a2e1c", "#d7a574", "#a86b45", "#5c3a28"];
+  const hairs = ["#1a120c", "#3a2818", "#6a4a2c", "#111111", "#5a4030", "#8a6840", "#2a2018", "#c8b48a"];
+  const pants = ["#1c2430", "#2a3340", "#3a2a22", "#1a1a1a", "#243044"];
+  const shade = (hex, amount) => {
+    const n = parseInt(hex.slice(1), 16);
+    const r = Math.max(0, Math.min(255, ((n >> 16) & 255) + amount));
+    const gc = Math.max(0, Math.min(255, ((n >> 8) & 255) + amount));
+    const b = Math.max(0, Math.min(255, (n & 255) + amount));
+    return `rgb(${r},${gc},${b})`;
   };
-  placeBowl(96, 20, 0, 10.4, BASELINE + 24.2, Math.PI);
-  placeBowl(96, 20, 0, 10.4, -(BASELINE + 24.2), 0);
-  placeBowl(128, 20, COURT_W / 2 + 28.2, 10.4, 0, -Math.PI / 2);
-  placeBowl(128, 20, -(COURT_W / 2 + 28.2), 10.4, 0, Math.PI / 2);
-  // A packed crowd plane sits behind the front rows so the far bowl reads as people, not empty seats.
-  placeBowl(88, 11, 0, 6.8, BASELINE + 16.8, Math.PI);
-  placeBowl(88, 11, 0, 6.8, -(BASELINE + 16.8), 0);
-  placeBowl(112, 11, COURT_W / 2 + 20.4, 6.8, 0, -Math.PI / 2);
-  placeBowl(112, 11, -(COURT_W / 2 + 20.4), 6.8, 0, Math.PI / 2);
-  // The rows just behind the front figures are painted people, not another row of capsules.
-  placeBowl(92, 8.5, 0, 4.6, BASELINE + 13.4, Math.PI);
-  placeBowl(92, 8.5, 0, 4.6, -(BASELINE + 13.4), 0);
-  placeBowl(118, 8.5, COURT_W / 2 + 16.2, 4.6, 0, -Math.PI / 2);
-  placeBowl(118, 8.5, -(COURT_W / 2 + 16.2), 4.6, 0, Math.PI / 2);
-  placeBowl(108, 15, 0, 17.4, BASELINE + 35.2, Math.PI);
-  placeBowl(108, 15, 0, 17.4, -(BASELINE + 35.2), 0);
+  for (let i = 0; i < cols * rows; i++) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const ox = col * cell;
+    const oy = row * cell;
+    const shirt = shirts[i % shirts.length];
+    const skin = skins[(i * 3) % skins.length];
+    const hair = hairs[(i * 5) % hairs.length];
+    const pant = pants[i % pants.length];
+    const turn = ((i % 5) - 2) * 4;
+    const longHair = i % 4 === 0;
+    const cap = i % 6 === 0;
+    const cheer = i % 3 === 0;
+    g.save();
+    g.beginPath();
+    g.rect(ox + 4, oy + 4, cell - 8, cell - 8);
+    g.clip();
+    const x = ox + 128 + turn;
+    // Legs and a torso with shoulders. A capsule stamp reads as a simple figure.
+    g.fillStyle = pant;
+    g.fillRect(x - 28, oy + 176, 22, 62);
+    g.fillRect(x + 6, oy + 176, 22, 62);
+    g.fillStyle = shirt;
+    g.beginPath();
+    g.moveTo(x - 46, oy + 118);
+    g.quadraticCurveTo(x, oy + 96, x + 46, oy + 118);
+    g.lineTo(x + 36, oy + 184);
+    g.quadraticCurveTo(x, oy + 196, x - 36, oy + 184);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "rgba(255,255,255,0.12)";
+    g.beginPath();
+    g.ellipse(x - 14, oy + 140, 16, 22, 0.2, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "rgba(0,0,0,0.16)";
+    g.beginPath();
+    g.ellipse(x + 18, oy + 148, 14, 20, -0.2, 0, Math.PI * 2);
+    g.fill();
+    const arm = (side, up) => {
+      g.strokeStyle = shirt;
+      g.lineWidth = 16;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(x + side * 40, oy + 124);
+      g.quadraticCurveTo(x + side * 58, up ? oy + 96 : oy + 150, x + side * 50, up ? oy + 72 : oy + 176);
+      g.stroke();
+      g.fillStyle = skin;
+      g.beginPath();
+      g.ellipse(x + side * 50, up ? oy + 66 : oy + 182, 9, 11, 0, 0, Math.PI * 2);
+      g.fill();
+    };
+    arm(-1, cheer);
+    arm(1, cheer && i % 2 === 0);
+    g.fillStyle = shade(skin, -18);
+    g.fillRect(x - 10, oy + 96, 20, 22);
+    g.fillStyle = skin;
+    g.beginPath();
+    g.ellipse(x, oy + 78, 28, 34, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = shade(skin, -28);
+    g.beginPath();
+    g.ellipse(x - 16, oy + 84, 10, 16, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = shade(skin, 16);
+    g.beginPath();
+    g.ellipse(x + 4, oy + 64, 12, 8, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = hair;
+    g.beginPath();
+    g.ellipse(x, oy + 58, 30, longHair ? 28 : 18, 0, Math.PI, Math.PI * 2);
+    g.fill();
+    if (longHair) {
+      g.beginPath();
+      g.ellipse(x - 24, oy + 86, 8, 22, 0.2, 0, Math.PI * 2);
+      g.ellipse(x + 24, oy + 86, 8, 22, -0.2, 0, Math.PI * 2);
+      g.fill();
+    }
+    if (cap) {
+      g.fillStyle = shirts[(i + 3) % shirts.length];
+      g.beginPath();
+      g.ellipse(x, oy + 54, 32, 12, 0, Math.PI, 0);
+      g.fill();
+      g.fillRect(x - 30, oy + 52, 60, 8);
+    }
+    g.fillStyle = "rgba(28, 16, 12, 0.85)";
+    g.fillRect(x - 18, oy + 70, 12, 2.2);
+    g.fillRect(x + 6, oy + 70, 12, 2.2);
+    g.fillStyle = "#f4efe8";
+    g.beginPath();
+    g.ellipse(x - 11, oy + 78, 6.2, 3.6, 0, 0, Math.PI * 2);
+    g.ellipse(x + 12, oy + 78, 6.2, 3.6, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#1a120e";
+    g.beginPath();
+    g.arc(x - 10, oy + 78, 2.2, 0, Math.PI * 2);
+    g.arc(x + 13, oy + 78, 2.2, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = shade(skin, -30);
+    g.beginPath();
+    g.ellipse(x + 1, oy + 88, 3.4, 6, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "rgba(140, 68, 56, 0.9)";
+    g.beginPath();
+    g.ellipse(x, oy + 98, 8, 3.2, 0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return { tex, cols, rows };
+}
+
+function spectatorPlane(atlas, index) {
+  const geo = new THREE.PlaneGeometry(2.15, 5.3);
+  const col = index % atlas.cols;
+  const row = Math.floor(index / atlas.cols) % atlas.rows;
+  const u0 = col / atlas.cols;
+  const v0 = 1 - (row + 1) / atlas.rows;
+  const u1 = (col + 1) / atlas.cols;
+  const v1 = 1 - row / atlas.rows;
+  const uv = geo.attributes.uv;
+  uv.setXY(0, u0, v1);
+  uv.setXY(1, u1, v1);
+  uv.setXY(2, u0, v0);
+  uv.setXY(3, u1, v0);
+  uv.needsUpdate = true;
+  return geo;
+}
+
+function buildCrowd(scene) {
   const seats = [];
   const addSeat = (x, y, z, yaw, row, col) => {
-    // The upper bowl is a painted crowd. Repeating capsules in those rows read as stamps.
-    // Only the front rows are figures. The bowl behind them is a painted crowd.
-    if (row > 5) return;
     if ((col * 3 + row) % 17 === 0) return;
-    // Break the even grid so the stands do not read as one repeating stamp.
-    const jitterX = (((col * 17 + row * 9) % 11) - 5) * 0.42;
-    const jitterZ = (((col * 5 + row * 13) % 11) - 5) * 0.36;
-    const stand = (col + row * 3) % 4 === 0 ? 0.85 : (col + row) % 3 === 0 ? 0.28 : 0;
-    seats.push([x + jitterX, y + stand, z + jitterZ, yaw + (((col + row) % 5) - 2) * 0.1, row, col]);
+    // Courtside chairs stay on the floor. A raised stand row is not courtside.
+    const jitterX = (((col * 17 + row * 9) % 11) - 5) * 0.08;
+    const jitterZ = (((col * 5 + row * 13) % 11) - 5) * 0.12;
+    seats.push([x + jitterX, y, z + jitterZ, yaw + (((col + row) % 5) - 2) * 0.04, row, col]);
   };
-  for (let row = 0; row < 10; row++) {
-    const y = 1.55 + row * 1.02;
-    for (let i = 0; i < 32; i++) {
-      const x = -42 + i * 2.7;
-      addSeat(x, y, BASELINE + 9.5 + row * 2.05, 0, row, i);
-      addSeat(x, y, -(BASELINE + 9.5 + row * 2.05), Math.PI, row, i + 3);
-    }
-    for (let i = 0; i < 40; i++) {
-      const z = -54 + i * 2.75;
-      addSeat(COURT_W / 2 + 11.6 + row * 2.0, y, z, -Math.PI / 2, row, i);
-      addSeat(-(COURT_W / 2 + 11.6 + row * 2.0), y, z, Math.PI / 2, row, i + 5);
-    }
-  }
-  for (let row = 0; row < 6; row++) {
-    const y = 13.6 + row * 1.12;
-    for (let i = 0; i < 36; i++) {
-      const x = -48 + i * 2.75;
-      addSeat(x, y, BASELINE + 23.2 + row * 2.1, 0, row + 10, i);
-      addSeat(x, y, -(BASELINE + 23.2 + row * 2.1), Math.PI, row + 10, i + 2);
-    }
-    for (let i = 0; i < 44; i++) {
-      const z = -58 + i * 2.7;
-      addSeat(COURT_W / 2 + 25.2 + row * 2.05, y, z, -Math.PI / 2, row + 10, i);
-      addSeat(-(COURT_W / 2 + 25.2 + row * 2.05), y, z, Math.PI / 2, row + 10, i + 4);
-    }
+  // Only courtside. No stands rows, no upper bowl, and no painted crowd.
+  const courtsideY = 0.62;
+  for (let i = 0; i < 34; i++) {
+    const z = -40 + i * 2.4;
+    // Leave the scorer's table clear on the camera sideline.
+    if (Math.abs(z) > 8.2) addSeat(COURT_W / 2 + 3.7, courtsideY, z, -Math.PI / 2, 0, i);
+    // Leave the team benches clear on the far sideline.
+    const onBench = (z > -24.5 && z < -7.5) || (z > 7.5 && z < 24.5);
+    if (!onBench) addSeat(-(COURT_W / 2 + 3.7), courtsideY, z, Math.PI / 2, 0, i + 4);
   }
   const torsoGeo = new THREE.CylinderGeometry(0.2, 0.17, 0.7, 16, 4);
   const shoulderGeo = new THREE.SphereGeometry(0.12, 12, 8);
@@ -2476,7 +2702,7 @@ function buildCrowd(scene) {
   const mouths = new THREE.InstancedMesh(mouthGeo, mouthMat, seats.length);
   const hands = new THREE.InstancedMesh(handGeo, neckMat, seats.length * 2);
   const dummy = new THREE.Object3D();
-  const shirts = [0x8d1f2d, 0x1d5f68, 0xc4a15a, 0xe7e1d6, 0x24384c, 0x6d4a32, 0x1b3d63, 0x3d4a38, 0x7a3048, 0xd8c7a2, 0xf2efe6, 0x2a2a2a];
+  const shirts = [0xc43b45, 0x2f8f96, 0xe0c06a, 0xf4efe4, 0x3d6ea5, 0xc47a45, 0x4d7eb8, 0x6f9a62, 0xd46a88, 0xf0d7a2, 0xfff8ee, 0x3a3a3a];
   const skins = [0xf0d2b4, 0xe0b48a, 0xc68642, 0x8d5524, 0x6b3f24, 0x4a2e1c, 0xd7a574];
   const hairsColors = [0x1a120c, 0x3a2818, 0x6a4a2c, 0x2a2018, 0x8a6840, 0x111111, 0x5a4030];
   seats.forEach((seat, i) => {
@@ -2489,8 +2715,7 @@ function buildCrowd(scene) {
     backs.setMatrixAt(i, dummy.matrix);
     dummy.position.set(seat[0], seat[1] + 0.68, seat[2]);
     dummy.rotation.set(lean, seat[3], 0);
-    const front = seat[4] < 2 ? 2.55 : seat[4] < 5 ? 1.95 : 1.45;
-    const build = (0.88 + ((seat[4] * 5 + seat[5] * 3) % 13) * 0.045) * front;
+    const build = 1.16 + ((seat[4] * 5 + seat[5] * 3) % 13) * 0.015;
     dummy.scale.set(build * (0.82 + (i % 7) * 0.05), build * (0.9 + (i % 9) * 0.04), build * (0.78 + (i % 6) * 0.05));
     dummy.updateMatrix();
     torsos.setMatrixAt(i, dummy.matrix);
@@ -2715,17 +2940,15 @@ function buildArena(scene) {
   }
   const fasciaMat = new THREE.MeshLambertMaterial({ color: 0x4d6880, roughness: 0.66 });
   const bowlFill = new THREE.MeshLambertMaterial({ color: 0x34506a, roughness: 0.86, side: THREE.DoubleSide });
-  const wallCrowd = crowdBowlTexture();
-  wallCrowd.repeat.set(1.15, 1.35);
-  const crowdWall = new THREE.MeshLambertMaterial({ map: wallCrowd, roughness: 0.86 });
-  const fillBack = new THREE.Mesh(new THREE.PlaneGeometry(168, 42), crowdWall);
+  // Empty upper walls. A painted bowl of heads reads as the bobblehead crowd.
+  const fillBack = new THREE.Mesh(new THREE.PlaneGeometry(168, 42), bowlFill);
   fillBack.position.set(0, 20, BASELINE + 35.2);
   scene.add(fillBack);
   const fillBack2 = fillBack.clone();
   fillBack2.position.z = -(BASELINE + 35.2);
   fillBack2.rotation.y = Math.PI;
   scene.add(fillBack2);
-  const fillSide = new THREE.Mesh(new THREE.PlaneGeometry(188, 42), crowdWall);
+  const fillSide = new THREE.Mesh(new THREE.PlaneGeometry(188, 42), bowlFill);
   fillSide.position.set(COURT_W / 2 + 37.2, 20, 0);
   fillSide.rotation.y = -Math.PI / 2;
   scene.add(fillSide);
@@ -2902,8 +3125,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
       if (i % 3 === 2 && crowdKind !== "dunk") return;
       crowdDummy.position.set(seat[0], seat[1] + 0.68 + lift, seat[2]);
       crowdDummy.rotation.set(0, seat[3], 0);
-      const front = seat[4] < 2 ? 2.55 : seat[4] < 5 ? 1.95 : 1.45;
-      const build = (0.94 + ((seat[4] * 5 + seat[5] * 3) % 13) * 0.03) * front;
+      const build = 1.16 + ((seat[4] * 5 + seat[5] * 3) % 13) * 0.015;
       crowdDummy.scale.set(build * 0.96, build * (1.02 + lift * 0.35), build * 0.94);
       crowdDummy.updateMatrix();
       crowd.torsos.setMatrixAt(i, crowdDummy.matrix);
@@ -2983,6 +3205,8 @@ export function createCourt(canvas, labelRoot, options = {}) {
   let hoopNeg = null;
   let raf = 0;
   let running = true;
+  let courtLive = true;
+  let netShake = 0;
   let cameraOption = "b";
   let cameraMode = "sideline";
   let focus = new THREE.Vector3(0, 4, 0);
@@ -3137,9 +3361,13 @@ export function createCourt(canvas, labelRoot, options = {}) {
       PF: [-7.2, hoop - sign * 6.6],
       C: [5.6, hoop - sign * 3.4],
     };
-    return players.map((p) => {
+    const shift = ((event?.index || 0) % 7) - 3;
+    return players.map((p, i) => {
       const spot = (offense ? offenseSpot : defenseSpot)[p.pos] || [0, hoop - sign * 18];
-      return { id: p.id, x: spot[0], z: spot[1] };
+      // Standing spots move a little each possession. The same five marks every trip reads as a diagram.
+      const x = spot[0] + shift * 0.42 + ((i % 3) - 1) * 0.28;
+      const z = spot[1] + sign * (((event?.index || 0) + i) % 5 - 2) * 0.38;
+      return { id: p.id, x, z };
     });
   }
 
@@ -3458,10 +3686,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
       elbowL = -0.06;
       elbowR = -0.02;
     } else if (pose === "shoot") {
-      armL = -2.42;
-      armR = -2.62;
-      elbowL = -0.28;
-      elbowR = -0.12;
+      const form = SHOOT_FORM[data.player.id] || SHOOT_FORM.jordan;
+      armL = form.armL;
+      armR = form.armR;
+      elbowL = form.elbowL;
+      elbowR = form.elbowR;
     } else if (pose === "dribble") {
       const dribble = Math.sin(t * 8.4);
       armL = -0.04 - swing * 0.24;
@@ -3475,10 +3704,24 @@ export function createCourt(canvas, labelRoot, options = {}) {
       elbowL = -1.42;
       elbowR = -1.38;
     } else if (pose === "pass") {
-      armL = -1.22;
-      armR = -1.34;
-      elbowL = -0.12;
-      elbowR = -0.16;
+      // Hands push the ball. Straight arms overhead read as a volleyball hit.
+      const kind = data.passKind || "chest";
+      if (kind === "overhead") {
+        armL = -2.15;
+        armR = -2.22;
+        elbowL = -0.42;
+        elbowR = -0.38;
+      } else if (kind === "bounce") {
+        armL = -0.72;
+        armR = -0.78;
+        elbowL = -0.95;
+        elbowR = -0.9;
+      } else {
+        armL = -1.18;
+        armR = -1.24;
+        elbowL = -0.82;
+        elbowR = -0.78;
+      }
     }
     if (data.inboundHold) {
       // Snap the inbound hold. Easing can freeze a half-raised arm if the frame is paused.
@@ -3493,10 +3736,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
     } else {
       data.armL.rotation.x = ease(data.armL.rotation.x, armL, dt, rate);
       data.armR.rotation.x = ease(data.armR.rotation.x, armR, dt, rate);
-      data.armL.rotation.y = ease(data.armL.rotation.y, 0, dt, rate);
-      data.armR.rotation.y = ease(data.armR.rotation.y, 0, dt, rate);
-      data.armL.rotation.z = ease(data.armL.rotation.z, -0.03, dt, rate);
-      data.armR.rotation.z = ease(data.armR.rotation.z, 0.03, dt, rate);
+        const passPush = pose === "pass";
+        data.armL.rotation.y = ease(data.armL.rotation.y, passPush ? 0.28 : 0, dt, rate);
+        data.armR.rotation.y = ease(data.armR.rotation.y, passPush ? -0.28 : 0, dt, rate);
+        data.armL.rotation.z = ease(data.armL.rotation.z, passPush ? 0.18 : -0.03, dt, rate);
+        data.armR.rotation.z = ease(data.armR.rotation.z, passPush ? -0.18 : 0.03, dt, rate);
       data.armL.userData.elbow.rotation.x = ease(data.armL.userData.elbow.rotation.x, elbowL, dt, rate);
       data.armR.userData.elbow.rotation.x = ease(data.armR.userData.elbow.rotation.x, elbowR, dt, rate);
     }
@@ -3551,6 +3795,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
   function tick() {
     if (!running) return;
     raf = requestAnimationFrame(tick);
+    if (!courtLive) return;
     if (portraitHold) {
       renderer.render(scene, camera);
       return;
@@ -3824,6 +4069,22 @@ export function createCourt(canvas, labelRoot, options = {}) {
       ball.rotation.x += dt * 5;
       ball.rotation.z += dt * 2.4;
       updateCrowd(dt, t);
+      if (netShake > 0) {
+        netShake = Math.max(0, netShake - dt);
+        const wave = Math.sin(netShake * 28) * netShake;
+        for (const hoop of [hoopPos, hoopNeg]) {
+          if (!hoop?.userData?.net) continue;
+          hoop.userData.net.rotation.z = wave * 0.08;
+          hoop.userData.net.rotation.x = wave * 0.05;
+          hoop.userData.net.scale.set(1 + Math.abs(wave) * 0.12, 1 - Math.abs(wave) * 0.08, 1 + Math.abs(wave) * 0.12);
+        }
+      } else {
+        for (const hoop of [hoopPos, hoopNeg]) {
+          if (!hoop?.userData?.net) continue;
+          hoop.userData.net.rotation.set(0, 0, 0);
+          hoop.userData.net.scale.set(1, 1, 1);
+        }
+      }
       applyCamera(dt);
     } else {
       // Snap the courtside frame while paused so the held ball stays centered.
@@ -3832,12 +4093,39 @@ export function createCourt(canvas, labelRoot, options = {}) {
     renderer.render(scene, camera);
   }
 
-  function lerpBall(from, to, u, arc = 0) {
+  function passKindFor(from, to, seed = 0) {
+    const dist = from && to ? Math.hypot(from.position.x - to.position.x, from.position.z - to.position.z) : 12;
+    if (dist > 22 || seed % 5 === 0) return "overhead";
+    if (dist < 14 && seed % 3 === 0) return "bounce";
+    return "chest";
+  }
+
+  function lerpBall(from, to, u, arc = 0, kind = null) {
     ballMode = "free";
     ballGuide = null;
     ballDriven = true;
     ball.position.lerpVectors(from, to, u);
-    ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * arc;
+    if (kind === "bounce") {
+      // A bounce pass drops to the floor, then comes up into the hands.
+      const floor = BALL_RADIUS + 0.05;
+      const base = from.y + (to.y - from.y) * u;
+      const dip = u < 0.55 ? u / 0.55 : (1 - u) / 0.45;
+      ball.position.y = base + (floor - base) * Math.sin(Math.PI * Math.min(1, Math.max(0, dip)));
+    } else if (kind === "overhead") {
+      ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * Math.max(arc, 3.2);
+    } else if (kind === "chest") {
+      ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * Math.min(Math.max(arc, 0.35), 1.15);
+    } else {
+      ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * arc;
+    }
+  }
+
+  function markPass(fig, to, seed = 0) {
+    if (!fig) return "chest";
+    const kind = passKindFor(fig, to, seed);
+    fig.userData.pose = "pass";
+    fig.userData.passKind = kind;
+    return kind;
   }
 
   function guideBall(x, y, z) {
@@ -4087,17 +4375,17 @@ export function createCourt(canvas, labelRoot, options = {}) {
         };
         ballMode = "free";
         dribbleOwner = null;
-        inbounder.userData.pose = "pass";
+        inboundPass.kind = markPass(inbounder, receiver, event?.index || 0);
         livePass = { fromId: inbounder.userData.player.id, toId: receiver.userData.player.id };
       }
     }
     if (inboundPass?.from && inboundPass?.to) {
       const u = Math.min(1, (animTime - inboundPass.at) / 0.7);
-      inboundPass.from.userData.pose = "pass";
+      const inboundKind = inboundPass.kind || markPass(inboundPass.from, inboundPass.to, event?.index || 0);
       inboundPass.from.userData.faceYaw = Math.atan2(inboundPass.to.position.x - inboundPass.from.position.x, inboundPass.to.position.z - inboundPass.from.position.z);
       inboundPass.to.userData.faceYaw = Math.atan2(inboundPass.from.position.x - inboundPass.to.position.x, inboundPass.from.position.z - inboundPass.to.position.z);
       livePass = { fromId: inboundPass.from.userData.player.id, toId: inboundPass.to.userData.player.id };
-      lerpBall(inboundPass.start, handPoint(inboundPass.to, 4.3), u, 1.7);
+      lerpBall(inboundPass.start, handPoint(inboundPass.to, 4.3), u, 1.7, inboundKind);
       if (u >= 1) {
         holdBall(inboundPass.to);
         if (inboundPass.from) inboundPass.from.userData.inboundHold = false;
@@ -4133,11 +4421,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
       const u = Math.min(1, (animTime - outletPass.at) / 0.62);
       ballMode = "free";
       dribbleOwner = null;
-      outletPass.from.userData.pose = "pass";
+      const outletKind = outletPass.kind || markPass(outletPass.from, outletPass.to, event?.index || 0);
       outletPass.from.userData.faceYaw = Math.atan2(outletPass.to.position.x - outletPass.from.position.x, outletPass.to.position.z - outletPass.from.position.z);
       outletPass.to.userData.faceYaw = Math.atan2(outletPass.from.position.x - outletPass.to.position.x, outletPass.from.position.z - outletPass.to.position.z);
       livePass = { fromId: outletPass.from.userData.player.id, toId: outletPass.to.userData.player.id };
-      lerpBall(outletPass.start, handPoint(outletPass.to, 4.3), u, 2.2);
+      lerpBall(outletPass.start, handPoint(outletPass.to, 4.3), u, 2.2, outletKind);
       if (u >= 1) {
         holdBall(outletPass.to);
         outletPass = null;
@@ -4187,7 +4475,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
           mate = offenseIds.map((id) => figures.get(id)).find((fig) => fig && fig !== handler) || null;
         }
         if (mate) {
-          outletPass = { from: handler, to: mate, at: animTime, start: handPoint(handler, 4.5).clone() };
+          outletPass = { from: handler, to: mate, at: animTime, start: handPoint(handler, 4.5).clone(), kind: markPass(handler, mate, event?.index || 0) };
           outletHoldAt = 0;
         }
       }
@@ -4287,6 +4575,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
     if (inRim && (inside || crossed)) {
       makeShown = true;
       rimReached = true;
+      netShake = 1.15;
     }
     rimPrevY = y;
   }
@@ -4329,15 +4618,15 @@ export function createCourt(canvas, labelRoot, options = {}) {
     const used = new Set(shooter ? [shooter.userData.player.id] : []);
     const offIds = lineupIds(offense, event).filter((id) => !used.has(id));
     const defIds = lineupIds(defense, event).filter((id) => !used.has(id));
-    // Defense takes the blocks nearest the basket. Offense takes the next blocks.
-    // Keep the lane on the far side of the shooter. Players on the camera side stand with their backs to the lens and hide the shot.
+    // NBA free throw: both sides of the lane, defense nearest the basket, then offense, alternating.
+    const jitter = (((event.index || 0) + (event.attempt || 1)) % 5) * 0.18;
     const lane = [
-      { id: defIds[0], x: -9.15, dist: 7.1 },
-      { id: defIds[1], x: -12.6, dist: 8.4 },
-      { id: offIds[0], x: -9.15, dist: 10.3 },
-      { id: offIds[1], x: -12.6, dist: 11.6 },
-      { id: defIds[2], x: -9.15, dist: 13.5 },
-      { id: defIds[3], x: -12.6, dist: 14.8 },
+      { id: defIds[0], x: -6.15 - jitter, dist: 6.3 },
+      { id: defIds[1], x: 6.15 + jitter, dist: 6.5 },
+      { id: offIds[0], x: -6.35 + jitter * 0.4, dist: 9.1 },
+      { id: offIds[1], x: 6.35 - jitter * 0.4, dist: 9.3 },
+      { id: defIds[2], x: -6.05 - jitter * 0.5, dist: 11.9 },
+      { id: defIds[3], x: 6.05 + jitter * 0.5, dist: 12.1 },
     ];
     for (const slot of lane) {
       if (!slot.id || used.has(slot.id)) continue;
@@ -4355,16 +4644,18 @@ export function createCourt(canvas, labelRoot, options = {}) {
       const fig = figures.get(id);
       if (!fig) continue;
       used.add(id);
-      fig.userData.tx = -1 * (15.5 + (extra % 3));
-      fig.userData.tz = standZ - sign * (7.5 + (extra % 2) * 2.2);
+      const side = extra % 2 === 0 ? -1 : 1;
+      fig.userData.tx = side * (14.8 + (extra % 3) * 0.7 + jitter);
+      fig.userData.tz = standZ - sign * (6.8 + (extra % 2) * 1.8 + jitter);
       fig.userData.pose = Math.hypot(fig.position.x - fig.userData.tx, fig.position.z - fig.userData.tz) > 0.55 ? "run" : "idle";
       fig.userData.faceYaw = Math.atan2(0 - fig.position.x, sign * HOOP_Z - fig.position.z);
       extra += 1;
     }
     if (shooter) {
       const away = Math.hypot(shooter.position.x, shooter.position.z - standZ);
-      shooter.userData.tx = 0;
-      shooter.userData.tz = standZ;
+      const standShift = (((event.index || 0) + (event.attempt || 1)) % 5 - 2) * 0.16;
+      shooter.userData.tx = standShift;
+      shooter.userData.tz = standZ + sign * ((((event.attempt || 1) + (event.index || 0)) % 3) - 1) * 0.12;
       shooter.userData.faceYaw = Math.atan2(0 - shooter.position.x, sign * HOOP_Z - shooter.position.z);
       if (shooting) {
         shooter.userData.pose = "shoot";
@@ -4616,7 +4907,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
           ballMode = "free";
           dribbleOwner = null;
           shooter.userData.pose = "dunk";
-          shooter.userData.jump = Math.sin(Math.min(1, u * 1.05) * Math.PI) * 3.35;
+          shooter.userData.jump = Math.sin(Math.min(1, u * 1.05) * Math.PI) * 2.15;
           shooter.position.y = shooter.userData.jump;
           if (u < 0.62) {
             const rise = handPoint(shooter, 9.6);
@@ -4717,9 +5008,9 @@ export function createCourt(canvas, labelRoot, options = {}) {
           const u = Math.min(1, (t - openPass.at) / 0.62);
           ballMode = "free";
           dribbleOwner = null;
-          openPass.from.userData.pose = "pass";
+          const openKind = openPass.kind || markPass(openPass.from, openPass.to, event.index || 0);
           openPass.from.userData.faceYaw = Math.atan2(openPass.to.position.x - openPass.from.position.x, openPass.to.position.z - openPass.from.position.z);
-          lerpBall(openPass.start, handPoint(openPass.to, 4.3), u, 2.2);
+          lerpBall(openPass.start, handPoint(openPass.to, 4.3), u, 2.2, openKind);
           if (u >= 1) {
             holdBall(openPass.to);
             openPass = null;
@@ -4736,7 +5027,26 @@ export function createCourt(canvas, labelRoot, options = {}) {
         const to = mates[openSwing % mates.length];
         openSwing += 1;
         openHoldUntil = t + 0.32;
-        openPass = { from: handler, to, at: t, start: handPoint(handler, 4.5).clone() };
+        openPass = { from: handler, to, at: t, start: handPoint(handler, 4.5).clone(), kind: markPass(handler, to, event.index || 0) };
+        // The opening still has to show defense. Static spots leave the other five unguarded.
+        const hoop = signNow * HOOP_Z;
+        for (const defId of lineupIds(defense, event)) {
+          const defenderFig = figures.get(defId);
+          if (!defenderFig) continue;
+          const manId = lineupIds(offense, event).find((oid) => figures.get(oid)?.userData.player.pos === defenderFig.userData.player.pos);
+          const man = manId ? figures.get(manId) : null;
+          if (!man) continue;
+          const dx = 0 - man.position.x;
+          const dz = hoop - man.position.z;
+          const len = Math.hypot(dx, dz) || 1;
+          const gapWanted = man.userData.player.id === dribbleOwner ? 2.5 : 3.3;
+          defenderFig.userData.tx = THREE.MathUtils.clamp(man.position.x + (dx / len) * gapWanted, -22.5, 22.5);
+          defenderFig.userData.tz = man.position.z + (dz / len) * gapWanted;
+          defenderFig.userData.guardId = man.userData.player.id;
+          const gap = Math.hypot(defenderFig.position.x - defenderFig.userData.tx, defenderFig.position.z - defenderFig.userData.tz);
+          defenderFig.userData.pose = gap > 0.42 ? "run" : "idle";
+          defenderFig.userData.faceYaw = Math.atan2(man.position.x - defenderFig.position.x, man.position.z - defenderFig.position.z);
+        }
       });
       return;
     }
@@ -5024,6 +5334,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
 
     const guardMan = () => {
       const hoop = sign * HOOP_Z;
+      const ballManId = dribbleOwner || event.shooterId;
       for (const spot of defSpots) {
         const defenderFig = figures.get(spot.id);
         if (!defenderFig) continue;
@@ -5041,16 +5352,17 @@ export function createCourt(canvas, labelRoot, options = {}) {
         const dx = 0 - man.position.x;
         const dz = hoop - man.position.z;
         const len = Math.hypot(dx, dz) || 1;
-        // Stay between the man and the basket, close enough to contest and far enough not to stack.
-        const nx = man.position.x + (dx / len) * 3.4;
-        const nz = man.position.z + (dz / len) * 3.4;
-        // A defender follows the man. A target that twitches every frame makes him jog in place.
-        if (Math.hypot(nx - (defenderFig.userData.tx ?? nx), nz - (defenderFig.userData.tz ?? nz)) > 1.15) {
-          defenderFig.userData.tx = nx;
-          defenderFig.userData.tz = nz;
-        }
-        const gap = Math.hypot(defenderFig.position.x - defenderFig.userData.tx, defenderFig.position.z - defenderFig.userData.tz);
-        defenderFig.userData.pose = gap > 0.55 ? "run" : "idle";
+        // Stay between the man and the basket, and move when the man moves.
+        const onBall = man.userData.player.id === ballManId;
+        const gapWanted = onBall ? 2.5 : 3.3;
+        const nx = THREE.MathUtils.clamp(man.position.x + (dx / len) * gapWanted, -22.5, 22.5);
+        const nz = man.position.z + (dz / len) * gapWanted;
+        defenderFig.userData.tx = nx;
+        defenderFig.userData.tz = nz;
+        defenderFig.userData.guardId = man.userData.player.id;
+        const gap = Math.hypot(defenderFig.position.x - nx, defenderFig.position.z - nz);
+        const shooting = man.userData.pose === "shoot" || man.userData.pose === "dunk";
+        defenderFig.userData.pose = shooting ? "shoot" : gap > 0.42 ? "run" : "idle";
         defenderFig.userData.faceYaw = Math.atan2(man.position.x - defenderFig.position.x, man.position.z - defenderFig.position.z);
       }
     };
@@ -5146,11 +5458,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
           const u = Math.min(1, (t - chainPass.at) / 0.9);
           ballMode = "free";
           dribbleOwner = null;
-          inbounder.userData.pose = "pass";
+          const inboundKind = markPass(inbounder, receiver, event.index || 0);
           inbounder.userData.faceYaw = Math.atan2(receiver.position.x - inbounder.position.x, receiver.position.z - inbounder.position.z);
           receiver.userData.faceYaw = Math.atan2(inbounder.position.x - receiver.position.x, inbounder.position.z - receiver.position.z);
           livePass = { fromId: inbounder.userData.player.id, toId: receiver.userData.player.id };
-          lerpBall(chainPass.start, handPoint(receiver, 4.3), u, 2.4);
+          lerpBall(chainPass.start, handPoint(receiver, 4.3), u, 2.4, inboundKind);
           if (u >= 1) {
             holdBall(receiver);
             inboundPending = null;
@@ -5176,11 +5488,11 @@ export function createCourt(canvas, labelRoot, options = {}) {
         ballMode = "free";
         dribbleOwner = null;
         livePass = { fromId: chainPass.from.userData.player.id, toId: chainPass.to.userData.player.id };
-        chainPass.from.userData.pose = "pass";
+        const chainKind = markPass(chainPass.from, chainPass.to, (event.index || 0) + chainAt);
         chainPass.from.userData.faceYaw = Math.atan2(chainPass.to.position.x - chainPass.from.position.x, chainPass.to.position.z - chainPass.from.position.z);
         chainPass.to.userData.faceYaw = Math.atan2(chainPass.from.position.x - chainPass.to.position.x, chainPass.from.position.z - chainPass.to.position.z);
         // The ball leaves the passer's hands and arrives in the receiver's hands.
-        lerpBall(chainPass.start, handPoint(chainPass.to, 4.3), u, 2.5);
+        lerpBall(chainPass.start, handPoint(chainPass.to, 4.3), u, 2.5, chainKind);
         if (u >= 1) {
           holdBall(chainPass.to);
           if (shooter && chainPass.to === shooter && passer && chainPass.from === passer) {
@@ -5204,10 +5516,10 @@ export function createCourt(canvas, labelRoot, options = {}) {
         ballMode = "free";
         dribbleOwner = null;
         livePass = { fromId: swingPass.from.userData.player.id, toId: swingPass.to.userData.player.id };
-        swingPass.from.userData.pose = "pass";
+        const swingKind = markPass(swingPass.from, swingPass.to, (event.index || 0) + swingCount);
         swingPass.from.userData.faceYaw = Math.atan2(swingPass.to.position.x - swingPass.from.position.x, swingPass.to.position.z - swingPass.from.position.z);
         swingPass.to.userData.faceYaw = Math.atan2(swingPass.from.position.x - swingPass.to.position.x, swingPass.from.position.z - swingPass.to.position.z);
-        lerpBall(swingPass.start, handPoint(swingPass.to, 4.3), u, 2.5);
+        lerpBall(swingPass.start, handPoint(swingPass.to, 4.3), u, 2.5, swingKind);
         if (u >= 1) {
           holdBall(swingPass.to);
           if (swingPass.returning) swingHoldUntil = 0;
@@ -5428,16 +5740,16 @@ export function createCourt(canvas, labelRoot, options = {}) {
           const holder = dribbleOwner ? figures.get(dribbleOwner) : null;
           if (holder && holder !== victim) {
             if (!victimPass || victimPass.toId !== victim.userData.player.id) {
-              victimPass = { at: t, start: ball.position.clone(), fromId: holder.userData.player.id, toId: victim.userData.player.id };
+              victimPass = { at: t, start: ball.position.clone(), fromId: holder.userData.player.id, toId: victim.userData.player.id, kind: markPass(holder, victim, event.index || 0) };
             }
             const u = Math.min(1, (t - victimPass.at) / 0.75);
             ballMode = "free";
             dribbleOwner = null;
             livePass = { fromId: victimPass.fromId, toId: victimPass.toId };
-            holder.userData.pose = "pass";
+            const victimKind = victimPass.kind || markPass(holder, victim, event.index || 0);
             holder.userData.faceYaw = Math.atan2(victim.position.x - holder.position.x, victim.position.z - holder.position.z);
             victim.userData.faceYaw = Math.atan2(holder.position.x - victim.position.x, holder.position.z - victim.position.z);
-            lerpBall(victimPass.start, handPoint(victim, 4.2), u, 2.2);
+            lerpBall(victimPass.start, handPoint(victim, 4.2), u, 2.2, victimKind);
             if (u >= 1) {
               holdBall(victim);
               victimPass = null;
@@ -5487,7 +5799,8 @@ export function createCourt(canvas, labelRoot, options = {}) {
         if (current && lineupIds(offense, event).includes(current.userData.player.id)) {
           enter("pass");
           const passU = Math.min(1, t / 0.62);
-          lerpBall(handPoint(current, 4.5), handPoint(passer, 4.4), passU, 1.5);
+          const outletKind = markPass(current, passer, event.index || 0);
+          lerpBall(handPoint(current, 4.5), handPoint(passer, 4.4), passU, 1.5, outletKind);
           if (passU >= 1) holdBall(passer);
         } else {
           // One player retrieves a loose ball. Everyone else still spaces and defends.
@@ -5547,8 +5860,9 @@ export function createCourt(canvas, labelRoot, options = {}) {
         enter("pass");
         livePass = { fromId: finalPass.fromId, toId: target.userData.player.id };
         const passU = Math.min(1, (t - finalPass.at) / Math.max(0.85, passLen || 0.9));
-        lerpBall(finalPass.start, handPoint(target, y), passU, 2.4);
         const fromFig = finalPass.fromId ? figures.get(finalPass.fromId) : passer;
+        const finalKind = markPass(fromFig, target, event.index || 0);
+        lerpBall(finalPass.start, handPoint(target, y), passU, 2.4, finalKind);
         if (fromFig && fromFig !== target) {
           fromFig.userData.pose = "pass";
           fromFig.userData.faceYaw = Math.atan2(target.position.x - fromFig.position.x, target.position.z - fromFig.position.z);
@@ -5768,11 +6082,16 @@ export function createCourt(canvas, labelRoot, options = {}) {
         const shotU = Math.min(1, (t - flightAt) / Math.max(0.08, flightLen));
         shotReleased = true;
         pendingMake = { sign, shooterId: event.shooterId, shotType: event.shotType, kind: "shot", shotSpot: event.shotSpot || null };
+        if (shooter && event.shotType !== "dunk" && event.shotType !== "layup") {
+          const form = SHOOT_FORM[event.shooterId] || SHOOT_FORM.jordan;
+          shooter.userData.jump = Math.sin(Math.min(1, shotU * 1.05) * Math.PI) * form.jump;
+          shooter.position.y = shooter.userData.jump;
+        }
         if (event.shotType === "dunk" && shooter) {
           // Rise at the rim and slam the ball down through the hoop. This is not a jump shot from the arc.
           shooter.userData.tx = shotSpot.x * 0.2;
           shooter.userData.tz = sign * (HOOP_Z - 1.35);
-          shooter.userData.jump = Math.sin(Math.min(1, shotU * 1.05) * Math.PI) * 3.35;
+          shooter.userData.jump = Math.sin(Math.min(1, shotU * 1.05) * Math.PI) * 2.15;
           shooter.position.y = shooter.userData.jump;
           shooter.userData.pose = "dunk";
           if (defender) {
@@ -5882,7 +6201,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
         if (event.shotType === "dunk" && shooter) {
           // A late dunk still rises at the rim and slams. A jump-shot arc is not a dunk.
           shooter.userData.pose = "dunk";
-          shooter.userData.jump = Math.sin(Math.min(1, lateU * 1.05) * Math.PI) * 3.35;
+          shooter.userData.jump = Math.sin(Math.min(1, lateU * 1.05) * Math.PI) * 2.15;
           shooter.position.y = shooter.userData.jump;
           if (lateU < 0.62) {
             const hand = handPoint(shooter, 9.6);
@@ -6011,6 +6330,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
 
   return {
     setMatchup,
+    setLive(on) { courtLive = Boolean(on); },
     playEvent,
     setCamera,
     setCameraOption,
@@ -6264,6 +6584,8 @@ export function createCourt(canvas, labelRoot, options = {}) {
           })(),
           heightFt: fig.userData.heightFt,
           pose: fig.userData.pose,
+          passKind: fig.userData.passKind || null,
+          guardId: fig.userData.guardId || null,
           speed: fig.userData.moveSpeed || 0,
           stepped: fig.userData.stepped || 0,
           tx: fig.userData.tx,

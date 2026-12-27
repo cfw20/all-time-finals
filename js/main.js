@@ -82,6 +82,7 @@ function show(name) {
       : name === "result" ? `Game ${state.gameIndex + 1} · Final`
         : "Best of seven · 2-2-1-1-1";
   window.scrollTo(0, 0);
+  state.court?.setLive?.(name === "live");
   if (name === "live") {
     requestAnimationFrame(() => state.court?.resize());
   }
@@ -737,6 +738,18 @@ function finishGame(game) {
   }
 }
 
+function ratingsTable(game) {
+  const block = (team) => {
+    const rows = team.players.map((p) => {
+      const r = p.ratings || {};
+      return `<tr><td>${p.name}</td><td>${r.overall ?? "—"}</td><td>${r.scoring ?? "—"}</td><td>${r.three ?? "—"}</td><td>${r.mid ?? "—"}</td><td>${r.finish ?? "—"}</td><td>${r.playmaking ?? "—"}</td><td>${r.rebound ?? "—"}</td><td>${r.defense ?? "—"}</td><td>${r.ft ?? "—"}</td></tr>`;
+    }).join("");
+    return `<div class="panel box-wrap ratings-wrap"><h4>${team.name} ratings</h4>
+      <div class="box-scroll"><table class="box"><thead><tr><th>Player</th><th>OVR</th><th>SCR</th><th>3PT</th><th>MID</th><th>FIN</th><th>PAS</th><th>REB</th><th>DEF</th><th>FT</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  };
+  return block(game.home) + block(game.away);
+}
+
 function boxTable(game, side) {
   const team = game[side];
   const box = game.box[side];
@@ -789,6 +802,7 @@ function renderResult(game, { skipped = false } = {}) {
       </div>
       ${boxTable(game, "home")}
       ${boxTable(game, "away")}
+      ${ratingsTable(game)}
       <div class="cta-row">
         <button class="btn-gold" id="btnResultContinue" type="button">${seriesOver ? "See the championship" : "Continue to series hub"}</button>
       </div>
@@ -856,6 +870,7 @@ function renderFinale() {
         <div class="kicker">${LEAGUE.trophy} champions</div>
         <h2>${champ.name}</h2>
         <p class="pattern">${champ.name} wins the series. Crown ${series.wins.crown}, Solstice ${series.wins.solstice}.</p>
+        <p class="pattern">The same teams can play another series.</p>
         <div class="cta-row"><button class="btn-gold" id="btnAgain" type="button">New series</button></div>
       </div>
       ${mvp && mvpTeam ? `<div class="mvp-card">
@@ -877,7 +892,14 @@ function renderFinale() {
   show("finale");
   try { runConfetti(champ.colors.primary); } catch (err) { console.warn("Confetti unavailable", err); }
   const startOver = () => {
+    announcer.stop();
+    state.playing = false;
+    state.paused = true;
+    state.pendingGame = null;
+    state.eventIndex = 0;
+    state.court?.setLive?.(false);
     state.seed = (state.seed + 97) >>> 0;
+    startSeries();
     renderIntro();
     show("intro");
   };
@@ -926,7 +948,21 @@ function showBreak(event) {
 }
 
 function bindControls() {
-  document.getElementById("btnPlay").onclick = () => { state.paused = false; };
+  document.getElementById("btnPlay").onclick = () => {
+    state.paused = false;
+    announcer.unlock?.();
+  };
+  const soundBtn = document.getElementById("btnSound");
+  if (soundBtn) {
+    soundBtn.onclick = () => {
+      if (state.commentary === "off") state.commentary = "full";
+      const callMode = document.getElementById("callMode");
+      if (callMode) callMode.value = state.commentary;
+      announcer.setMode(state.commentary);
+      announcer.unlock?.(true);
+      soundBtn.textContent = "Sound on";
+    };
+  }
   document.getElementById("btnPause").onclick = () => {
     state.paused = true;
     announcer.stop();

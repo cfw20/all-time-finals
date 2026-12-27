@@ -30981,15 +30981,17 @@ void main() {
     const hair = new Color(hairHex);
     const iris = new Color(irisHex);
     const skinCss = `#${skin.getHexString()}`;
+    const skinDeep = skin.clone().offsetHSL(0.01, 0.04, -0.12);
+    const skinLight = skin.clone().offsetHSL(-0.01, -0.02, 0.08);
     g.fillStyle = skinCss;
     g.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 4200; i++) {
-      const warm = Math.random() > 0.45;
-      g.fillStyle = warm ? `rgba(255, 228, 206, ${0.02 + Math.random() * 0.04})` : `rgba(48, 24, 16, ${0.025 + Math.random() * 0.04})`;
-      g.fillRect(Math.random() * 512, Math.random() * 512, 1.1, 1.1);
+    for (let i = 0; i < 9e3; i++) {
+      const warm = Math.random() > 0.5;
+      g.fillStyle = warm ? `rgba(255, 226, 204, ${0.015 + Math.random() * 0.035})` : `rgba(42, 20, 14, ${0.02 + Math.random() * 0.04})`;
+      g.fillRect(Math.random() * 512, Math.random() * 512, 0.8 + Math.random(), 0.8 + Math.random());
     }
     const cx = 256;
-    const eyeY = 228;
+    const eyeY = 226;
     const shade = (x, y, rx, ry, color) => {
       const grad = g.createRadialGradient(x, y, 1, x, y, Math.max(rx, ry));
       grad.addColorStop(0, color);
@@ -30999,128 +31001,178 @@ void main() {
       g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
       g.fill();
     };
-    shade(cx, 128, 156, 78, "rgba(255, 236, 220, 0.34)");
-    shade(cx - 122, 214, 54, 78, "rgba(42, 22, 14, 0.42)");
-    shade(cx + 122, 214, 54, 78, "rgba(42, 22, 14, 0.42)");
-    shade(cx - 80, 288, 62, 44, "rgba(148, 68, 48, 0.38)");
-    shade(cx + 80, 288, 62, 44, "rgba(148, 68, 48, 0.38)");
-    shade(cx - 46, 300, 18, 28, "rgba(90, 42, 30, 0.16)");
-    shade(cx + 46, 300, 18, 28, "rgba(90, 42, 30, 0.16)");
-    shade(cx, 372, 36, 16, "rgba(70, 36, 26, 0.18)");
-    shade(cx - 58, eyeY + 6, 40, 22, "rgba(28, 14, 10, 0.55)");
-    shade(cx + 58, eyeY + 6, 40, 22, "rgba(28, 14, 10, 0.55)");
-    shade(cx, 250, 28, 70, "rgba(255, 230, 210, 0.16)");
-    shade(cx - 70, 250, 28, 40, "rgba(40, 22, 14, 0.2)");
-    shade(cx + 70, 250, 28, 40, "rgba(40, 22, 14, 0.2)");
-    shade(cx - 108, 250, 36, 48, "rgba(48, 24, 16, 0.22)");
-    shade(cx + 108, 250, 36, 48, "rgba(48, 24, 16, 0.22)");
-    shade(cx, 328, 62, 28, "rgba(70, 36, 26, 0.16)");
-    shade(cx, 392, 78, 42, "rgba(52, 28, 20, 0.24)");
-    shade(cx - 54, 344, 20, 26, "rgba(48, 26, 18, 0.12)");
-    shade(cx + 54, 344, 20, 26, "rgba(48, 26, 18, 0.12)");
+    shade(cx, 118, 150, 70, "rgba(255, 236, 220, 0.28)");
+    shade(cx - 128, 210, 58, 86, "rgba(42, 22, 14, 0.38)");
+    shade(cx + 128, 210, 58, 86, "rgba(42, 22, 14, 0.38)");
+    shade(cx - 78, 286, 58, 40, "rgba(150, 70, 52, 0.28)");
+    shade(cx + 78, 286, 58, 40, "rgba(150, 70, 52, 0.28)");
+    shade(cx, 300, 22, 48, "rgba(255, 228, 210, 0.16)");
+    shade(cx - 18, 292, 16, 34, `rgba(${Math.round(skinDeep.r * 255)}, ${Math.round(skinDeep.g * 255)}, ${Math.round(skinDeep.b * 255)}, 0.28)`);
+    shade(cx + 18, 292, 16, 34, `rgba(${Math.round(skinDeep.r * 255)}, ${Math.round(skinDeep.g * 255)}, ${Math.round(skinDeep.b * 255)}, 0.24)`);
+    shade(cx, 318, 16, 12, "rgba(255, 230, 214, 0.28)");
+    shade(cx, 368, 70, 36, "rgba(52, 28, 20, 0.2)");
+    shade(cx, 404, 48, 22, "rgba(40, 22, 16, 0.16)");
     if (hairStyle === "bald") {
-      const stubble = hair.clone().offsetHSL(0, -0.05, -0.02);
+      const stubble = hair.clone().offsetHSL(0, -0.04, -0.04);
       g.fillStyle = `#${stubble.getHexString()}`;
-      g.globalAlpha = 0.2;
-      for (let i = 0; i < 1400; i++) {
-        const x = cx - 96 + Math.random() * 192;
-        const y = 78 + Math.random() * 92;
-        if (y > 148 && Math.abs(x - cx) < 70) continue;
-        g.fillRect(x, y, 1.15, 1.15);
+      g.globalAlpha = 0.22;
+      for (let i = 0; i < 2200; i++) {
+        const x = cx - 110 + Math.random() * 220;
+        const y = 62 + Math.random() * 108;
+        if (y > 150 && Math.abs(x - cx) < 78) continue;
+        g.fillRect(x, y, 1.05, 1.05);
       }
       g.globalAlpha = 1;
-      shade(cx, 118, 88, 40, "rgba(30, 18, 12, 0.16)");
+      shade(cx, 108, 96, 46, "rgba(28, 16, 12, 0.18)");
     } else {
-      const line = hair.clone().offsetHSL(0, -0.02, -0.04);
+      const line = hair.clone().offsetHSL(0, -0.02, -0.05);
       g.fillStyle = `#${line.getHexString()}`;
-      g.globalAlpha = hairStyle === "crop" || hairStyle === "fade" ? 0.28 : 0.18;
-      for (let i = 0; i < 700; i++) {
-        const x = cx - 92 + Math.random() * 184;
-        const y = 132 + Math.random() * 42;
-        if (y > 158 && Math.abs(x - cx) < 42) continue;
-        g.fillRect(x, y, 1.2, 1.4);
+      g.globalAlpha = hairStyle === "crop" || hairStyle === "fade" ? 0.34 : 0.22;
+      for (let i = 0; i < 1100; i++) {
+        const x = cx - 100 + Math.random() * 200;
+        const y = 118 + Math.random() * 52;
+        if (y > 156 && Math.abs(x - cx) < 48) continue;
+        g.fillRect(x, y, 1.15, 1.5);
       }
       g.globalAlpha = 1;
     }
-    const brow = hair.clone().offsetHSL(0, -0.02, -0.12);
-    g.fillStyle = `#${brow.getHexString()}`;
-    g.globalAlpha = 0.82;
-    g.beginPath();
-    g.moveTo(cx - 104, 184);
-    g.quadraticCurveTo(cx - 64, 172, cx - 22, 182);
-    g.quadraticCurveTo(cx - 62, 190, cx - 104, 190);
-    g.closePath();
-    g.fill();
-    g.beginPath();
-    g.moveTo(cx + 104, 184);
-    g.quadraticCurveTo(cx + 64, 172, cx + 22, 182);
-    g.quadraticCurveTo(cx + 62, 190, cx + 104, 190);
-    g.closePath();
-    g.fill();
-    g.globalAlpha = 1;
-    const browHair = brow.clone().offsetHSL(0, -0.02, -0.06);
-    g.strokeStyle = `#${browHair.getHexString()}`;
+    const brow = hair.clone().offsetHSL(0, -0.02, -0.14);
+    g.strokeStyle = `#${brow.getHexString()}`;
     g.lineCap = "round";
-    for (let i = 0; i < 46; i++) {
-      const side = i < 23 ? -1 : 1;
-      const u = i % 23 / 22;
-      const x = cx + side * (18 + u * 78);
-      const y = 184 + Math.sin(u * Math.PI) * -8 + (u > 0.7 ? (u - 0.7) * 14 : 0);
-      g.globalAlpha = 0.35 + i % 5 * 0.08;
-      g.lineWidth = 1.1;
-      g.beginPath();
-      g.moveTo(x, y + 5);
-      g.quadraticCurveTo(x + side * 2, y - 2, x + side * 7, y - 1);
-      g.stroke();
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 70; i++) {
+        const u = i / 69;
+        const x = cx + side * (16 + u * 86);
+        const arch = Math.sin(u * Math.PI) * 10;
+        const y = 188 - arch + (u > 0.72 ? (u - 0.72) * 18 : 0);
+        g.globalAlpha = 0.28 + i % 4 * 0.12;
+        g.lineWidth = 1.15 + i % 3 * 0.25;
+        g.beginPath();
+        g.moveTo(x, y + 4);
+        g.quadraticCurveTo(x + side * 1.5, y - 1, x + side * (5 + i % 3), y - 2);
+        g.stroke();
+      }
     }
     g.globalAlpha = 1;
-    const eye = (x) => {
-      shade(x, eyeY + 2, 42, 22, "rgba(42, 24, 16, 0.5)");
-      shade(x, eyeY - 10, 32, 12, "rgba(255, 228, 210, 0.16)");
+    const paintEye = (x, side) => {
+      shade(x, eyeY + 4, 40, 20, "rgba(36, 18, 12, 0.42)");
+      shade(x, eyeY - 14, 34, 12, "rgba(255, 230, 214, 0.18)");
+      g.save();
+      g.beginPath();
+      g.moveTo(x - 28, eyeY + 1);
+      g.quadraticCurveTo(x - 8, eyeY - 13, x + 26, eyeY - 1);
+      g.quadraticCurveTo(x + 8, eyeY + 12, x - 28, eyeY + 1);
+      g.closePath();
+      g.clip();
+      const sclera = g.createLinearGradient(x, eyeY - 12, x, eyeY + 12);
+      sclera.addColorStop(0, "#d9d2c8");
+      sclera.addColorStop(0.45, "#f3eee6");
+      sclera.addColorStop(1, "#cfc6bc");
+      g.fillStyle = sclera;
+      g.fillRect(x - 32, eyeY - 16, 64, 32);
+      const irisGrad = g.createRadialGradient(x + side * 1.2, eyeY, 1, x + side * 1.2, eyeY, 11);
+      irisGrad.addColorStop(0, `#${iris.clone().offsetHSL(0, 0.05, 0.08).getHexString()}`);
+      irisGrad.addColorStop(0.62, `#${iris.getHexString()}`);
+      irisGrad.addColorStop(1, "#120c08");
+      g.fillStyle = irisGrad;
+      g.beginPath();
+      g.arc(x + side * 1.2, eyeY + 0.4, 10.2, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#0a0706";
+      g.beginPath();
+      g.arc(x + side * 1.2, eyeY + 0.4, 4.4, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "rgba(255,255,255,0.9)";
+      g.beginPath();
+      g.arc(x + side * 1.2 - 3.2, eyeY - 2.6, 1.8, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+      g.strokeStyle = "rgba(32, 16, 12, 0.92)";
+      g.lineWidth = 2.1;
+      g.beginPath();
+      g.moveTo(x - 28, eyeY + 1);
+      g.quadraticCurveTo(x - 6, eyeY - 14, x + 27, eyeY - 1);
+      g.stroke();
+      g.strokeStyle = "rgba(70, 36, 28, 0.7)";
+      g.lineWidth = 1.3;
+      g.beginPath();
+      g.moveTo(x - 26, eyeY + 2);
+      g.quadraticCurveTo(x, eyeY + 12, x + 24, eyeY + 1);
+      g.stroke();
+      g.strokeStyle = "rgba(18, 10, 8, 0.75)";
+      g.lineWidth = 0.8;
+      for (let i = 0; i < 11; i++) {
+        const u = i / 10;
+        const lx = x - 24 + u * 48;
+        const ly = eyeY - 8 - Math.sin(u * Math.PI) * 5;
+        g.beginPath();
+        g.moveTo(lx, ly);
+        g.lineTo(lx + side * 0.4, ly - 3.2);
+        g.stroke();
+      }
     };
-    shade(cx - 58, eyeY + 2, 28, 14, "rgba(42, 24, 16, 0.22)");
-    shade(cx + 58, eyeY + 2, 28, 14, "rgba(42, 24, 16, 0.22)");
-    shade(cx, 250, 10, 36, "rgba(255, 232, 214, 0.28)");
-    shade(cx - 12, 300, 14, 26, "rgba(78, 42, 30, 0.28)");
-    shade(cx + 12, 304, 14, 28, "rgba(62, 32, 22, 0.28)");
-    shade(cx, 322, 18, 14, "rgba(255, 226, 206, 0.22)");
-    const lip = skin.clone().offsetHSL(-0.01, 0.16, -0.1);
-    const lipDark = lip.clone().offsetHSL(0, 0.04, -0.08);
-    shade(cx, 348, 20, 8, "rgba(70, 36, 26, 0.12)");
+    paintEye(cx - 56, -1);
+    paintEye(cx + 56, 1);
+    shade(cx, 248, 8, 42, "rgba(255, 232, 214, 0.34)");
+    shade(cx - 14, 286, 12, 28, "rgba(70, 36, 26, 0.32)");
+    shade(cx + 14, 286, 12, 28, "rgba(62, 32, 22, 0.3)");
+    shade(cx, 304, 18, 12, "rgba(255, 226, 206, 0.26)");
+    g.fillStyle = `rgba(${Math.round(skinDeep.r * 180)}, ${Math.round(skinDeep.g * 140)}, ${Math.round(skinDeep.b * 120)}, 0.72)`;
+    g.beginPath();
+    g.ellipse(cx - 11, 312, 6.5, 3.6, -0.3, 0, Math.PI * 2);
+    g.ellipse(cx + 11, 312, 6.5, 3.6, 0.3, 0, Math.PI * 2);
+    g.fill();
+    const lip = skin.clone().lerp(new Color(9060408), 0.48);
+    const lipDark = lip.clone().offsetHSL(0, 0.04, -0.1);
+    const lipLight = lip.clone().offsetHSL(0, -0.02, 0.08);
+    shade(cx, 338, 28, 10, "rgba(70, 36, 26, 0.16)");
     g.fillStyle = `#${lip.getHexString()}`;
     g.beginPath();
-    g.ellipse(cx, 348, 42, 9, 0, Math.PI, Math.PI * 2);
+    g.moveTo(cx - 40, 352);
+    g.quadraticCurveTo(cx - 18, 340, cx - 6, 346);
+    g.quadraticCurveTo(cx, 340, cx + 6, 346);
+    g.quadraticCurveTo(cx + 18, 340, cx + 40, 352);
+    g.quadraticCurveTo(cx, 358, cx - 40, 352);
     g.fill();
     g.fillStyle = `#${lipDark.getHexString()}`;
     g.beginPath();
-    g.ellipse(cx, 360, 40, 11, 0, 0, Math.PI);
+    g.moveTo(cx - 38, 353);
+    g.quadraticCurveTo(cx, 374, cx + 38, 353);
+    g.quadraticCurveTo(cx, 362, cx - 38, 353);
     g.fill();
-    g.strokeStyle = "rgba(42, 18, 14, 0.95)";
-    g.lineWidth = 2.6;
+    g.fillStyle = `#${lipLight.getHexString()}`;
+    g.globalAlpha = 0.35;
     g.beginPath();
-    g.moveTo(cx - 36, 354);
-    g.quadraticCurveTo(cx, 358, cx + 36, 354);
+    g.ellipse(cx, 362, 16, 4, 0, 0, Math.PI * 2);
+    g.fill();
+    g.globalAlpha = 1;
+    g.strokeStyle = "rgba(48, 20, 16, 0.9)";
+    g.lineWidth = 1.8;
+    g.beginPath();
+    g.moveTo(cx - 36, 353);
+    g.quadraticCurveTo(cx, 357, cx + 36, 353);
     g.stroke();
-    shade(cx, 392, 22, 10, "rgba(48, 26, 18, 0.14)");
+    shade(cx, 392, 24, 10, "rgba(48, 26, 18, 0.12)");
     if (hairStyle === "beard") {
       const beard = hair.clone().offsetHSL(0, -0.04, -0.06);
       g.fillStyle = `#${beard.getHexString()}`;
-      g.globalAlpha = 0.62;
-      for (let i = 0; i < 1800; i++) {
-        const x = cx - 78 + Math.random() * 156;
-        const y = 352 + Math.random() * 86;
-        const jaw = Math.hypot((x - cx) / 78, (y - 404) / 40);
+      g.globalAlpha = 0.7;
+      for (let i = 0; i < 2600; i++) {
+        const x = cx - 82 + Math.random() * 164;
+        const y = 348 + Math.random() * 92;
+        const jaw = Math.hypot((x - cx) / 82, (y - 408) / 42);
         if (jaw > 1) continue;
-        if (Math.abs(x - cx) < 36 && y < 408) continue;
-        if (y < 366 && Math.abs(x - cx) > 42) continue;
-        g.fillRect(x, y, 1.4, 2.1);
+        if (Math.abs(x - cx) < 34 && y < 372) continue;
+        if (y < 362 && Math.abs(x - cx) > 46) continue;
+        g.fillRect(x, y, 1.3, 2.2);
       }
-      g.globalAlpha = 0.75;
+      g.globalAlpha = 0.8;
       g.beginPath();
-      g.ellipse(cx, 356, 30, 5, 0, 0, Math.PI * 2);
+      g.ellipse(cx, 338, 28, 6, 0, 0, Math.PI * 2);
       g.fill();
       g.globalAlpha = 1;
     }
+    void skinLight;
     const tex = new CanvasTexture(c);
     tex.colorSpace = SRGBColorSpace;
     tex.anisotropy = 8;
@@ -31163,25 +31215,17 @@ void main() {
     const g = c.getContext("2d");
     g.clearRect(0, 0, 128, 256);
     const rgb = [hex >> 16 & 255, hex >> 8 & 255, hex & 255].map((v) => Math.max(0, v - 18));
-    g.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
-    g.beginPath();
-    g.moveTo(46, 8);
-    g.quadraticCurveTo(28, 120, 40, 248);
-    g.lineTo(88, 248);
-    g.quadraticCurveTo(100, 120, 82, 8);
-    g.closePath();
-    g.fill();
     g.lineCap = "round";
-    for (let i = 0; i < 70; i++) {
-      const delta = Math.round((Math.random() - 0.5) * 46);
+    for (let i = 0; i < 46; i++) {
+      const delta = Math.round((Math.random() - 0.45) * 52);
       const shade = rgb.map((v) => Math.max(0, Math.min(255, v + delta)));
       g.strokeStyle = `rgb(${shade[0]}, ${shade[1]}, ${shade[2]})`;
-      g.globalAlpha = 0.7 + Math.random() * 0.3;
-      g.lineWidth = 1.6 + Math.random() * 2.2;
-      const x = 40 + Math.random() * 48;
+      g.globalAlpha = 0.78 + Math.random() * 0.22;
+      g.lineWidth = 2.2 + Math.random() * 2.8;
+      const x = 28 + Math.random() * 72;
       g.beginPath();
-      g.moveTo(x, 10 + Math.random() * 8);
-      g.quadraticCurveTo(x + (Math.random() - 0.5) * 6, 120, x + (Math.random() - 0.5) * 8, 244);
+      g.moveTo(x, 6 + Math.random() * 10);
+      g.quadraticCurveTo(x + (Math.random() - 0.5) * 10, 120, x + (Math.random() - 0.5) * 14, 246);
       g.stroke();
     }
     g.globalAlpha = 1;
@@ -31346,14 +31390,20 @@ void main() {
     };
     panel(0);
     panel(256);
+    const kit = (player2.id || "").length + (player2.num || 0);
+    g.fillStyle = kit % 2 ? team.colors.accent : team.colors.secondary;
+    g.fillRect(0, 18 + kit % 4 * 6, 512, 5 + kit % 3);
+    g.fillStyle = team.colors.accent;
+    g.fillRect(kit % 2 ? 8 : 236, 0, 10, 256);
+    g.fillRect(kit % 2 ? 264 : 492, 0, 10, 256);
     const stamp = (x, label, num) => {
       if (!num && !label) return;
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.lineJoin = "round";
       if (label) {
-        g.font = "700 22px sans-serif";
-        g.lineWidth = 4;
+        g.font = "800 36px sans-serif";
+        g.lineWidth = 5;
         g.strokeStyle = team.colors.secondary;
         g.fillStyle = team.colors.ink;
         g.strokeText(label, x, 62, 200);
@@ -31375,8 +31425,8 @@ void main() {
       stamp(0, label, num);
       g.restore();
     };
-    stampMirrored(384, (team.jerseyFront || team.name || "").toUpperCase(), player2.num ? String(player2.num) : "");
-    stampMirrored(128, (player2.short || "").toUpperCase(), player2.num ? String(player2.num) : "");
+    stamp(384, "", "");
+    stamp(128, "", "");
     for (let i = 0; i < 1800; i++) {
       g.fillStyle = i % 2 ? "rgba(255,255,255,0.045)" : "rgba(0,0,0,0.05)";
       g.fillRect(Math.random() * 512, Math.random() * 256, 1.4, 2.2);
@@ -31388,40 +31438,72 @@ void main() {
     tex.offset.x = 0.25;
     return tex;
   }
+  function jerseyDecal(team, player2, back) {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 320;
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, 256, 320);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineJoin = "round";
+    const label = back ? player2.short.toUpperCase() : (team.jerseyFront || team.name).toUpperCase();
+    g.font = back ? "800 64px sans-serif" : "800 58px sans-serif";
+    g.lineWidth = 7;
+    g.strokeStyle = team.colors.secondary;
+    g.fillStyle = team.colors.ink;
+    g.strokeText(label, 128, 48, 236);
+    g.fillText(label, 128, 48, 236);
+    g.font = "800 176px sans-serif";
+    g.lineWidth = 12;
+    const num = String(player2.num);
+    g.strokeText(num, 128, 190);
+    g.fillText(num, 128, 190);
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
   function makeHand(material, side, H) {
     const hand = new Group();
     const palm = mergedMesh([
-      placePart(new CylinderGeometry(H * 0.016, H * 0.02, H * 0.03, 12), 0, H * 0.01, 0, 1.2, 1, 0.82),
-      placePart(new SphereGeometry(H * 0.034, 14, 10), 0, -H * 8e-3, H * 4e-3, 1.42, 0.62, 0.78),
-      placePart(new SphereGeometry(H * 0.022, 10, 8), 0, -H * 0.026, H * 8e-3, 1.28, 0.55, 0.7)
+      placePart(new CylinderGeometry(H * 0.014, H * 0.016, H * 0.028, 14), 0, H * 0.01, 0, 1.15, 1, 0.72),
+      placePart(new SphereGeometry(H * 0.02, 16, 12), 0, -H * 8e-3, H * 3e-3, 1.22, 0.62, 0.7),
+      placePart(new SphereGeometry(H * 0.014, 12, 8), side * H * 0.012, -H * 3e-3, H * 8e-3, 1, 0.72, 0.7),
+      placePart(new SphereGeometry(H * 0.013, 12, 8), 0, -H * 0.024, H * 6e-3, 1.18, 0.52, 0.64)
     ], material);
     hand.add(palm);
-    const lengths = [0.042, 0.048, 0.044, 0.036];
-    const spreads = [-0.0135, -45e-4, 45e-4, 0.0135];
-    const nailMat = new MeshStandardMaterial({ color: 15188654, roughness: 0.38, metalness: 0 });
+    const lengths = [0.062, 0.07, 0.064, 0.054];
+    const spreads = [-0.024, -8e-3, 8e-3, 0.024];
+    const nailMat = new MeshStandardMaterial({ color: 14992560, roughness: 0.42, metalness: 0 });
     const fingers = [];
     for (let i = 0; i < 4; i++) {
       const finger = new Group();
       const len = H * lengths[i];
-      const thick = H * (i === 3 ? 92e-4 : 0.0102);
-      finger.position.set(spreads[i] * H, -H * 0.03, H * 6e-3);
-      const knuckle = new Mesh(new SphereGeometry(thick * 1.15, 8, 6), material);
-      knuckle.position.y = 0;
-      const prox = new Mesh(new CylinderGeometry(thick * 0.92, thick, len * 0.42, 8), material);
+      const thick = H * (i === 3 ? 0.0118 : 0.0132);
+      finger.position.set(spreads[i] * H, -H * 0.036, H * 8e-3);
+      finger.rotation.z = (i - 1.5) * -0.04;
+      const knuckle = new Mesh(new SphereGeometry(thick * 1.22, 10, 8), material);
+      knuckle.scale.set(1.05, 0.82, 0.9);
+      const prox = new Mesh(new CylinderGeometry(thick * 0.9, thick * 1.02, len * 0.4, 10), material);
       prox.position.set(0, -len * 0.2, H * 2e-3);
       const midJoint = new Group();
-      midJoint.position.set(0, -len * 0.4, H * 4e-3);
-      const mid = new Mesh(new CylinderGeometry(thick * 0.78, thick * 0.88, len * 0.3, 8), material);
+      midJoint.position.set(0, -len * 0.4, H * 3e-3);
+      const midKnuckle = new Mesh(new SphereGeometry(thick * 0.95, 8, 6), material);
+      const mid = new Mesh(new CylinderGeometry(thick * 0.78, thick * 0.9, len * 0.28, 10), material);
       mid.position.y = -len * 0.14;
       const tipJoint = new Group();
       tipJoint.position.set(0, -len * 0.28, 0);
-      const tip = new Mesh(new CylinderGeometry(thick * 0.62, thick * 0.74, len * 0.22, 8), material);
+      const tip = new Mesh(new CylinderGeometry(thick * 0.62, thick * 0.76, len * 0.22, 10), material);
       tip.position.y = -len * 0.1;
-      const nail = new Mesh(new SphereGeometry(thick * 0.55, 6, 4), nailMat);
-      nail.scale.set(1.05, 0.38, 0.7);
-      nail.position.set(0, -len * 0.2, thick * 0.35);
-      tipJoint.add(tip, nail);
-      midJoint.add(mid, tipJoint);
+      const pad = new Mesh(new SphereGeometry(thick * 0.7, 8, 6), material);
+      pad.scale.set(1.05, 0.7, 0.85);
+      pad.position.set(0, -len * 0.2, thick * 0.15);
+      const nail = new Mesh(new SphereGeometry(thick * 0.52, 8, 6), nailMat);
+      nail.scale.set(1.15, 0.32, 0.72);
+      nail.position.set(0, -len * 0.16, thick * 0.42);
+      tipJoint.add(tip, pad, nail);
+      midJoint.add(midKnuckle, mid, tipJoint);
       finger.add(knuckle, prox, midJoint);
       finger.userData.mid = midJoint;
       finger.userData.tip = tipJoint;
@@ -31429,20 +31511,25 @@ void main() {
       fingers.push(finger);
     }
     const thumb = new Group();
-    thumb.position.set(side * H * 0.028, -H * 4e-3, H * 0.01);
-    thumb.rotation.z = side * 0.85;
-    thumb.rotation.x = 0.35;
-    const thumbBase = new Mesh(new CylinderGeometry(H * 72e-4, H * 84e-4, H * 0.028, 8), material);
-    thumbBase.position.y = -H * 0.012;
-    const thumbTip = new Mesh(new CylinderGeometry(H * 56e-4, H * 66e-4, H * 0.02, 8), material);
-    thumbTip.position.set(side * H * 2e-3, -H * 0.032, H * 6e-3);
-    thumbTip.rotation.x = 0.45;
-    thumb.add(thumbBase, thumbTip);
+    thumb.position.set(side * H * 0.02, -H * 2e-3, H * 0.01);
+    thumb.rotation.z = side * 0.72;
+    thumb.rotation.x = 0.28;
+    const thumbBase = new Mesh(new CylinderGeometry(H * 0.011, H * 0.013, H * 0.036, 10), material);
+    thumbBase.position.y = -H * 0.016;
+    const thumbJoint = new Mesh(new SphereGeometry(H * 0.012, 8, 6), material);
+    thumbJoint.position.y = -H * 0.034;
+    const thumbTip = new Mesh(new CylinderGeometry(H * 85e-4, H * 0.01, H * 0.026, 10), material);
+    thumbTip.position.set(side * H * 2e-3, -H * 0.046, H * 6e-3);
+    thumbTip.rotation.x = 0.4;
+    const thumbPad = new Mesh(new SphereGeometry(H * 0.01, 8, 6), material);
+    thumbPad.scale.set(1, 0.7, 0.8);
+    thumbPad.position.set(side * H * 2e-3, -H * 0.058, H * 0.01);
+    thumb.add(thumbBase, thumbJoint, thumbTip, thumbPad);
     hand.add(thumb);
     hand.userData.fingers = fingers;
     hand.userData.thumb = thumb;
     hand.userData.side = side;
-    hand.userData.palm = new Vector3(0, -H * 0.028, H * 0.04);
+    hand.userData.palm = new Vector3(0, -H * 0.04, H * 0.046);
     return hand;
   }
   function curlHand(hand, amount) {
@@ -31519,6 +31606,30 @@ void main() {
     tex.wrapS = RepeatWrapping;
     return tex;
   }
+  var SHOOT_FORM = {
+    stockton: { armL: -2.18, armR: -2.34, elbowL: -0.46, elbowR: -0.28, jump: 0.72 },
+    jordan: { armL: -2.52, armR: -2.78, elbowL: -0.18, elbowR: -0.06, jump: 1.72 },
+    pippen: { armL: -2.36, armR: -2.58, elbowL: -0.32, elbowR: -0.16, jump: 1.28 },
+    malone: { armL: -2.08, armR: -2.22, elbowL: -0.52, elbowR: -0.34, jump: 0.64 },
+    olajuwon: { armL: -2.28, armR: -2.12, elbowL: -0.4, elbowR: -0.48, jump: 0.88 },
+    thomas: { armL: -2.14, armR: -2.4, elbowL: -0.5, elbowR: -0.22, jump: 0.8 },
+    drexler: { armL: -2.44, armR: -2.66, elbowL: -0.24, elbowR: -0.1, jump: 1.46 },
+    wilkins: { armL: -2.48, armR: -2.7, elbowL: -0.2, elbowR: -0.08, jump: 1.58 },
+    barkley: { armL: -2.02, armR: -2.26, elbowL: -0.58, elbowR: -0.3, jump: 0.7 },
+    robinson: { armL: -2.32, armR: -2.5, elbowL: -0.34, elbowR: -0.18, jump: 1.12 },
+    curry: { armL: -2.22, armR: -2.08, elbowL: -0.36, elbowR: -0.54, jump: 0.92 },
+    wade: { armL: -2.4, armR: -2.62, elbowL: -0.26, elbowR: -0.12, jump: 1.34 },
+    lebron: { armL: -2.3, armR: -2.54, elbowL: -0.3, elbowR: -0.14, jump: 1.22 },
+    durant: { armL: -2.64, armR: -2.86, elbowL: -0.12, elbowR: -0.04, jump: 1.08 },
+    jokic: { armL: -1.92, armR: -2.16, elbowL: -0.62, elbowR: -0.4, jump: 0.42 },
+    paul: { armL: -2.16, armR: -2.38, elbowL: -0.48, elbowR: -0.24, jump: 0.76 },
+    harden: { armL: -2.26, armR: -2.46, elbowL: -0.38, elbowR: -0.2, jump: 0.86 },
+    leonard: { armL: -2.34, armR: -2.56, elbowL: -0.28, elbowR: -0.14, jump: 1.04 },
+    giannis: { armL: -2.46, armR: -2.68, elbowL: -0.22, elbowR: -0.1, jump: 1.4 },
+    howard: { armL: -2.1, armR: -2.3, elbowL: -0.44, elbowR: -0.26, jump: 0.96 },
+    boy: { armL: -2.2, armR: -2.36, elbowL: -0.4, elbowR: -0.24, jump: 0.5 },
+    "boy-away": { armL: -2.2, armR: -2.36, elbowL: -0.4, elbowR: -0.24, jump: 0.5 }
+  };
   var HAIR_LOOK = {
     stockton: { style: "short", color: 4863012 },
     jordan: { style: "bald", color: 1708558 },
@@ -31610,7 +31721,7 @@ void main() {
     geo.computeVertexNormals();
     const pos = geo.attributes.position;
     const nrm = geo.attributes.normal;
-    const lift = headR * (crop ? 0.055 : 0.078);
+    const lift = headR * (crop ? 0.028 : 0.04);
     for (let i = 0; i < pos.count; i++) {
       let x = pos.getX(i);
       let y = pos.getY(i);
@@ -31620,8 +31731,8 @@ void main() {
       const ny = nrm.getY(i);
       const nz = nrm.getZ(i);
       if (y >= lineY) {
-        const bump = Math.abs(Math.sin(x * 34 + z * 19)) * headR * 0.07 + Math.abs(Math.cos(y * 23 + x * 11)) * headR * 0.05 + Math.abs(Math.sin(x * 9 - z * 27)) * headR * 0.035;
-        const crown = Math.max(0, y / headR) * headR * (crop ? 0.06 : 0.09);
+        const bump = Math.abs(Math.sin(x * 46 + z * 27)) * headR * 0.09 + Math.abs(Math.cos(y * 31 + x * 17)) * headR * 0.07 + Math.abs(Math.sin(x * 13 - z * 35)) * headR * 0.05;
+        const crown = Math.max(0, y / headR) * headR * (crop ? 0.04 : 0.07);
         const len = Math.hypot(x, y, z) || 1;
         const push = lift + bump + crown;
         x += x / len * push;
@@ -31671,14 +31782,14 @@ void main() {
       color: 16777215,
       map: hairCardTexture(look.color),
       transparent: true,
-      alphaTest: 0.18,
+      alphaTest: 0.28,
       side: DoubleSide,
       roughness: 0.92,
       metalness: 0,
       depthWrite: true
     });
     const root = new Group();
-    root.position.set(0, H * 0.322, 0);
+    root.position.set(0, H * 0.304, 0);
     root.scale.set(1.02, 1.04, 1.02);
     const scalpMat = mat.clone();
     scalpMat.map = mat.map;
@@ -31695,7 +31806,7 @@ void main() {
     const scalp = new Mesh(hairScalp(headR, look.style), scalpMat);
     scalp.castShadow = false;
     root.add(scalp);
-    const cards = crop ? 220 : 240;
+    const cards = crop ? 160 : 190;
     let seed = 0;
     for (let i = 0; i < player2.id.length; i++) seed += player2.id.charCodeAt(i) * (i + 3);
     const rand = () => {
@@ -31725,8 +31836,8 @@ void main() {
       uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
       indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
-    const rows = crop ? 7 : 9;
-    const cols = crop ? 16 : 18;
+    const rows = crop ? 12 : 14;
+    const cols = crop ? 28 : 32;
     for (let row = 0; row < rows; row++) {
       const lift = 0.16 + row / Math.max(1, rows - 1) * 0.8;
       for (let col = 0; col < cols; col++) {
@@ -31740,8 +31851,8 @@ void main() {
         const side = Math.abs(x) / headR;
         const shortSide = look.style === "fade" && side > 0.42;
         const room = Math.max(headR * 0.035, y - lineY);
-        const len = Math.min(Math.max(room * 1.35, headR * 0.16), headR * (crop ? shortSide ? 0.28 : 0.46 : 0.62) * (0.82 + rand() * 0.36));
-        const wide = headR * (crop ? 0.15 : 0.17) * (0.75 + rand() * 0.4);
+        const len = Math.min(Math.max(room * 1.45, headR * 0.18), headR * (crop ? shortSide ? 0.34 : 0.52 : 0.74) * (0.82 + rand() * 0.36));
+        const wide = headR * (crop ? 0.11 : 0.12) * (0.75 + rand() * 0.4);
         const normal = new Vector3(x, y * 0.92, z).normalize();
         const growth = crop ? new Vector3((rand() - 0.5) * 0.45, 0.42, -0.55) : new Vector3((rand() - 0.5) * 0.4, 0.48, -0.5);
         growth.addScaledVector(normal, -growth.dot(normal));
@@ -31749,7 +31860,7 @@ void main() {
         if (growth.lengthSq() < 1e-6) growth.set(0, 0, -1);
         growth.normalize();
         const across = new Vector3().crossVectors(growth, normal).normalize();
-        const origin = normal.clone().multiplyScalar(headR * (crop ? 1.2 : 1.26));
+        const origin = normal.clone().multiplyScalar(headR * (crop ? 1.16 : 1.22));
         if (z > headR * 0.28 && y < lineY + headR * 0.08) continue;
         pushCard(origin, across, growth, normal, wide, len);
       }
@@ -31763,8 +31874,8 @@ void main() {
       const z = Math.sin(yaw) * ring;
       const lineY = hairLine(headR, look.style, x, z);
       if (y < lineY) continue;
-      const len = headR * (crop ? 0.34 : 0.46) * (0.75 + rand() * 0.45);
-      const wide = headR * (crop ? 0.12 : 0.14);
+      const len = headR * (crop ? 0.4 : 0.58) * (0.75 + rand() * 0.45);
+      const wide = headR * (crop ? 0.09 : 0.1);
       const normal = new Vector3(x, y, z).normalize();
       const growth = crop ? new Vector3((rand() - 0.5) * 0.35, 0.25, -0.7) : new Vector3((rand() - 0.5) * 0.3, 0.28, -0.65);
       growth.addScaledVector(normal, -growth.dot(normal));
@@ -31772,7 +31883,7 @@ void main() {
       if (growth.lengthSq() < 1e-6) growth.set(0, -1, 0);
       growth.normalize();
       const across = new Vector3().crossVectors(growth, normal).normalize();
-      pushCard(normal.clone().multiplyScalar(headR * 1.24), across, growth, normal, wide, len);
+      pushCard(normal.clone().multiplyScalar(headR * 1.2), across, growth, normal, wide, len);
     }
     if (!bald) {
       for (let i = 0; i < 36; i++) {
@@ -31957,73 +32068,6 @@ void main() {
     shoe.add(soleMesh);
     return shoe;
   }
-  function sculptNose(headR, material) {
-    return mergedMesh([
-      placePart(new CylinderGeometry(headR * 0.028, headR * 0.048, headR * 0.32, 10), 0, headR * 0.05, headR * 0.04, 0.7, 1, 0.62, 0.2, 0, 0),
-      placePart(new SphereGeometry(headR * 0.055, 12, 8), 0, -headR * 0.13, headR * 0.11, 0.92, 0.7, 0.9),
-      placePart(new SphereGeometry(headR * 0.028, 8, 6), -headR * 0.042, -headR * 0.15, headR * 0.07, 1.05, 0.64, 0.78),
-      placePart(new SphereGeometry(headR * 0.028, 8, 6), headR * 0.042, -headR * 0.15, headR * 0.07, 1.05, 0.64, 0.78)
-    ], material);
-  }
-  function addEyesAndMouth(face, headR, skinMat, irisHex, lipHex, hairHex) {
-    const white = new MeshStandardMaterial({ color: 14209222, roughness: 0.28, metalness: 0 });
-    const irisMat = new MeshStandardMaterial({ color: irisHex, roughness: 0.18, metalness: 0.02 });
-    const pupilMat = new MeshBasicMaterial({ color: 591622 });
-    const glintMat = new MeshBasicMaterial({ color: 16250094 });
-    const lipColor = new Color(lipHex).offsetHSL(0, 0.1, -0.04);
-    const lipMat = new MeshStandardMaterial({ color: lipColor, roughness: 0.36, metalness: 0 });
-    const lineMat = new MeshLambertMaterial({ color: 3808280 });
-    const socketMat = new MeshLambertMaterial({ color: new Color(lipHex).offsetHSL(0, -0.04, -0.16) });
-    const lashMat = new MeshLambertMaterial({ color: 1708558 });
-    for (const side of [-1, 1]) {
-      const eye = new Group();
-      eye.position.set(side * headR * 0.23, headR * 0.045, headR * 0.9);
-      eye.rotation.y = side * -0.08;
-      const socket = new Mesh(new SphereGeometry(headR * 0.062, 12, 8), socketMat);
-      socket.scale.set(1.15, 0.55, 0.26);
-      socket.position.z = -headR * 0.02;
-      const ball = new Mesh(new SphereGeometry(headR * 0.038, 18, 14), white);
-      ball.scale.set(1.28, 0.72, 0.48);
-      const iris = new Mesh(new SphereGeometry(headR * 0.022, 14, 10), irisMat);
-      iris.position.z = headR * 0.024;
-      iris.scale.set(1.02, 1.02, 0.4);
-      const pupil = new Mesh(new SphereGeometry(headR * 0.012, 10, 8), pupilMat);
-      pupil.position.z = headR * 0.032;
-      const glint = new Mesh(new SphereGeometry(headR * 4e-3, 6, 4), glintMat);
-      glint.position.set(-headR * 6e-3, headR * 6e-3, headR * 0.03);
-      const lid = new Mesh(new SphereGeometry(headR * 0.05, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), skinMat);
-      lid.scale.set(1.18, 0.42, 0.4);
-      lid.rotation.x = -0.55;
-      lid.position.set(0, headR * 0.016, headR * 2e-3);
-      const crease = new Mesh(new SphereGeometry(headR * 0.04, 8, 6), socketMat);
-      crease.scale.set(1.3, 0.1, 0.16);
-      crease.position.set(0, headR * 0.03, headR * 8e-3);
-      const lowerLid = new Mesh(new SphereGeometry(headR * 0.04, 10, 8, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.3), skinMat);
-      lowerLid.scale.set(1.12, 0.34, 0.4);
-      lowerLid.position.set(0, -headR * 0.012, headR * 6e-3);
-      const lash = new Mesh(new SphereGeometry(headR * 0.038, 8, 6), lashMat);
-      lash.scale.set(1.28, 0.06, 0.1);
-      lash.position.set(0, headR * 0.016, headR * 0.018);
-      eye.add(socket, ball, iris, pupil, glint, lid, lowerLid, crease, lash);
-      face.add(eye);
-      const browMat = new MeshLambertMaterial({ color: new Color(hairHex || 1708556).offsetHSL(0, -0.02, -0.06) });
-      const brow = new Mesh(new SphereGeometry(headR * 0.052, 10, 6), browMat);
-      brow.scale.set(1.85, 0.18, 0.24);
-      brow.position.set(side * headR * 0.24, headR * 0.128, headR * 0.86);
-      brow.rotation.z = side * -0.12;
-      face.add(brow);
-    }
-    const upper = new Mesh(new SphereGeometry(headR * 0.13, 16, 10), lipMat);
-    upper.scale.set(2.05, 0.5, 0.42);
-    upper.position.set(0, -headR * 0.3, headR * 0.98);
-    const lower2 = new Mesh(new SphereGeometry(headR * 0.12, 16, 10), lipMat);
-    lower2.scale.set(1.95, 0.55, 0.4);
-    lower2.position.set(0, -headR * 0.36, headR * 0.96);
-    const mouth = new Mesh(new SphereGeometry(headR * 0.1, 12, 6), lineMat);
-    mouth.scale.set(2.05, 0.22, 0.16);
-    mouth.position.set(0, -headR * 0.332, headR * 1.02);
-    face.add(upper, lower2, mouth);
-  }
   function sculptHead(radius) {
     const geo = new SphereGeometry(radius, 48, 36);
     const pos = geo.attributes.position;
@@ -32070,10 +32114,10 @@ void main() {
       if (z > 0 && ny > 0.08 && ny < 0.32 && Math.abs(nx) < 0.56) z += radius * 0.04;
       if (z > 0 && ny > -0.04 && ny < 0.16 && Math.abs(nx) > 0.08 && Math.abs(nx) < 0.46) z -= radius * 0.16;
       if (z > 0 && Math.abs(nx) > 0.18 && Math.abs(nx) < 0.56 && ny > -0.26 && ny < 0.04) z += radius * 0.06;
-      if (z > 0 && Math.abs(nx) < 0.14 && ny > -0.28 && ny < 0.22) {
-        const bridge = 1 - Math.abs(nx) / 0.14;
-        const along = 1 - Math.abs(ny - 0) / 0.28;
-        z += Math.max(0, bridge * along) * radius * 0.22;
+      if (z > 0 && Math.abs(nx) < 0.16 && ny > -0.3 && ny < 0.24) {
+        const bridge = 1 - Math.abs(nx) / 0.16;
+        const along = 1 - Math.abs(ny - 0) / 0.3;
+        z += Math.max(0, bridge * along) * radius * 0.3;
       }
       if (z > 0 && Math.abs(nx) < 0.1 && ny > -0.36 && ny < -0.06) z += radius * 0.08;
       if (z > 0 && Math.abs(nx) > 0.06 && Math.abs(nx) < 0.18 && ny > -0.36 && ny < -0.18) z += radius * 0.05;
@@ -32112,16 +32156,16 @@ void main() {
       map: skinTexture(skinTone),
       bumpMap: bump,
       bumpScale: 0.05,
-      roughness: 0.54,
+      roughness: 0.68,
       metalness: 0,
-      sheen: 0.24,
-      sheenRoughness: 0.58,
+      sheen: 0.08,
+      sheenRoughness: 0.72,
       sheenColor: new Color(skinTone).offsetHSL(0.02, 0.18, 0.1)
     });
     const baldHead = ((HAIR_LOOK[player2.id] || {}).style || "short") === "bald";
     faceSkin.onBeforeCompile = (shader) => {
       shader.uniforms.uFace = { value: faceMap };
-      shader.uniforms.uHeadR = { value: H * 0.051 };
+      shader.uniforms.uHeadR = { value: H * 0.054 };
       shader.uniforms.uBald = { value: baldHead ? 1 : 0 };
       shader.uniforms.uHairOn = { value: baldHead ? 0 : 1 };
       shader.uniforms.uHairColor = { value: new Color((HAIR_LOOK[player2.id] || {}).color || player2.hair || 1840142) };
@@ -32141,13 +32185,14 @@ uniform float uCropHair;
 ${shader.fragmentShader}`.replace(
         "#include <map_fragment>",
         `#include <map_fragment>
-      float front = smoothstep(-uHeadR * 0.04, uHeadR * 0.1, vFaceP.z);
-      float cheek = 1.0 - smoothstep(uHeadR * 0.78, uHeadR * 1.08, abs(vFaceP.x));
+      float front = smoothstep(-uHeadR * 0.02, uHeadR * 0.16, vFaceP.z);
+      float cheek = 1.0 - smoothstep(uHeadR * 0.7, uHeadR * 1.02, abs(vFaceP.x));
       float faceW = front * cheek;
       if (faceW > 0.02) {
-        vec2 fuv = vec2(0.5 + vFaceP.x / (uHeadR * 1.78), 0.5 + vFaceP.y / (uHeadR * 1.9));
+        float lon = atan(vFaceP.x, max(uHeadR * 0.2, vFaceP.z));
+        vec2 fuv = vec2(0.5 + lon * 0.62, 0.5 + vFaceP.y / (uHeadR * 1.86));
         vec4 face = texture2D(uFace, fuv);
-        diffuseColor.rgb = mix(diffuseColor.rgb, face.rgb, min(1.0, faceW * 1.7));
+        diffuseColor.rgb = mix(diffuseColor.rgb, face.rgb, min(1.0, faceW * 1.85));
       }
       if (uBald > 0.5 && vFaceP.y > uHeadR * 0.18) {
         float stubble = 0.74 + 0.14 * sin(vFaceP.x * 110.0) * sin(vFaceP.z * 86.0);
@@ -32166,7 +32211,7 @@ ${shader.fragmentShader}`.replace(
       }`
       );
     };
-    faceSkin.customProgramCacheKey = () => baldHead ? "face-project-bald" : "face-project-hair";
+    faceSkin.customProgramCacheKey = () => baldHead ? "face-project-painted-bald" : "face-project-painted-hair";
     const cloth = clothTexture(team.colors.primary);
     const shortCloth = clothTexture(team.colors.secondary);
     const jerseyMat = new MeshStandardMaterial({ color: 16777215, map: cloth, roughness: 0.78, metalness: 0 });
@@ -32232,13 +32277,27 @@ ${shader.fragmentShader}`.replace(
     hem.scale.set(1.02, 1, 0.8);
     hem.position.y = H * 0.038;
     hips.add(hem);
-    const neck = new Mesh(new CylinderGeometry(H * 0.022, H * 0.028, H * 0.058, 16), skin);
-    neck.position.y = H * 0.262;
+    if (player2.num) {
+      const frontDecal = new Mesh(
+        new PlaneGeometry(H * 0.15, H * 0.19),
+        new MeshBasicMaterial({ map: jerseyDecal(team, player2, false), transparent: true, depthWrite: false })
+      );
+      frontDecal.position.set(0, H * 0.148, H * 0.078);
+      const backDecal = new Mesh(
+        new PlaneGeometry(H * 0.16, H * 0.2),
+        new MeshBasicMaterial({ map: jerseyDecal(team, player2, true), transparent: true, depthWrite: false })
+      );
+      backDecal.position.set(0, H * 0.152, -H * 0.074);
+      backDecal.rotation.y = Math.PI;
+      hips.add(frontDecal, backDecal);
+    }
+    const neck = new Mesh(new CylinderGeometry(H * 0.03, H * 0.036, H * 0.04, 16), skin);
+    neck.position.y = H * 0.246;
     neck.castShadow = true;
     hips.add(neck);
-    const traps = new Mesh(new SphereGeometry(H * 0.046, 12, 8), skin);
-    traps.scale.set(1.7, 0.34, 0.8);
-    traps.position.y = H * 0.222;
+    const traps = new Mesh(new SphereGeometry(H * 0.05, 12, 8), skin);
+    traps.scale.set(1.85, 0.38, 0.86);
+    traps.position.y = H * 0.22;
     traps.castShadow = false;
     traps.visible = true;
     hips.add(traps);
@@ -32248,10 +32307,10 @@ ${shader.fragmentShader}`.replace(
     jaw.castShadow = false;
     jaw.visible = false;
     hips.add(jaw);
-    const headR = H * 0.051;
+    const headR = H * 0.054;
     const tune = faceTune(player2.id);
     const head = new Mesh(sculptHead(headR), faceSkin);
-    head.position.y = H * 0.322;
+    head.position.y = H * 0.304;
     head.scale.set(0.96, 0.98, 0.96);
     head.castShadow = true;
     head.userData.face = true;
@@ -32277,19 +32336,6 @@ ${shader.fragmentShader}`.replace(
     earHoleL.position.set(-headR * 0.86, -headR * 0.02, headR * 0.01);
     earHoleR.position.set(headR * 0.86, -headR * 0.02, headR * 0.01);
     face.add(earL, earR, earHoleL, earHoleR);
-    const nose = sculptNose(headR, skin);
-    nose.position.set(0, -headR * 0.01, headR * 0.98);
-    nose.scale.set(1.05, 1.12, 1.28);
-    face.add(nose);
-    const nostrilMat = new MeshLambertMaterial({ color: new Color(skinFor(player2)).offsetHSL(0, 0.02, -0.16) });
-    const nostrilL = new Mesh(new SphereGeometry(headR * 0.014, 8, 6), nostrilMat);
-    const nostrilR = nostrilL.clone();
-    nostrilL.position.set(-headR * 0.028, -headR * 0.2, headR * 1.08);
-    nostrilR.position.set(headR * 0.028, -headR * 0.2, headR * 1.08);
-    nostrilL.scale.set(1.1, 0.7, 0.6);
-    nostrilR.scale.set(1.1, 0.7, 0.6);
-    face.add(nostrilL, nostrilR);
-    addEyesAndMouth(face, headR, skin, tune.iris, lip.getHex(), (HAIR_LOOK[player2.id] || {}).color || player2.hair || 1840142);
     addHair(hips, player2, headR, H);
     function makeArm(side) {
       const shoulder = new Group();
@@ -32304,7 +32350,7 @@ ${shader.fragmentShader}`.replace(
       sleeve.position.set(side * H * 0, -H * 0.012, 0);
       sleeve.castShadow = true;
       sleeve.visible = false;
-      const upper = limb(H * 0.04, H * 0.158, skin);
+      const upper = limb(H * 0.044, H * 0.158, skin);
       upper.position.y = -H * 0.1;
       const jerseySleeve = limb(H * 0.04, H * 0.1, jerseyMat);
       jerseySleeve.position.set(side * -H * 4e-3, -H * 0.02, 0);
@@ -32315,7 +32361,7 @@ ${shader.fragmentShader}`.replace(
       delt.castShadow = true;
       const elbow = new Group();
       elbow.position.y = -H * 0.168;
-      const forearm = limb(H * 0.03, H * 0.136, skin);
+      const forearm = limb(H * 0.033, H * 0.136, skin);
       forearm.position.y = -H * 0.08;
       if (wearSleeve) {
         const armSleeve = new Mesh(new CylinderGeometry(H * 0.03, H * 0.026, H * 0.12, 12), gearMat);
@@ -32355,8 +32401,14 @@ ${shader.fragmentShader}`.replace(
       const shortHem = new Mesh(new CylinderGeometry(H * 0.063, H * 0.06, H * 0.01, 18), shortsMat);
       shortHem.scale.set(1.04, 1, 1);
       shortHem.position.set(side * H * 4e-3, -H * 0.198, 0);
-      const stripe = new Mesh(new BoxGeometry(H * 0.01, H * 0.186, H * 0.014), trimMat);
+      const stripeW = H * (8e-3 + (player2.num || 0) % 4 * 3e-3);
+      const stripe = new Mesh(new BoxGeometry(stripeW, H * (0.16 + (player2.num || 0) % 3 * 0.02), H * 0.014), trimMat);
       stripe.position.set(side * H * 0.058, -H * 0.098, H * 6e-3);
+      if ((player2.num || 0) % 2 === 0) {
+        const second = stripe.clone();
+        second.position.x = side * H * 0.046;
+        hip.add(second);
+      }
       stripe.castShadow = false;
       hip.add(shortLeg, shortHem, stripe);
       const thigh = limb(H * 0.054, thighLen, skin);
@@ -32497,26 +32549,49 @@ ${shader.fragmentShader}`.replace(
     const rimZ = zSign * HOOP_Z;
     const armY = 12.15;
     const armEndZ = boardZ + zSign * 0.12;
-    const base = new Mesh(new BoxGeometry(2.6, 1.15, 2.4), padMat);
+    const base = new Mesh(new BoxGeometry(3.4, 1.35, 3.1), padMat);
     base.position.set(0, 0.58, stanchionZ);
     base.castShadow = true;
     base.receiveShadow = true;
-    const pole = new Mesh(new CylinderGeometry(0.16, 0.2, 12.4, 16), steel);
-    pole.position.set(0, 6.7, stanchionZ);
+    const pole = new Mesh(new CylinderGeometry(0.22, 0.28, 12.6, 18), steel);
+    pole.position.set(0, 6.8, stanchionZ);
     pole.castShadow = true;
+    const padSleeve = new Mesh(new CylinderGeometry(0.42, 0.46, 4.4, 16), padMat);
+    padSleeve.position.set(0, 2.5, stanchionZ);
+    padSleeve.castShadow = true;
     const armLen = Math.abs(stanchionZ - armEndZ);
-    const arm = new Mesh(new BoxGeometry(0.22, 0.18, armLen), steel);
+    const arm = new Mesh(new BoxGeometry(0.28, 0.22, armLen), steel);
     arm.position.set(0, armY, (stanchionZ + armEndZ) / 2);
     arm.castShadow = true;
+    const armL = new Mesh(new BoxGeometry(0.12, 0.12, armLen * 0.92), darkSteel);
+    const armR = armL.clone();
+    armL.position.set(-0.42, armY - 0.08, (stanchionZ + armEndZ) / 2);
+    armR.position.set(0.42, armY - 0.08, (stanchionZ + armEndZ) / 2);
     const brace = strut(
-      new Vector3(0, 8.1, stanchionZ),
-      new Vector3(0, armY - 0.05, boardZ + zSign * 1.4),
-      0.055,
+      new Vector3(0, 7.4, stanchionZ),
+      new Vector3(0, armY - 0.05, boardZ + zSign * 1.6),
+      0.07,
       darkSteel
     );
-    const hanger = new Mesh(new BoxGeometry(0.14, 1.35, 0.14), steel);
-    hanger.position.set(0, 11.35, boardZ + zSign * 0.2);
+    const braceL = strut(
+      new Vector3(-0.55, 8.4, stanchionZ),
+      new Vector3(-1.7, 11.4, boardZ + zSign * 0.18),
+      0.045,
+      darkSteel
+    );
+    const braceR = strut(
+      new Vector3(0.55, 8.4, stanchionZ),
+      new Vector3(1.7, 11.4, boardZ + zSign * 0.18),
+      0.045,
+      darkSteel
+    );
+    const hanger = new Mesh(new BoxGeometry(2.4, 0.12, 0.12), steel);
+    hanger.position.set(0, 12.05, boardZ + zSign * 0.16);
     hanger.castShadow = true;
+    const hangerDropL = new Mesh(new BoxGeometry(0.1, 1.5, 0.1), steel);
+    const hangerDropR = hangerDropL.clone();
+    hangerDropL.position.set(-1.1, 11.3, boardZ + zSign * 0.16);
+    hangerDropR.position.set(1.1, 11.3, boardZ + zSign * 0.16);
     const board = new Mesh(new BoxGeometry(6, 3.5, 0.08), glass);
     board.position.set(0, 10.5, boardZ);
     const frameDepth = 0.16;
@@ -32565,18 +32640,18 @@ ${shader.fragmentShader}`.replace(
     const sidePadR = sidePadL.clone();
     sidePadL.position.set(-3.08, 10.5, boardZ);
     sidePadR.position.set(3.08, 10.5, boardZ);
-    g.add(base, pole, arm, brace, hanger, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
+    g.add(base, pole, padSleeve, arm, armL, armR, brace, braceL, braceR, hanger, hangerDropL, hangerDropR, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
     const net = new Group();
     net.position.set(0, 0, rimZ);
-    const strands = 36;
+    const strands = 48;
     for (let i = 0; i < strands; i++) {
       const a = i / strands * Math.PI * 2;
       const b = (i + 1) / strands * Math.PI * 2;
       const topR = 0.74;
-      const midR = 0.64;
-      const botR = 0.56;
+      const midR = 0.6;
+      const botR = 0.5;
       const cord = (x1, y1, z1, x2, y2, z2) => {
-        const strand = new Mesh(new CylinderGeometry(9e-3, 7e-3, 1, 6), netMat);
+        const strand = new Mesh(new CylinderGeometry(7e-3, 5e-3, 1, 5), netMat);
         const dx = x2 - x1;
         const dy = y2 - y1;
         const dz = z2 - z1;
@@ -32586,13 +32661,13 @@ ${shader.fragmentShader}`.replace(
         strand.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(dx, dy, dz).normalize());
         net.add(strand);
       };
-      cord(Math.cos(a) * topR, 9.94, Math.sin(a) * topR, Math.cos(a + 0.14) * midR, 9.18, Math.sin(a + 0.14) * midR);
-      cord(Math.cos(b) * topR, 9.94, Math.sin(b) * topR, Math.cos(a + 0.14) * midR, 9.18, Math.sin(a + 0.14) * midR);
-      cord(Math.cos(a + 0.14) * midR, 9.18, Math.sin(a + 0.14) * midR, Math.cos(a) * botR, 8.28, Math.sin(a) * botR);
+      cord(Math.cos(a) * topR, 9.94, Math.sin(a) * topR, Math.cos(a + 0.12) * midR, 9.22, Math.sin(a + 0.12) * midR);
+      cord(Math.cos(b) * topR, 9.94, Math.sin(b) * topR, Math.cos(a + 0.12) * midR, 9.22, Math.sin(a + 0.12) * midR);
+      cord(Math.cos(a + 0.12) * midR, 9.22, Math.sin(a + 0.12) * midR, Math.cos(a - 0.04) * botR, 8.18, Math.sin(a - 0.04) * botR);
     }
-    const netRing = new Mesh(new TorusGeometry(0.56, 8e-3, 6, 28), netMat);
+    const netRing = new Mesh(new TorusGeometry(0.5, 7e-3, 6, 32), netMat);
     netRing.rotation.x = Math.PI / 2;
-    netRing.position.set(0, 8.26, 0);
+    netRing.position.set(0, 8.16, 0);
     net.add(netRing);
     g.add(net);
     g.userData.rim = rim;
@@ -32860,228 +32935,20 @@ ${shader.fragmentShader}`.replace(
     geo.computeVertexNormals();
     return geo;
   }
-  function crowdBowlTexture() {
-    const c = document.createElement("canvas");
-    c.width = 4096;
-    c.height = 1024;
-    const g = c.getContext("2d");
-    g.fillStyle = "#101820";
-    g.fillRect(0, 0, 4096, 1024);
-    const shirts = ["#9d2434", "#1d6f72", "#c4a15a", "#e7e1d6", "#2a4664", "#6d4a32", "#1b3d63", "#7a3048", "#f2efe6", "#2a2a2a", "#3d4a38", "#d8c7a2", "#8a3030", "#24506a", "#d9d3c7", "#4a2030", "#3a5a40", "#6a3a28"];
-    const skins = ["#8d5524", "#c68642", "#e0ac69", "#f1c27d", "#6b3f24", "#4a2e1c", "#d7a574", "#a86b45", "#f0d2b4", "#5c3a28"];
-    const hairs = ["#1a120c", "#3a2818", "#6a4a2c", "#111111", "#5a4030", "#8a6840", "#2a2018", "#c8b48a", "#4a3020"];
-    const pants = ["#1c2430", "#2a3340", "#3a2a22", "#243044", "#1a1a1a", "#3a342c", "#2c3848"];
-    const shadeSkin = (hex, amount) => {
-      const n = parseInt(hex.slice(1), 16);
-      const r = Math.max(0, Math.min(255, (n >> 16 & 255) + amount));
-      const gch = Math.max(0, Math.min(255, (n >> 8 & 255) + amount));
-      const b = Math.max(0, Math.min(255, (n & 255) + amount));
-      return `rgb(${r},${gch},${b})`;
-    };
-    const drawFan = (x, y, scale, col, row) => {
-      const shirt = shirts[(col * 5 + row * 3 + col % 4) % shirts.length];
-      const skin = skins[(col * 3 + row * 2) % skins.length];
-      const hair = hairs[(col + row * 3) % hairs.length];
-      const lean = (col * 3 + row) % 7 - 3;
-      const headW = (16 + (col * 5 + row) % 7) * scale * 0.5;
-      const headH = headW * 1.22;
-      const standing = (col + row * 2) % 4 === 0;
-      const cheer = (col * 2 + row) % 6 === 0;
-      const turned = (col + row) % 3 === 0;
-      const bodyTop = y + (standing ? 14 : 28) + col * 3 % 9;
-      const shoulder = (24 + col % 7) * scale * 0.82;
-      g.fillStyle = "rgba(4, 6, 10, 0.42)";
-      g.beginPath();
-      g.ellipse(x + 5, bodyTop + 86, shoulder * 0.9, 9, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = pants[(col + row) % pants.length];
-      g.beginPath();
-      g.moveTo(x - shoulder * 0.42, bodyTop + 50);
-      g.lineTo(x - shoulder * 0.08, bodyTop + 50);
-      g.lineTo(x - shoulder * 0.12, bodyTop + (standing ? 92 : 74));
-      g.lineTo(x - shoulder * 0.46, bodyTop + (standing ? 92 : 74));
-      g.closePath();
-      g.fill();
-      g.beginPath();
-      g.moveTo(x + shoulder * 0.08, bodyTop + 50);
-      g.lineTo(x + shoulder * 0.42, bodyTop + 50);
-      g.lineTo(x + shoulder * 0.46, bodyTop + (standing ? 92 : 74));
-      g.lineTo(x + shoulder * 0.12, bodyTop + (standing ? 92 : 74));
-      g.closePath();
-      g.fill();
-      g.fillStyle = shirt;
-      g.beginPath();
-      g.moveTo(x - shoulder + lean, bodyTop + 18);
-      g.quadraticCurveTo(x + lean, bodyTop - 8, x + shoulder + lean, bodyTop + 18);
-      g.lineTo(x + shoulder * 0.72 + lean, bodyTop + 56);
-      g.quadraticCurveTo(x + lean, bodyTop + 62, x - shoulder * 0.72 + lean, bodyTop + 56);
-      g.closePath();
-      g.fill();
-      g.fillStyle = "rgba(255,255,255,0.1)";
-      g.beginPath();
-      g.ellipse(x - shoulder * 0.18, bodyTop + 30, shoulder * 0.22, 16, 0.2, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "rgba(0,0,0,0.18)";
-      g.beginPath();
-      g.ellipse(x + shoulder * 0.22, bodyTop + 34, shoulder * 0.2, 15, -0.15, 0, Math.PI * 2);
-      g.fill();
-      const arm = (ax, ay, up) => {
-        g.strokeStyle = shirt;
-        g.lineWidth = 8 * scale * 0.55;
-        g.lineCap = "round";
-        g.beginPath();
-        g.moveTo(ax, bodyTop + 20);
-        g.quadraticCurveTo(ax + (ax < x ? -8 : 8), up ? bodyTop - 8 : bodyTop + 36, ax + (ax < x ? -4 : 4), up ? bodyTop - 28 : bodyTop + 52);
-        g.stroke();
-        g.fillStyle = skin;
-        g.beginPath();
-        g.ellipse(ax + (ax < x ? -4 : 4), up ? bodyTop - 32 : bodyTop + 56, 5.2 * scale * 0.45, 6.2 * scale * 0.45, 0, 0, Math.PI * 2);
-        g.fill();
-      };
-      arm(x - shoulder - 2, bodyTop, cheer);
-      arm(x + shoulder + 2, bodyTop, cheer && col % 2 === 0);
-      const faceX = x + lean * 0.35 + (turned ? 5 : 0);
-      const faceY = bodyTop - 6;
-      g.fillStyle = shadeSkin(skin, -22);
-      g.fillRect(faceX - 4.5, faceY + 4, 9, 16);
-      g.fillStyle = skin;
-      g.beginPath();
-      g.ellipse(faceX, faceY - headH * 0.38, headW * 0.92, headH, turned ? 0.12 : 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = shadeSkin(skin, -30);
-      g.beginPath();
-      g.ellipse(faceX - headW * 0.42, faceY - headH * 0.22, headW * 0.26, headH * 0.4, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = shadeSkin(skin, 18);
-      g.beginPath();
-      g.ellipse(faceX + headW * 0.1, faceY - headH * 0.52, headW * 0.32, headH * 0.2, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = hair;
-      const longHair = (col + row) % 4 === 0;
-      g.beginPath();
-      g.ellipse(faceX, faceY - headH * 0.7, headW * 1.02, headH * (longHair ? 0.72 : 0.48), 0, Math.PI * 0.95, longHair ? Math.PI * 2.1 : Math.PI * 1.95);
-      g.fill();
-      if ((col + row) % 5 === 0) {
-        g.fillStyle = shirts[(col + 4) % shirts.length];
-        g.beginPath();
-        g.ellipse(faceX, faceY - headH * 0.78, headW * 1.05, headH * 0.26, 0, Math.PI, 0);
-        g.fill();
-        g.fillRect(faceX - headW * 0.72, faceY - headH * 0.78, headW * 1.44, headH * 0.14);
-      }
-      g.fillStyle = "rgba(36, 20, 14, 0.78)";
-      g.fillRect(faceX - headW * 0.58, faceY - headH * 0.5, headW * 0.4, 2.4);
-      g.fillRect(faceX + headW * 0.16, faceY - headH * 0.5, headW * 0.4, 2.4);
-      g.fillStyle = "#efe8e0";
-      g.beginPath();
-      g.ellipse(faceX - headW * 0.3, faceY - headH * 0.38, headW * 0.16, headH * 0.08, 0, 0, Math.PI * 2);
-      g.ellipse(faceX + headW * 0.3, faceY - headH * 0.38, headW * 0.16, headH * 0.08, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "#1a120e";
-      g.beginPath();
-      g.arc(faceX - headW * 0.28, faceY - headH * 0.38, headW * 0.07, 0, Math.PI * 2);
-      g.arc(faceX + headW * 0.32, faceY - headH * 0.38, headW * 0.07, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = shadeSkin(skin, -34);
-      g.beginPath();
-      g.ellipse(faceX + (turned ? 2 : 0), faceY - headH * 0.2, headW * 0.09, headH * 0.13, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "rgba(128, 62, 50, 0.9)";
-      g.beginPath();
-      g.ellipse(faceX, faceY - headH * 0.06, headW * 0.22, headH * 0.06, 0, 0, Math.PI * 2);
-      g.fill();
-    };
-    for (let row = 0; row < 12; row++) {
-      const y = -48 + row * 88;
-      const scale = 5.15 + (11 - row) * 0.12;
-      g.fillStyle = row % 2 ? "#0e1620" : "#14202c";
-      g.fillRect(0, y + 86, 4096, 8);
-      const count = 22 + row % 3 * 2;
-      for (let col = 0; col < count; col++) {
-        const jitter = (row * 29 + col * 17) % 37 - 18;
-        const x = 8 + col * (4096 / count) + jitter;
-        drawFan(x, y, scale, col, row);
-      }
-      for (let col = 0; col < count - 1; col++) {
-        const x = 8 + (col + 0.5) * (4096 / count);
-        drawFan(x, y + 28, scale * 0.82, col + 3, row + 4);
-      }
-    }
-    const soft = document.createElement("canvas");
-    soft.width = c.width;
-    soft.height = c.height;
-    soft.getContext("2d").drawImage(c, 0, 0);
-    g.filter = "blur(0.35px)";
-    g.drawImage(soft, 0, 0);
-    g.filter = "none";
-    const falloff = g.createLinearGradient(0, 0, 0, 1024);
-    falloff.addColorStop(0, "rgba(8, 12, 18, 0.28)");
-    falloff.addColorStop(0.45, "rgba(8, 12, 18, 0.04)");
-    falloff.addColorStop(1, "rgba(8, 12, 18, 0.16)");
-    g.fillStyle = falloff;
-    g.fillRect(0, 0, 4096, 1024);
-    const tex = new CanvasTexture(c);
-    tex.colorSpace = SRGBColorSpace;
-    tex.anisotropy = 8;
-    tex.wrapS = RepeatWrapping;
-    return tex;
-  }
   function buildCrowd(scene) {
-    const bowl = crowdBowlTexture();
-    const bowlMat = new MeshLambertMaterial({ map: bowl, roughness: 0.86 });
-    const placeBowl = (w, h, x, y, z, yaw) => {
-      const mesh = new Mesh(new PlaneGeometry(w, h), bowlMat);
-      mesh.position.set(x, y, z);
-      mesh.rotation.y = yaw;
-      scene.add(mesh);
-    };
-    placeBowl(96, 20, 0, 10.4, BASELINE + 24.2, Math.PI);
-    placeBowl(96, 20, 0, 10.4, -(BASELINE + 24.2), 0);
-    placeBowl(128, 20, COURT_W / 2 + 28.2, 10.4, 0, -Math.PI / 2);
-    placeBowl(128, 20, -(COURT_W / 2 + 28.2), 10.4, 0, Math.PI / 2);
-    placeBowl(88, 11, 0, 6.8, BASELINE + 16.8, Math.PI);
-    placeBowl(88, 11, 0, 6.8, -(BASELINE + 16.8), 0);
-    placeBowl(112, 11, COURT_W / 2 + 20.4, 6.8, 0, -Math.PI / 2);
-    placeBowl(112, 11, -(COURT_W / 2 + 20.4), 6.8, 0, Math.PI / 2);
-    placeBowl(92, 8.5, 0, 4.6, BASELINE + 13.4, Math.PI);
-    placeBowl(92, 8.5, 0, 4.6, -(BASELINE + 13.4), 0);
-    placeBowl(118, 8.5, COURT_W / 2 + 16.2, 4.6, 0, -Math.PI / 2);
-    placeBowl(118, 8.5, -(COURT_W / 2 + 16.2), 4.6, 0, Math.PI / 2);
-    placeBowl(108, 15, 0, 17.4, BASELINE + 35.2, Math.PI);
-    placeBowl(108, 15, 0, 17.4, -(BASELINE + 35.2), 0);
     const seats = [];
     const addSeat = (x, y, z, yaw, row, col) => {
-      if (row > 5) return;
       if ((col * 3 + row) % 17 === 0) return;
-      const jitterX = ((col * 17 + row * 9) % 11 - 5) * 0.42;
-      const jitterZ = ((col * 5 + row * 13) % 11 - 5) * 0.36;
-      const stand = (col + row * 3) % 4 === 0 ? 0.85 : (col + row) % 3 === 0 ? 0.28 : 0;
-      seats.push([x + jitterX, y + stand, z + jitterZ, yaw + ((col + row) % 5 - 2) * 0.1, row, col]);
+      const jitterX = ((col * 17 + row * 9) % 11 - 5) * 0.08;
+      const jitterZ = ((col * 5 + row * 13) % 11 - 5) * 0.12;
+      seats.push([x + jitterX, y, z + jitterZ, yaw + ((col + row) % 5 - 2) * 0.04, row, col]);
     };
-    for (let row = 0; row < 10; row++) {
-      const y = 1.55 + row * 1.02;
-      for (let i = 0; i < 32; i++) {
-        const x = -42 + i * 2.7;
-        addSeat(x, y, BASELINE + 9.5 + row * 2.05, 0, row, i);
-        addSeat(x, y, -(BASELINE + 9.5 + row * 2.05), Math.PI, row, i + 3);
-      }
-      for (let i = 0; i < 40; i++) {
-        const z = -54 + i * 2.75;
-        addSeat(COURT_W / 2 + 11.6 + row * 2, y, z, -Math.PI / 2, row, i);
-        addSeat(-(COURT_W / 2 + 11.6 + row * 2), y, z, Math.PI / 2, row, i + 5);
-      }
-    }
-    for (let row = 0; row < 6; row++) {
-      const y = 13.6 + row * 1.12;
-      for (let i = 0; i < 36; i++) {
-        const x = -48 + i * 2.75;
-        addSeat(x, y, BASELINE + 23.2 + row * 2.1, 0, row + 10, i);
-        addSeat(x, y, -(BASELINE + 23.2 + row * 2.1), Math.PI, row + 10, i + 2);
-      }
-      for (let i = 0; i < 44; i++) {
-        const z = -58 + i * 2.7;
-        addSeat(COURT_W / 2 + 25.2 + row * 2.05, y, z, -Math.PI / 2, row + 10, i);
-        addSeat(-(COURT_W / 2 + 25.2 + row * 2.05), y, z, Math.PI / 2, row + 10, i + 4);
-      }
+    const courtsideY = 0.62;
+    for (let i = 0; i < 34; i++) {
+      const z = -40 + i * 2.4;
+      if (Math.abs(z) > 8.2) addSeat(COURT_W / 2 + 3.7, courtsideY, z, -Math.PI / 2, 0, i);
+      const onBench = z > -24.5 && z < -7.5 || z > 7.5 && z < 24.5;
+      if (!onBench) addSeat(-(COURT_W / 2 + 3.7), courtsideY, z, Math.PI / 2, 0, i + 4);
     }
     const torsoGeo = new CylinderGeometry(0.2, 0.17, 0.7, 16, 4);
     const shoulderGeo = new SphereGeometry(0.12, 12, 8);
@@ -33120,7 +32987,7 @@ ${shader.fragmentShader}`.replace(
     const mouths = new InstancedMesh(mouthGeo, mouthMat, seats.length);
     const hands = new InstancedMesh(handGeo, neckMat, seats.length * 2);
     const dummy = new Object3D();
-    const shirts = [9248557, 1924968, 12886362, 15196630, 2373708, 7162418, 1785187, 4016696, 8007752, 14206882, 15921126, 2763306];
+    const shirts = [12860229, 3116950, 14729322, 16052196, 4026021, 12876357, 5078712, 7314018, 13920904, 15783842, 16775406, 3815994];
     const skins = [15782580, 14726282, 13010498, 9262372, 7028516, 4861468, 14132596];
     const hairsColors = [1708556, 3811352, 6965804, 2760728, 9070656, 1118481, 5914672];
     seats.forEach((seat, i) => {
@@ -33133,8 +33000,7 @@ ${shader.fragmentShader}`.replace(
       backs.setMatrixAt(i, dummy.matrix);
       dummy.position.set(seat[0], seat[1] + 0.68, seat[2]);
       dummy.rotation.set(lean, seat[3], 0);
-      const front = seat[4] < 2 ? 2.55 : seat[4] < 5 ? 1.95 : 1.45;
-      const build = (0.88 + (seat[4] * 5 + seat[5] * 3) % 13 * 0.045) * front;
+      const build = 1.16 + (seat[4] * 5 + seat[5] * 3) % 13 * 0.015;
       dummy.scale.set(build * (0.82 + i % 7 * 0.05), build * (0.9 + i % 9 * 0.04), build * (0.78 + i % 6 * 0.05));
       dummy.updateMatrix();
       torsos.setMatrixAt(i, dummy.matrix);
@@ -33349,17 +33215,14 @@ ${shader.fragmentShader}`.replace(
     }
     const fasciaMat = new MeshLambertMaterial({ color: 5073024, roughness: 0.66 });
     const bowlFill = new MeshLambertMaterial({ color: 3428458, roughness: 0.86, side: DoubleSide });
-    const wallCrowd = crowdBowlTexture();
-    wallCrowd.repeat.set(1.15, 1.35);
-    const crowdWall = new MeshLambertMaterial({ map: wallCrowd, roughness: 0.86 });
-    const fillBack = new Mesh(new PlaneGeometry(168, 42), crowdWall);
+    const fillBack = new Mesh(new PlaneGeometry(168, 42), bowlFill);
     fillBack.position.set(0, 20, BASELINE + 35.2);
     scene.add(fillBack);
     const fillBack2 = fillBack.clone();
     fillBack2.position.z = -(BASELINE + 35.2);
     fillBack2.rotation.y = Math.PI;
     scene.add(fillBack2);
-    const fillSide = new Mesh(new PlaneGeometry(188, 42), crowdWall);
+    const fillSide = new Mesh(new PlaneGeometry(188, 42), bowlFill);
     fillSide.position.set(COURT_W / 2 + 37.2, 20, 0);
     fillSide.rotation.y = -Math.PI / 2;
     scene.add(fillSide);
@@ -33515,8 +33378,7 @@ ${shader.fragmentShader}`.replace(
         if (i % 3 === 2 && crowdKind !== "dunk") return;
         crowdDummy.position.set(seat[0], seat[1] + 0.68 + lift, seat[2]);
         crowdDummy.rotation.set(0, seat[3], 0);
-        const front = seat[4] < 2 ? 2.55 : seat[4] < 5 ? 1.95 : 1.45;
-        const build = (0.94 + (seat[4] * 5 + seat[5] * 3) % 13 * 0.03) * front;
+        const build = 1.16 + (seat[4] * 5 + seat[5] * 3) % 13 * 0.015;
         crowdDummy.scale.set(build * 0.96, build * (1.02 + lift * 0.35), build * 0.94);
         crowdDummy.updateMatrix();
         crowd.torsos.setMatrixAt(i, crowdDummy.matrix);
@@ -33594,6 +33456,8 @@ ${shader.fragmentShader}`.replace(
     let hoopNeg = null;
     let raf = 0;
     let running = true;
+    let courtLive = true;
+    let netShake = 0;
     let cameraOption = "b";
     let cameraMode = "sideline";
     let focus = new Vector3(0, 4, 0);
@@ -33737,9 +33601,12 @@ ${shader.fragmentShader}`.replace(
         PF: [-7.2, hoop - sign * 6.6],
         C: [5.6, hoop - sign * 3.4]
       };
-      return players.map((p) => {
+      const shift = ((event == null ? void 0 : event.index) || 0) % 7 - 3;
+      return players.map((p, i) => {
         const spot = (offense ? offenseSpot : defenseSpot)[p.pos] || [0, hoop - sign * 18];
-        return { id: p.id, x: spot[0], z: spot[1] };
+        const x = spot[0] + shift * 0.42 + (i % 3 - 1) * 0.28;
+        const z = spot[1] + sign * ((((event == null ? void 0 : event.index) || 0) + i) % 5 - 2) * 0.38;
+        return { id: p.id, x, z };
       });
     }
     function parkPlayers(instant = false) {
@@ -34012,10 +33879,11 @@ ${shader.fragmentShader}`.replace(
         elbowL = -0.06;
         elbowR = -0.02;
       } else if (pose === "shoot") {
-        armL = -2.42;
-        armR = -2.62;
-        elbowL = -0.28;
-        elbowR = -0.12;
+        const form = SHOOT_FORM[data.player.id] || SHOOT_FORM.jordan;
+        armL = form.armL;
+        armR = form.armR;
+        elbowL = form.elbowL;
+        elbowR = form.elbowR;
       } else if (pose === "dribble") {
         const dribble = Math.sin(t * 8.4);
         armL = -0.04 - swing * 0.24;
@@ -34028,10 +33896,23 @@ ${shader.fragmentShader}`.replace(
         elbowL = -1.42;
         elbowR = -1.38;
       } else if (pose === "pass") {
-        armL = -1.22;
-        armR = -1.34;
-        elbowL = -0.12;
-        elbowR = -0.16;
+        const kind = data.passKind || "chest";
+        if (kind === "overhead") {
+          armL = -2.15;
+          armR = -2.22;
+          elbowL = -0.42;
+          elbowR = -0.38;
+        } else if (kind === "bounce") {
+          armL = -0.72;
+          armR = -0.78;
+          elbowL = -0.95;
+          elbowR = -0.9;
+        } else {
+          armL = -1.18;
+          armR = -1.24;
+          elbowL = -0.82;
+          elbowR = -0.78;
+        }
       }
       if (data.inboundHold) {
         data.armL.rotation.x = armL;
@@ -34045,10 +33926,11 @@ ${shader.fragmentShader}`.replace(
       } else {
         data.armL.rotation.x = ease(data.armL.rotation.x, armL, dt, rate);
         data.armR.rotation.x = ease(data.armR.rotation.x, armR, dt, rate);
-        data.armL.rotation.y = ease(data.armL.rotation.y, 0, dt, rate);
-        data.armR.rotation.y = ease(data.armR.rotation.y, 0, dt, rate);
-        data.armL.rotation.z = ease(data.armL.rotation.z, -0.03, dt, rate);
-        data.armR.rotation.z = ease(data.armR.rotation.z, 0.03, dt, rate);
+        const passPush = pose === "pass";
+        data.armL.rotation.y = ease(data.armL.rotation.y, passPush ? 0.28 : 0, dt, rate);
+        data.armR.rotation.y = ease(data.armR.rotation.y, passPush ? -0.28 : 0, dt, rate);
+        data.armL.rotation.z = ease(data.armL.rotation.z, passPush ? 0.18 : -0.03, dt, rate);
+        data.armR.rotation.z = ease(data.armR.rotation.z, passPush ? -0.18 : 0.03, dt, rate);
         data.armL.userData.elbow.rotation.x = ease(data.armL.userData.elbow.rotation.x, elbowL, dt, rate);
         data.armR.userData.elbow.rotation.x = ease(data.armR.userData.elbow.rotation.x, elbowR, dt, rate);
       }
@@ -34093,9 +33975,10 @@ ${shader.fragmentShader}`.replace(
       fig.rotation.y = yaw + delta * Math.min(1, dt * 8);
     }
     function tick() {
-      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m2, _n, _o, _p, _q, _r, _s, _t, _u;
+      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m2, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w;
       if (!running) return;
       raf = requestAnimationFrame(tick);
+      if (!courtLive) return;
       if (portraitHold) {
         renderer.render(scene, camera);
         return;
@@ -34344,18 +34227,58 @@ ${shader.fragmentShader}`.replace(
         ball.rotation.x += dt * 5;
         ball.rotation.z += dt * 2.4;
         updateCrowd(dt, t);
+        if (netShake > 0) {
+          netShake = Math.max(0, netShake - dt);
+          const wave = Math.sin(netShake * 28) * netShake;
+          for (const hoop of [hoopPos, hoopNeg]) {
+            if (!((_v = hoop == null ? void 0 : hoop.userData) == null ? void 0 : _v.net)) continue;
+            hoop.userData.net.rotation.z = wave * 0.08;
+            hoop.userData.net.rotation.x = wave * 0.05;
+            hoop.userData.net.scale.set(1 + Math.abs(wave) * 0.12, 1 - Math.abs(wave) * 0.08, 1 + Math.abs(wave) * 0.12);
+          }
+        } else {
+          for (const hoop of [hoopPos, hoopNeg]) {
+            if (!((_w = hoop == null ? void 0 : hoop.userData) == null ? void 0 : _w.net)) continue;
+            hoop.userData.net.rotation.set(0, 0, 0);
+            hoop.userData.net.scale.set(1, 1, 1);
+          }
+        }
         applyCamera(dt);
       } else {
         applyCamera(0);
       }
       renderer.render(scene, camera);
     }
-    function lerpBall(from, to, u, arc = 0) {
+    function passKindFor(from, to, seed = 0) {
+      const dist = from && to ? Math.hypot(from.position.x - to.position.x, from.position.z - to.position.z) : 12;
+      if (dist > 22 || seed % 5 === 0) return "overhead";
+      if (dist < 14 && seed % 3 === 0) return "bounce";
+      return "chest";
+    }
+    function lerpBall(from, to, u, arc = 0, kind = null) {
       ballMode = "free";
       ballGuide = null;
       ballDriven = true;
       ball.position.lerpVectors(from, to, u);
-      ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * arc;
+      if (kind === "bounce") {
+        const floor2 = BALL_RADIUS + 0.05;
+        const base = from.y + (to.y - from.y) * u;
+        const dip = u < 0.55 ? u / 0.55 : (1 - u) / 0.45;
+        ball.position.y = base + (floor2 - base) * Math.sin(Math.PI * Math.min(1, Math.max(0, dip)));
+      } else if (kind === "overhead") {
+        ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * Math.max(arc, 3.2);
+      } else if (kind === "chest") {
+        ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * Math.min(Math.max(arc, 0.35), 1.15);
+      } else {
+        ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * arc;
+      }
+    }
+    function markPass(fig, to, seed = 0) {
+      if (!fig) return "chest";
+      const kind = passKindFor(fig, to, seed);
+      fig.userData.pose = "pass";
+      fig.userData.passKind = kind;
+      return kind;
     }
     function guideBall(x, y, z) {
       ballMode = "guide";
@@ -34579,17 +34502,17 @@ ${shader.fragmentShader}`.replace(
           };
           ballMode = "free";
           dribbleOwner = null;
-          inbounder.userData.pose = "pass";
+          inboundPass.kind = markPass(inbounder, receiver, (event == null ? void 0 : event.index) || 0);
           livePass = { fromId: inbounder.userData.player.id, toId: receiver.userData.player.id };
         }
       }
       if ((inboundPass == null ? void 0 : inboundPass.from) && (inboundPass == null ? void 0 : inboundPass.to)) {
         const u = Math.min(1, (animTime - inboundPass.at) / 0.7);
-        inboundPass.from.userData.pose = "pass";
+        const inboundKind = inboundPass.kind || markPass(inboundPass.from, inboundPass.to, (event == null ? void 0 : event.index) || 0);
         inboundPass.from.userData.faceYaw = Math.atan2(inboundPass.to.position.x - inboundPass.from.position.x, inboundPass.to.position.z - inboundPass.from.position.z);
         inboundPass.to.userData.faceYaw = Math.atan2(inboundPass.from.position.x - inboundPass.to.position.x, inboundPass.from.position.z - inboundPass.to.position.z);
         livePass = { fromId: inboundPass.from.userData.player.id, toId: inboundPass.to.userData.player.id };
-        lerpBall(inboundPass.start, handPoint(inboundPass.to, 4.3), u, 1.7);
+        lerpBall(inboundPass.start, handPoint(inboundPass.to, 4.3), u, 1.7, inboundKind);
         if (u >= 1) {
           holdBall(inboundPass.to);
           if (inboundPass.from) inboundPass.from.userData.inboundHold = false;
@@ -34621,11 +34544,11 @@ ${shader.fragmentShader}`.replace(
         const u = Math.min(1, (animTime - outletPass.at) / 0.62);
         ballMode = "free";
         dribbleOwner = null;
-        outletPass.from.userData.pose = "pass";
+        const outletKind = outletPass.kind || markPass(outletPass.from, outletPass.to, (event == null ? void 0 : event.index) || 0);
         outletPass.from.userData.faceYaw = Math.atan2(outletPass.to.position.x - outletPass.from.position.x, outletPass.to.position.z - outletPass.from.position.z);
         outletPass.to.userData.faceYaw = Math.atan2(outletPass.from.position.x - outletPass.to.position.x, outletPass.from.position.z - outletPass.to.position.z);
         livePass = { fromId: outletPass.from.userData.player.id, toId: outletPass.to.userData.player.id };
-        lerpBall(outletPass.start, handPoint(outletPass.to, 4.3), u, 2.2);
+        lerpBall(outletPass.start, handPoint(outletPass.to, 4.3), u, 2.2, outletKind);
         if (u >= 1) {
           holdBall(outletPass.to);
           outletPass = null;
@@ -34673,7 +34596,7 @@ ${shader.fragmentShader}`.replace(
             mate = offenseIds.map((id) => figures.get(id)).find((fig) => fig && fig !== handler) || null;
           }
           if (mate) {
-            outletPass = { from: handler, to: mate, at: animTime, start: handPoint(handler, 4.5).clone() };
+            outletPass = { from: handler, to: mate, at: animTime, start: handPoint(handler, 4.5).clone(), kind: markPass(handler, mate, (event == null ? void 0 : event.index) || 0) };
             outletHoldAt = 0;
           }
         }
@@ -34764,6 +34687,7 @@ ${shader.fragmentShader}`.replace(
       if (inRim && (inside || crossed)) {
         makeShown = true;
         rimReached = true;
+        netShake = 1.15;
       }
       rimPrevY = y;
     }
@@ -34797,13 +34721,14 @@ ${shader.fragmentShader}`.replace(
       const used = new Set(shooter ? [shooter.userData.player.id] : []);
       const offIds = lineupIds(offense, event).filter((id) => !used.has(id));
       const defIds = lineupIds(defense, event).filter((id) => !used.has(id));
+      const jitter = ((event.index || 0) + (event.attempt || 1)) % 5 * 0.18;
       const lane = [
-        { id: defIds[0], x: -9.15, dist: 7.1 },
-        { id: defIds[1], x: -12.6, dist: 8.4 },
-        { id: offIds[0], x: -9.15, dist: 10.3 },
-        { id: offIds[1], x: -12.6, dist: 11.6 },
-        { id: defIds[2], x: -9.15, dist: 13.5 },
-        { id: defIds[3], x: -12.6, dist: 14.8 }
+        { id: defIds[0], x: -6.15 - jitter, dist: 6.3 },
+        { id: defIds[1], x: 6.15 + jitter, dist: 6.5 },
+        { id: offIds[0], x: -6.35 + jitter * 0.4, dist: 9.1 },
+        { id: offIds[1], x: 6.35 - jitter * 0.4, dist: 9.3 },
+        { id: defIds[2], x: -6.05 - jitter * 0.5, dist: 11.9 },
+        { id: defIds[3], x: 6.05 + jitter * 0.5, dist: 12.1 }
       ];
       for (const slot of lane) {
         if (!slot.id || used.has(slot.id)) continue;
@@ -34821,16 +34746,18 @@ ${shader.fragmentShader}`.replace(
         const fig = figures.get(id);
         if (!fig) continue;
         used.add(id);
-        fig.userData.tx = -1 * (15.5 + extra % 3);
-        fig.userData.tz = standZ - sign * (7.5 + extra % 2 * 2.2);
+        const side = extra % 2 === 0 ? -1 : 1;
+        fig.userData.tx = side * (14.8 + extra % 3 * 0.7 + jitter);
+        fig.userData.tz = standZ - sign * (6.8 + extra % 2 * 1.8 + jitter);
         fig.userData.pose = Math.hypot(fig.position.x - fig.userData.tx, fig.position.z - fig.userData.tz) > 0.55 ? "run" : "idle";
         fig.userData.faceYaw = Math.atan2(0 - fig.position.x, sign * HOOP_Z - fig.position.z);
         extra += 1;
       }
       if (shooter) {
         const away2 = Math.hypot(shooter.position.x, shooter.position.z - standZ);
-        shooter.userData.tx = 0;
-        shooter.userData.tz = standZ;
+        const standShift = (((event.index || 0) + (event.attempt || 1)) % 5 - 2) * 0.16;
+        shooter.userData.tx = standShift;
+        shooter.userData.tz = standZ + sign * (((event.attempt || 1) + (event.index || 0)) % 3 - 1) * 0.12;
         shooter.userData.faceYaw = Math.atan2(0 - shooter.position.x, sign * HOOP_Z - shooter.position.z);
         if (shooting) {
           shooter.userData.pose = "shoot";
@@ -35059,7 +34986,7 @@ ${shader.fragmentShader}`.replace(
             ballMode = "free";
             dribbleOwner = null;
             shooter.userData.pose = "dunk";
-            shooter.userData.jump = Math.sin(Math.min(1, u * 1.05) * Math.PI) * 3.35;
+            shooter.userData.jump = Math.sin(Math.min(1, u * 1.05) * Math.PI) * 2.15;
             shooter.position.y = shooter.userData.jump;
             if (u < 0.62) {
               const rise = handPoint(shooter, 9.6);
@@ -35153,9 +35080,9 @@ ${shader.fragmentShader}`.replace(
             const u = Math.min(1, (t - openPass.at) / 0.62);
             ballMode = "free";
             dribbleOwner = null;
-            openPass.from.userData.pose = "pass";
+            const openKind = openPass.kind || markPass(openPass.from, openPass.to, event.index || 0);
             openPass.from.userData.faceYaw = Math.atan2(openPass.to.position.x - openPass.from.position.x, openPass.to.position.z - openPass.from.position.z);
-            lerpBall(openPass.start, handPoint(openPass.to, 4.3), u, 2.2);
+            lerpBall(openPass.start, handPoint(openPass.to, 4.3), u, 2.2, openKind);
             if (u >= 1) {
               holdBall(openPass.to);
               openPass = null;
@@ -35170,7 +35097,28 @@ ${shader.fragmentShader}`.replace(
           const to = mates[openSwing % mates.length];
           openSwing += 1;
           openHoldUntil = t + 0.32;
-          openPass = { from: handler, to, at: t, start: handPoint(handler, 4.5).clone() };
+          openPass = { from: handler, to, at: t, start: handPoint(handler, 4.5).clone(), kind: markPass(handler, to, event.index || 0) };
+          const hoop = signNow * HOOP_Z;
+          for (const defId of lineupIds(defense, event)) {
+            const defenderFig = figures.get(defId);
+            if (!defenderFig) continue;
+            const manId = lineupIds(offense, event).find((oid) => {
+              var _a;
+              return ((_a = figures.get(oid)) == null ? void 0 : _a.userData.player.pos) === defenderFig.userData.player.pos;
+            });
+            const man = manId ? figures.get(manId) : null;
+            if (!man) continue;
+            const dx = 0 - man.position.x;
+            const dz = hoop - man.position.z;
+            const len = Math.hypot(dx, dz) || 1;
+            const gapWanted = man.userData.player.id === dribbleOwner ? 2.5 : 3.3;
+            defenderFig.userData.tx = MathUtils.clamp(man.position.x + dx / len * gapWanted, -22.5, 22.5);
+            defenderFig.userData.tz = man.position.z + dz / len * gapWanted;
+            defenderFig.userData.guardId = man.userData.player.id;
+            const gap = Math.hypot(defenderFig.position.x - defenderFig.userData.tx, defenderFig.position.z - defenderFig.userData.tz);
+            defenderFig.userData.pose = gap > 0.42 ? "run" : "idle";
+            defenderFig.userData.faceYaw = Math.atan2(man.position.x - defenderFig.position.x, man.position.z - defenderFig.position.z);
+          }
         });
         return;
       }
@@ -35435,8 +35383,8 @@ ${shader.fragmentShader}`.replace(
         }
       };
       const guardMan = () => {
-        var _a, _b;
         const hoop = sign * HOOP_Z;
+        const ballManId = dribbleOwner || event.shooterId;
         for (const spot of defSpots) {
           const defenderFig = figures.get(spot.id);
           if (!defenderFig) continue;
@@ -35444,8 +35392,8 @@ ${shader.fragmentShader}`.replace(
             continue;
           }
           const manSpot = offSpots.find((item) => {
-            var _a2;
-            return ((_a2 = figures.get(item.id)) == null ? void 0 : _a2.userData.player.pos) === defenderFig.userData.player.pos;
+            var _a;
+            return ((_a = figures.get(item.id)) == null ? void 0 : _a.userData.player.pos) === defenderFig.userData.player.pos;
           });
           const man = manSpot ? figures.get(manSpot.id) : null;
           if (!man) {
@@ -35456,14 +35404,16 @@ ${shader.fragmentShader}`.replace(
           const dx = 0 - man.position.x;
           const dz = hoop - man.position.z;
           const len = Math.hypot(dx, dz) || 1;
-          const nx = man.position.x + dx / len * 3.4;
-          const nz = man.position.z + dz / len * 3.4;
-          if (Math.hypot(nx - ((_a = defenderFig.userData.tx) != null ? _a : nx), nz - ((_b = defenderFig.userData.tz) != null ? _b : nz)) > 1.15) {
-            defenderFig.userData.tx = nx;
-            defenderFig.userData.tz = nz;
-          }
-          const gap = Math.hypot(defenderFig.position.x - defenderFig.userData.tx, defenderFig.position.z - defenderFig.userData.tz);
-          defenderFig.userData.pose = gap > 0.55 ? "run" : "idle";
+          const onBall = man.userData.player.id === ballManId;
+          const gapWanted = onBall ? 2.5 : 3.3;
+          const nx = MathUtils.clamp(man.position.x + dx / len * gapWanted, -22.5, 22.5);
+          const nz = man.position.z + dz / len * gapWanted;
+          defenderFig.userData.tx = nx;
+          defenderFig.userData.tz = nz;
+          defenderFig.userData.guardId = man.userData.player.id;
+          const gap = Math.hypot(defenderFig.position.x - nx, defenderFig.position.z - nz);
+          const shooting = man.userData.pose === "shoot" || man.userData.pose === "dunk";
+          defenderFig.userData.pose = shooting ? "shoot" : gap > 0.42 ? "run" : "idle";
           defenderFig.userData.faceYaw = Math.atan2(man.position.x - defenderFig.position.x, man.position.z - defenderFig.position.z);
         }
       };
@@ -35554,11 +35504,11 @@ ${shader.fragmentShader}`.replace(
             const u = Math.min(1, (t - chainPass.at) / 0.9);
             ballMode = "free";
             dribbleOwner = null;
-            inbounder.userData.pose = "pass";
+            const inboundKind = markPass(inbounder, receiver, event.index || 0);
             inbounder.userData.faceYaw = Math.atan2(receiver.position.x - inbounder.position.x, receiver.position.z - inbounder.position.z);
             receiver.userData.faceYaw = Math.atan2(inbounder.position.x - receiver.position.x, inbounder.position.z - receiver.position.z);
             livePass = { fromId: inbounder.userData.player.id, toId: receiver.userData.player.id };
-            lerpBall(chainPass.start, handPoint(receiver, 4.3), u, 2.4);
+            lerpBall(chainPass.start, handPoint(receiver, 4.3), u, 2.4, inboundKind);
             if (u >= 1) {
               holdBall(receiver);
               inboundPending = null;
@@ -35583,10 +35533,10 @@ ${shader.fragmentShader}`.replace(
           ballMode = "free";
           dribbleOwner = null;
           livePass = { fromId: chainPass.from.userData.player.id, toId: chainPass.to.userData.player.id };
-          chainPass.from.userData.pose = "pass";
+          const chainKind = markPass(chainPass.from, chainPass.to, (event.index || 0) + chainAt);
           chainPass.from.userData.faceYaw = Math.atan2(chainPass.to.position.x - chainPass.from.position.x, chainPass.to.position.z - chainPass.from.position.z);
           chainPass.to.userData.faceYaw = Math.atan2(chainPass.from.position.x - chainPass.to.position.x, chainPass.from.position.z - chainPass.to.position.z);
-          lerpBall(chainPass.start, handPoint(chainPass.to, 4.3), u, 2.5);
+          lerpBall(chainPass.start, handPoint(chainPass.to, 4.3), u, 2.5, chainKind);
           if (u >= 1) {
             holdBall(chainPass.to);
             if (shooter && chainPass.to === shooter && passer && chainPass.from === passer) {
@@ -35609,10 +35559,10 @@ ${shader.fragmentShader}`.replace(
           ballMode = "free";
           dribbleOwner = null;
           livePass = { fromId: swingPass.from.userData.player.id, toId: swingPass.to.userData.player.id };
-          swingPass.from.userData.pose = "pass";
+          const swingKind = markPass(swingPass.from, swingPass.to, (event.index || 0) + swingCount);
           swingPass.from.userData.faceYaw = Math.atan2(swingPass.to.position.x - swingPass.from.position.x, swingPass.to.position.z - swingPass.from.position.z);
           swingPass.to.userData.faceYaw = Math.atan2(swingPass.from.position.x - swingPass.to.position.x, swingPass.from.position.z - swingPass.to.position.z);
-          lerpBall(swingPass.start, handPoint(swingPass.to, 4.3), u, 2.5);
+          lerpBall(swingPass.start, handPoint(swingPass.to, 4.3), u, 2.5, swingKind);
           if (u >= 1) {
             holdBall(swingPass.to);
             if (swingPass.returning) swingHoldUntil = 0;
@@ -35804,16 +35754,16 @@ ${shader.fragmentShader}`.replace(
             const holder2 = dribbleOwner ? figures.get(dribbleOwner) : null;
             if (holder2 && holder2 !== victim) {
               if (!victimPass || victimPass.toId !== victim.userData.player.id) {
-                victimPass = { at: t, start: ball.position.clone(), fromId: holder2.userData.player.id, toId: victim.userData.player.id };
+                victimPass = { at: t, start: ball.position.clone(), fromId: holder2.userData.player.id, toId: victim.userData.player.id, kind: markPass(holder2, victim, event.index || 0) };
               }
               const u = Math.min(1, (t - victimPass.at) / 0.75);
               ballMode = "free";
               dribbleOwner = null;
               livePass = { fromId: victimPass.fromId, toId: victimPass.toId };
-              holder2.userData.pose = "pass";
+              const victimKind = victimPass.kind || markPass(holder2, victim, event.index || 0);
               holder2.userData.faceYaw = Math.atan2(victim.position.x - holder2.position.x, victim.position.z - holder2.position.z);
               victim.userData.faceYaw = Math.atan2(holder2.position.x - victim.position.x, holder2.position.z - victim.position.z);
-              lerpBall(victimPass.start, handPoint(victim, 4.2), u, 2.2);
+              lerpBall(victimPass.start, handPoint(victim, 4.2), u, 2.2, victimKind);
               if (u >= 1) {
                 holdBall(victim);
                 victimPass = null;
@@ -35861,7 +35811,8 @@ ${shader.fragmentShader}`.replace(
           if (current && lineupIds(offense, event).includes(current.userData.player.id)) {
             enter("pass");
             const passU = Math.min(1, t / 0.62);
-            lerpBall(handPoint(current, 4.5), handPoint(passer, 4.4), passU, 1.5);
+            const outletKind = markPass(current, passer, event.index || 0);
+            lerpBall(handPoint(current, 4.5), handPoint(passer, 4.4), passU, 1.5, outletKind);
             if (passU >= 1) holdBall(passer);
           } else {
             let chaser = passer;
@@ -35919,8 +35870,9 @@ ${shader.fragmentShader}`.replace(
           enter("pass");
           livePass = { fromId: finalPass.fromId, toId: target.userData.player.id };
           const passU = Math.min(1, (t - finalPass.at) / Math.max(0.85, passLen || 0.9));
-          lerpBall(finalPass.start, handPoint(target, y), passU, 2.4);
           const fromFig = finalPass.fromId ? figures.get(finalPass.fromId) : passer;
+          const finalKind = markPass(fromFig, target, event.index || 0);
+          lerpBall(finalPass.start, handPoint(target, y), passU, 2.4, finalKind);
           if (fromFig && fromFig !== target) {
             fromFig.userData.pose = "pass";
             fromFig.userData.faceYaw = Math.atan2(target.position.x - fromFig.position.x, target.position.z - fromFig.position.z);
@@ -36123,10 +36075,15 @@ ${shader.fragmentShader}`.replace(
           const shotU = Math.min(1, (t - flightAt) / Math.max(0.08, flightLen));
           shotReleased = true;
           pendingMake = { sign, shooterId: event.shooterId, shotType: event.shotType, kind: "shot", shotSpot: event.shotSpot || null };
+          if (shooter && event.shotType !== "dunk" && event.shotType !== "layup") {
+            const form = SHOOT_FORM[event.shooterId] || SHOOT_FORM.jordan;
+            shooter.userData.jump = Math.sin(Math.min(1, shotU * 1.05) * Math.PI) * form.jump;
+            shooter.position.y = shooter.userData.jump;
+          }
           if (event.shotType === "dunk" && shooter) {
             shooter.userData.tx = shotSpot.x * 0.2;
             shooter.userData.tz = sign * (HOOP_Z - 1.35);
-            shooter.userData.jump = Math.sin(Math.min(1, shotU * 1.05) * Math.PI) * 3.35;
+            shooter.userData.jump = Math.sin(Math.min(1, shotU * 1.05) * Math.PI) * 2.15;
             shooter.position.y = shooter.userData.jump;
             shooter.userData.pose = "dunk";
             if (defender) {
@@ -36230,7 +36187,7 @@ ${shader.fragmentShader}`.replace(
           const lateU = Math.min(1, (t - finishAt) / 0.7);
           if (event.shotType === "dunk" && shooter) {
             shooter.userData.pose = "dunk";
-            shooter.userData.jump = Math.sin(Math.min(1, lateU * 1.05) * Math.PI) * 3.35;
+            shooter.userData.jump = Math.sin(Math.min(1, lateU * 1.05) * Math.PI) * 2.15;
             shooter.position.y = shooter.userData.jump;
             if (lateU < 0.62) {
               const hand = handPoint(shooter, 9.6);
@@ -36349,6 +36306,9 @@ ${shader.fragmentShader}`.replace(
     tick();
     return {
       setMatchup,
+      setLive(on) {
+        courtLive = Boolean(on);
+      },
       playEvent,
       setCamera,
       setCameraOption,
@@ -36593,6 +36553,8 @@ ${shader.fragmentShader}`.replace(
             })(),
             heightFt: fig.userData.heightFt,
             pose: fig.userData.pose,
+            passKind: fig.userData.passKind || null,
+            guardId: fig.userData.guardId || null,
             speed: fig.userData.moveSpeed || 0,
             stepped: fig.userData.stepped || 0,
             tx: fig.userData.tx,
@@ -36820,6 +36782,7 @@ ${shader.fragmentShader}`.replace(
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = role === "color" ? 0.98 : 1.06;
       utterance.pitch = role === "color" ? 0.86 : 1.02;
+      utterance.volume = 1;
       const chosen = voice(role);
       if (chosen) utterance.voice = chosen;
       window.speechSynthesis.speak(utterance);
@@ -36840,6 +36803,16 @@ ${shader.fragmentShader}`.replace(
       stop() {
         var _a;
         (_a = window.speechSynthesis) == null ? void 0 : _a.cancel();
+      },
+      unlock(announce = false) {
+        if (!window.speechSynthesis) return;
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        if (!announce && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return;
+        if (announce) window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(announce ? "Commentary is on." : " ");
+        utterance.volume = announce ? 1 : 0.01;
+        utterance.rate = 1;
+        window.speechSynthesis.speak(utterance);
       },
       call(event, game) {
         var _a;
@@ -36926,14 +36899,16 @@ ${shader.fragmentShader}`.replace(
     return game.scoreHome > game.scoreAway ? game.home : game.away;
   }
   function show(name) {
+    var _a, _b;
     state.screen = name;
     for (const [key, el] of Object.entries(screens)) el.classList.toggle("active", key === name);
     document.getElementById("mastMeta").textContent = name === "live" ? `Game ${state.gameIndex + 1} \xB7 Live` : name === "result" ? `Game ${state.gameIndex + 1} \xB7 Final` : "Best of seven \xB7 2-2-1-1-1";
     window.scrollTo(0, 0);
+    (_b = (_a = state.court) == null ? void 0 : _a.setLive) == null ? void 0 : _b.call(_a, name === "live");
     if (name === "live") {
       requestAnimationFrame(() => {
-        var _a;
-        return (_a = state.court) == null ? void 0 : _a.resize();
+        var _a2;
+        return (_a2 = state.court) == null ? void 0 : _a2.resize();
       });
     }
   }
@@ -37545,6 +37520,18 @@ ${shader.fragmentShader}`.replace(
       renderHub();
     }
   }
+  function ratingsTable(game) {
+    const block = (team) => {
+      const rows = team.players.map((p) => {
+        var _a, _b, _c, _d, _e, _f, _g, _h, _i;
+        const r = p.ratings || {};
+        return `<tr><td>${p.name}</td><td>${(_a = r.overall) != null ? _a : "\u2014"}</td><td>${(_b = r.scoring) != null ? _b : "\u2014"}</td><td>${(_c = r.three) != null ? _c : "\u2014"}</td><td>${(_d = r.mid) != null ? _d : "\u2014"}</td><td>${(_e = r.finish) != null ? _e : "\u2014"}</td><td>${(_f = r.playmaking) != null ? _f : "\u2014"}</td><td>${(_g = r.rebound) != null ? _g : "\u2014"}</td><td>${(_h = r.defense) != null ? _h : "\u2014"}</td><td>${(_i = r.ft) != null ? _i : "\u2014"}</td></tr>`;
+      }).join("");
+      return `<div class="panel box-wrap ratings-wrap"><h4>${team.name} ratings</h4>
+      <div class="box-scroll"><table class="box"><thead><tr><th>Player</th><th>OVR</th><th>SCR</th><th>3PT</th><th>MID</th><th>FIN</th><th>PAS</th><th>REB</th><th>DEF</th><th>FT</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    };
+    return block(game.home) + block(game.away);
+  }
   function boxTable(game, side) {
     const team = game[side];
     const box = game.box[side];
@@ -37596,6 +37583,7 @@ ${shader.fragmentShader}`.replace(
       </div>
       ${boxTable(game, "home")}
       ${boxTable(game, "away")}
+      ${ratingsTable(game)}
       <div class="cta-row">
         <button class="btn-gold" id="btnResultContinue" type="button">${seriesOver ? "See the championship" : "Continue to series hub"}</button>
       </div>
@@ -37661,6 +37649,7 @@ ${shader.fragmentShader}`.replace(
         <div class="kicker">${LEAGUE.trophy} champions</div>
         <h2>${champ.name}</h2>
         <p class="pattern">${champ.name} wins the series. Crown ${series.wins.crown}, Solstice ${series.wins.solstice}.</p>
+        <p class="pattern">The same teams can play another series.</p>
         <div class="cta-row"><button class="btn-gold" id="btnAgain" type="button">New series</button></div>
       </div>
       ${mvp && mvpTeam ? `<div class="mvp-card">
@@ -37686,7 +37675,15 @@ ${shader.fragmentShader}`.replace(
       console.warn("Confetti unavailable", err);
     }
     const startOver = () => {
+      var _a, _b;
+      announcer.stop();
+      state.playing = false;
+      state.paused = true;
+      state.pendingGame = null;
+      state.eventIndex = 0;
+      (_b = (_a = state.court) == null ? void 0 : _a.setLive) == null ? void 0 : _b.call(_a, false);
       state.seed = state.seed + 97 >>> 0;
+      startSeries();
       renderIntro();
       show("intro");
     };
@@ -37736,8 +37733,22 @@ ${shader.fragmentShader}`.replace(
   }
   function bindControls() {
     document.getElementById("btnPlay").onclick = () => {
+      var _a;
       state.paused = false;
+      (_a = announcer.unlock) == null ? void 0 : _a.call(announcer);
     };
+    const soundBtn = document.getElementById("btnSound");
+    if (soundBtn) {
+      soundBtn.onclick = () => {
+        var _a;
+        if (state.commentary === "off") state.commentary = "full";
+        const callMode2 = document.getElementById("callMode");
+        if (callMode2) callMode2.value = state.commentary;
+        announcer.setMode(state.commentary);
+        (_a = announcer.unlock) == null ? void 0 : _a.call(announcer, true);
+        soundBtn.textContent = "Sound on";
+      };
+    }
     document.getElementById("btnPause").onclick = () => {
       state.paused = true;
       announcer.stop();

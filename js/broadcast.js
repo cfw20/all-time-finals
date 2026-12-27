@@ -181,6 +181,7 @@ export function createAnnouncer() {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = role === "color" ? 0.98 : 1.06;
     utterance.pitch = role === "color" ? 0.86 : 1.02;
+    utterance.volume = 1;
     const chosen = voice(role);
     if (chosen) utterance.voice = chosen;
     window.speechSynthesis.speak(utterance);
@@ -197,6 +198,16 @@ export function createAnnouncer() {
     },
     mode() { return mode; },
     stop() { window.speechSynthesis?.cancel(); },
+    unlock(announce = false) {
+      if (!window.speechSynthesis) return;
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      if (!announce && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return;
+      if (announce) window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(announce ? "Commentary is on." : " ");
+      utterance.volume = announce ? 1 : 0.01;
+      utterance.rate = 1;
+      window.speechSynthesis.speak(utterance);
+    },
     call(event, game) {
       const lines = callFor(event, game);
       const node = caption();
