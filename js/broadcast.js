@@ -45,11 +45,9 @@ export function callFor(event, game) {
   if (event.type === "period_end") {
     return {
       play: event.period === 2
-        ? `Halftime. ${score}.`
+        ? `Halftime. ${score}. The players are leaving the floor.`
         : `That is the horn. End of the period. ${score}.`,
-      color: event.period === 2
-        ? "Time to reset. The teams head to the tunnel, and we will see who owns the third quarter."
-        : "A short break, then they come right back out.",
+      color: "The clock is stopped.",
     };
   }
   if (event.type === "game_end") {
@@ -90,6 +88,9 @@ export function callFor(event, game) {
         : `${shooter} misses the free throw. ${event.rebounderName || "The rebound"} comes down with it.`,
       color: event.made ? "Routine, and the defense has to get back." : "A miss at the line gives the other side a chance to run.",
     };
+  }
+  if (event.type === "timeout") {
+    return { play: `Timeout. ${score}. The players are stopped.`, color: "The clock is stopped." };
   }
   if (event.type !== "shot") return null;
 

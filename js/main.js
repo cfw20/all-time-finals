@@ -361,10 +361,28 @@ function beginLive() {
   state.court.setMatchup(game.home, game.away);
   state.paused = false;
   state.playing = true;
+  state.eventIndex = 0;
   show("live");
   renderScoreboard(game);
   document.getElementById("pbp").innerHTML = "";
   renderLiveBox(game);
+  // A review start still plays the real event. It only skips the wait to reach that play.
+  const startAt = Math.max(0, Math.floor(Number(new URLSearchParams(location.search).get("startEvent")) || 0));
+  if (startAt > 0 && startAt < game.events.length) {
+    for (let i = 0; i < startAt; i++) applyEventStats(game, game.events[i]);
+    state.eventIndex = startAt;
+    const prev = game.events[startAt - 1];
+    const ev = game.events[startAt];
+    if (prev?.scoreHome != null) {
+      state.score.home = prev.scoreHome;
+      state.score.away = prev.scoreAway;
+    }
+    state.period = ev.period || state.period;
+    state.clock = ev.startClock ?? ev.clock ?? state.clock;
+    state.shotClock = ev.shotClockStart ?? ev.shotClock ?? state.shotClock;
+    renderScoreboard(game);
+    renderLiveBox(game);
+  }
   const callMode = document.getElementById("callMode");
   if (callMode) callMode.value = state.commentary;
   loopPlayback(game);

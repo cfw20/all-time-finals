@@ -16071,6 +16071,275 @@
       return this;
     }
   };
+  var MeshPhysicalMaterial = class extends MeshStandardMaterial {
+    /**
+     * Constructs a new mesh physical material.
+     *
+     * @param {Object} [parameters] - An object with one or more properties
+     * defining the material's appearance. Any property of the material
+     * (including any property from inherited materials) can be passed
+     * in here. Color values can be passed any type of value accepted
+     * by {@link Color#set}.
+     */
+    constructor(parameters) {
+      super();
+      this.isMeshPhysicalMaterial = true;
+      this.defines = {
+        "STANDARD": "",
+        "PHYSICAL": ""
+      };
+      this.type = "MeshPhysicalMaterial";
+      this.anisotropyRotation = 0;
+      this.anisotropyMap = null;
+      this.clearcoatMap = null;
+      this.clearcoatRoughness = 0;
+      this.clearcoatRoughnessMap = null;
+      this.clearcoatNormalScale = new Vector2(1, 1);
+      this.clearcoatNormalMap = null;
+      this.diffuseRoughnessMap = null;
+      this.ior = 1.5;
+      this.iridescenceMap = null;
+      this.iridescenceIOR = 1.3;
+      this.iridescenceThicknessMinimum = 100;
+      this.iridescenceThicknessMaximum = 400;
+      this.iridescenceThicknessMap = null;
+      this.sheenColor = new Color(0);
+      this.sheenColorMap = null;
+      this.sheenRoughness = 1;
+      this.sheenRoughnessMap = null;
+      this.transmissionMap = null;
+      this.thickness = 0;
+      this.thicknessMap = null;
+      this.attenuationDistance = Infinity;
+      this.attenuationColor = new Color(1, 1, 1);
+      this.specularIntensity = 1;
+      this.specularIntensityMap = null;
+      this.specularColor = new Color(1, 1, 1);
+      this.specularColorMap = null;
+      this._anisotropy = 0;
+      this._clearcoat = 0;
+      this._diffuseRoughness = 0;
+      this._dispersion = 0;
+      this._iridescence = 0;
+      this._retroreflectivity = 0;
+      this._sheen = 0;
+      this._transmission = 0;
+      this.setValues(parameters);
+    }
+    /**
+     * The anisotropy strength, from `0.0` to `1.0`.
+     *
+     * @type {number}
+     * @default 0
+     */
+    get anisotropy() {
+      return this._anisotropy;
+    }
+    set anisotropy(value) {
+      if (this._anisotropy > 0 !== value > 0) {
+        this.version++;
+      }
+      this._anisotropy = value;
+    }
+    /**
+     * Represents the intensity of the clear coat layer, from `0.0` to `1.0`. Use
+     * clear coat related properties to enable multilayer materials that have a
+     * thin translucent layer over the base layer.
+     *
+     * @type {number}
+     * @default 0
+     */
+    get clearcoat() {
+      return this._clearcoat;
+    }
+    set clearcoat(value) {
+      if (this._clearcoat > 0 !== value > 0) {
+        this.version++;
+      }
+      this._clearcoat = value;
+    }
+    /**
+     * Roughness of the diffuse layer, from `0.0` to `1.0`. A value of `0.0`
+     * uses Lambertian diffuse reflection. Values above `0.0` use the EON
+     * energy-preserving rough diffuse model.
+     *
+     * @type {number}
+     * @default 0
+     */
+    get diffuseRoughness() {
+      return this._diffuseRoughness;
+    }
+    set diffuseRoughness(value) {
+      if (this._diffuseRoughness > 0 !== value > 0) {
+        this.version++;
+      }
+      this._diffuseRoughness = value;
+    }
+    /**
+     * The intensity of the iridescence layer, simulating RGB color shift based on the angle between
+     * the surface and the viewer, from `0.0` to `1.0`.
+     *
+     * @type {number}
+     * @default 0
+     */
+    get iridescence() {
+      return this._iridescence;
+    }
+    set iridescence(value) {
+      if (this._iridescence > 0 !== value > 0) {
+        this.version++;
+      }
+      this._iridescence = value;
+    }
+    /**
+     * Defines the strength of the angular separation of colors (chromatic aberration) transmitting
+     * through a relatively clear volume. Any value zero or larger is valid, the typical range of
+     * realistic values is `[0, 1]`. This property can be only be used with transmissive objects.
+     *
+     * @type {number}
+     * @default 0
+     */
+    get dispersion() {
+      return this._dispersion;
+    }
+    set dispersion(value) {
+      if (this._dispersion > 0 !== value > 0) {
+        this.version++;
+      }
+      this._dispersion = value;
+    }
+    /**
+     * Degree of reflectivity, from `0.0` to `1.0`. Default is `0.5`, which
+     * corresponds to an index-of-refraction of `1.5`.
+     *
+     * This models the reflectivity of non-metallic materials. It has no effect
+     * when `metalness` is `1.0`
+     *
+     * @type {number}
+     * @default 0.5
+     */
+    get reflectivity() {
+      return clamp2(2.5 * (this.ior - 1) / (this.ior + 1), 0, 1);
+    }
+    set reflectivity(reflectivity) {
+      this.ior = (1 + 0.4 * reflectivity) / (1 - 0.4 * reflectivity);
+    }
+    /**
+     * The strength of retroreflection, from `0.0` to `1.0`. A value of `1.0`
+     * evaluates the material's microfacet reflection with the view direction
+     * reflected about the surface normal, redirecting the specular lobe back
+     * toward the light source.
+     *
+     * @type {number}
+     * @default 0
+     */
+    get retroreflectivity() {
+      return this._retroreflectivity;
+    }
+    set retroreflectivity(value) {
+      if (this._retroreflectivity > 0 !== value > 0) {
+        this.version++;
+      }
+      this._retroreflectivity = value;
+    }
+    /**
+     * The intensity of the sheen layer, from `0.0` to `1.0`. The sheen color is
+     * `sheenColor * sheen`, so {@link MeshPhysicalMaterial#sheenColor} (black by
+     * default) must also be set for sheen to be visible.
+     *
+     * @type {number}
+     * @default 0
+     */
+    get sheen() {
+      return this._sheen;
+    }
+    set sheen(value) {
+      if (this._sheen > 0 !== value > 0) {
+        this.version++;
+      }
+      this._sheen = value;
+    }
+    /**
+     * Degree of transmission (or optical transparency), from `0.0` to `1.0`.
+     *
+     * Thin, transparent or semitransparent, plastic or glass materials remain
+     * largely reflective even if they are fully transmissive. The transmission
+     * property can be used to model these materials.
+     *
+     * When transmission is non-zero, `opacity` should be  set to `1`.
+     *
+     * @type {number}
+     * @default 0
+     */
+    get transmission() {
+      return this._transmission;
+    }
+    set transmission(value) {
+      if (this._transmission > 0 !== value > 0) {
+        this.version++;
+      }
+      this._transmission = value;
+    }
+    /**
+     * Array of exactly 2 elements, specifying minimum and maximum thickness of the iridescence layer.
+     *
+     * @deprecated since r187. Use {@link MeshPhysicalMaterial#iridescenceThicknessMinimum} and {@link MeshPhysicalMaterial#iridescenceThicknessMaximum} instead.
+     * @type {Array<number,number>}
+     * @default [100,400]
+     */
+    get iridescenceThicknessRange() {
+      warnOnce('MeshPhysicalMaterial: The "iridescenceThicknessRange" property has been replaced by "iridescenceThicknessMinimum" and "iridescenceThicknessMaximum".');
+      return [this.iridescenceThicknessMinimum, this.iridescenceThicknessMaximum];
+    }
+    set iridescenceThicknessRange(value) {
+      warnOnce('MeshPhysicalMaterial: The "iridescenceThicknessRange" property has been replaced by "iridescenceThicknessMinimum" and "iridescenceThicknessMaximum".');
+      this.iridescenceThicknessMinimum = value[0];
+      this.iridescenceThicknessMaximum = value[1];
+    }
+    copy(source) {
+      super.copy(source);
+      this.defines = {
+        "STANDARD": "",
+        "PHYSICAL": ""
+      };
+      this.anisotropy = source.anisotropy;
+      this.anisotropyRotation = source.anisotropyRotation;
+      this.anisotropyMap = source.anisotropyMap;
+      this.clearcoat = source.clearcoat;
+      this.clearcoatMap = source.clearcoatMap;
+      this.clearcoatRoughness = source.clearcoatRoughness;
+      this.clearcoatRoughnessMap = source.clearcoatRoughnessMap;
+      this.clearcoatNormalMap = source.clearcoatNormalMap;
+      this.clearcoatNormalScale.copy(source.clearcoatNormalScale);
+      this.diffuseRoughness = source.diffuseRoughness;
+      this.diffuseRoughnessMap = source.diffuseRoughnessMap;
+      this.dispersion = source.dispersion;
+      this.ior = source.ior;
+      this.iridescence = source.iridescence;
+      this.iridescenceMap = source.iridescenceMap;
+      this.iridescenceIOR = source.iridescenceIOR;
+      this.iridescenceThicknessMinimum = source.iridescenceThicknessMinimum;
+      this.iridescenceThicknessMaximum = source.iridescenceThicknessMaximum;
+      this.iridescenceThicknessMap = source.iridescenceThicknessMap;
+      this.retroreflectivity = source.retroreflectivity;
+      this.sheen = source.sheen;
+      this.sheenColor.copy(source.sheenColor);
+      this.sheenColorMap = source.sheenColorMap;
+      this.sheenRoughness = source.sheenRoughness;
+      this.sheenRoughnessMap = source.sheenRoughnessMap;
+      this.transmission = source.transmission;
+      this.transmissionMap = source.transmissionMap;
+      this.thickness = source.thickness;
+      this.thicknessMap = source.thicknessMap;
+      this.attenuationDistance = source.attenuationDistance;
+      this.attenuationColor.copy(source.attenuationColor);
+      this.specularIntensity = source.specularIntensity;
+      this.specularIntensityMap = source.specularIntensityMap;
+      this.specularColor.copy(source.specularColor);
+      this.specularColorMap = source.specularColorMap;
+      return this;
+    }
+  };
   var MeshLambertMaterial = class extends Material {
     /**
      * Constructs a new mesh lambert material.
@@ -30658,40 +30927,69 @@ void main() {
   }
   function skinTexture(hex) {
     const c = document.createElement("canvas");
-    c.width = 128;
-    c.height = 128;
+    c.width = 256;
+    c.height = 256;
     const g = c.getContext("2d");
     const color = new Color(hex);
     g.fillStyle = `#${color.getHexString()}`;
-    g.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 700; i++) {
-      const lift = Math.random() > 0.5;
-      g.fillStyle = lift ? `rgba(255, 236, 220, ${0.02 + Math.random() * 0.035})` : `rgba(40, 22, 14, ${0.015 + Math.random() * 0.03})`;
-      g.fillRect(Math.random() * 128, Math.random() * 128, 1.3, 1.3);
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 5200; i++) {
+      const lift = Math.random() > 0.52;
+      g.fillStyle = lift ? `rgba(255, 232, 214, ${0.025 + Math.random() * 0.045})` : `rgba(42, 22, 14, ${0.02 + Math.random() * 0.04})`;
+      const s = 0.7 + Math.random() * 1.4;
+      g.fillRect(Math.random() * 256, Math.random() * 256, s, s);
+    }
+    for (let i = 0; i < 18; i++) {
+      const x = Math.random() * 256;
+      const y = Math.random() * 256;
+      const grad = g.createRadialGradient(x, y, 2, x, y, 18 + Math.random() * 28);
+      grad.addColorStop(0, Math.random() > 0.5 ? "rgba(255, 220, 196, 0.08)" : "rgba(70, 32, 20, 0.07)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = grad;
+      g.fillRect(x - 40, y - 40, 80, 80);
     }
     const tex = new CanvasTexture(c);
     tex.colorSpace = SRGBColorSpace;
     tex.wrapS = tex.wrapT = RepeatWrapping;
+    tex.anisotropy = 4;
+    return tex;
+  }
+  function skinBumpTexture() {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    const g = c.getContext("2d");
+    g.fillStyle = "#808080";
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 14e3; i++) {
+      const v = 108 + Math.floor(Math.random() * 42);
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      g.fillRect(Math.random() * 256, Math.random() * 256, 1.1, 1.1);
+    }
+    const tex = new CanvasTexture(c);
+    tex.wrapS = tex.wrapT = RepeatWrapping;
+    tex.repeat.set(3.2, 3.2);
     return tex;
   }
   function faceTexture(skinHex, hairHex, irisHex, hairStyle = "short") {
     const c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 512;
+    c.width = 1024;
+    c.height = 1024;
     const g = c.getContext("2d");
+    g.scale(2, 2);
     const skin = new Color(skinHex);
     const hair = new Color(hairHex);
     const iris = new Color(irisHex);
     const skinCss = `#${skin.getHexString()}`;
     g.fillStyle = skinCss;
     g.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 1400; i++) {
+    for (let i = 0; i < 4200; i++) {
       const warm = Math.random() > 0.45;
-      g.fillStyle = warm ? `rgba(255, 228, 206, ${0.015 + Math.random() * 0.03})` : `rgba(48, 24, 16, ${0.02 + Math.random() * 0.035})`;
-      g.fillRect(Math.random() * 512, Math.random() * 512, 1.2, 1.2);
+      g.fillStyle = warm ? `rgba(255, 228, 206, ${0.02 + Math.random() * 0.04})` : `rgba(48, 24, 16, ${0.025 + Math.random() * 0.04})`;
+      g.fillRect(Math.random() * 512, Math.random() * 512, 1.1, 1.1);
     }
     const cx = 256;
-    const eyeY = 224;
+    const eyeY = 228;
     const shade = (x, y, rx, ry, color) => {
       const grad = g.createRadialGradient(x, y, 1, x, y, Math.max(rx, ry));
       grad.addColorStop(0, color);
@@ -30701,15 +30999,25 @@ void main() {
       g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
       g.fill();
     };
-    shade(cx, 156, 108, 58, "rgba(255, 232, 214, 0.28)");
-    shade(cx - 86, 214, 34, 52, "rgba(48, 26, 18, 0.28)");
-    shade(cx + 86, 214, 34, 52, "rgba(48, 26, 18, 0.28)");
-    shade(cx - 68, 292, 48, 34, "rgba(148, 68, 50, 0.24)");
-    shade(cx + 68, 292, 48, 34, "rgba(148, 68, 50, 0.24)");
-    shade(cx, 322, 56, 28, "rgba(70, 36, 26, 0.2)");
-    shade(cx, 378, 70, 40, "rgba(52, 28, 20, 0.28)");
-    shade(cx - 58, 348, 22, 30, "rgba(48, 26, 18, 0.14)");
-    shade(cx + 58, 348, 22, 30, "rgba(48, 26, 18, 0.14)");
+    shade(cx, 128, 156, 78, "rgba(255, 236, 220, 0.34)");
+    shade(cx - 122, 214, 54, 78, "rgba(42, 22, 14, 0.42)");
+    shade(cx + 122, 214, 54, 78, "rgba(42, 22, 14, 0.42)");
+    shade(cx - 80, 288, 62, 44, "rgba(148, 68, 48, 0.38)");
+    shade(cx + 80, 288, 62, 44, "rgba(148, 68, 48, 0.38)");
+    shade(cx - 46, 300, 18, 28, "rgba(90, 42, 30, 0.16)");
+    shade(cx + 46, 300, 18, 28, "rgba(90, 42, 30, 0.16)");
+    shade(cx, 372, 36, 16, "rgba(70, 36, 26, 0.18)");
+    shade(cx - 58, eyeY + 6, 40, 22, "rgba(28, 14, 10, 0.55)");
+    shade(cx + 58, eyeY + 6, 40, 22, "rgba(28, 14, 10, 0.55)");
+    shade(cx, 250, 28, 70, "rgba(255, 230, 210, 0.16)");
+    shade(cx - 70, 250, 28, 40, "rgba(40, 22, 14, 0.2)");
+    shade(cx + 70, 250, 28, 40, "rgba(40, 22, 14, 0.2)");
+    shade(cx - 108, 250, 36, 48, "rgba(48, 24, 16, 0.22)");
+    shade(cx + 108, 250, 36, 48, "rgba(48, 24, 16, 0.22)");
+    shade(cx, 328, 62, 28, "rgba(70, 36, 26, 0.16)");
+    shade(cx, 392, 78, 42, "rgba(52, 28, 20, 0.24)");
+    shade(cx - 54, 344, 20, 26, "rgba(48, 26, 18, 0.12)");
+    shade(cx + 54, 344, 20, 26, "rgba(48, 26, 18, 0.12)");
     if (hairStyle === "bald") {
       const stubble = hair.clone().offsetHSL(0, -0.05, -0.02);
       g.fillStyle = `#${stubble.getHexString()}`;
@@ -30734,19 +31042,19 @@ void main() {
       }
       g.globalAlpha = 1;
     }
-    const brow = hair.clone().offsetHSL(0, -0.02, -0.08);
+    const brow = hair.clone().offsetHSL(0, -0.02, -0.12);
     g.fillStyle = `#${brow.getHexString()}`;
-    g.globalAlpha = 0.94;
+    g.globalAlpha = 0.82;
     g.beginPath();
-    g.moveTo(cx - 86, 200);
-    g.quadraticCurveTo(cx - 52, 176, cx - 14, 192);
-    g.quadraticCurveTo(cx - 50, 208, cx - 86, 212);
+    g.moveTo(cx - 104, 184);
+    g.quadraticCurveTo(cx - 64, 172, cx - 22, 182);
+    g.quadraticCurveTo(cx - 62, 190, cx - 104, 190);
     g.closePath();
     g.fill();
     g.beginPath();
-    g.moveTo(cx + 86, 200);
-    g.quadraticCurveTo(cx + 52, 176, cx + 14, 192);
-    g.quadraticCurveTo(cx + 50, 208, cx + 86, 212);
+    g.moveTo(cx + 104, 184);
+    g.quadraticCurveTo(cx + 64, 172, cx + 22, 182);
+    g.quadraticCurveTo(cx + 62, 190, cx + 104, 190);
     g.closePath();
     g.fill();
     g.globalAlpha = 1;
@@ -30756,8 +31064,8 @@ void main() {
     for (let i = 0; i < 46; i++) {
       const side = i < 23 ? -1 : 1;
       const u = i % 23 / 22;
-      const x = cx + side * (18 + u * 62);
-      const y = 188 + Math.sin(u * Math.PI) * -8 + (u > 0.7 ? (u - 0.7) * 16 : 0);
+      const x = cx + side * (18 + u * 78);
+      const y = 184 + Math.sin(u * Math.PI) * -8 + (u > 0.7 ? (u - 0.7) * 14 : 0);
       g.globalAlpha = 0.35 + i % 5 * 0.08;
       g.lineWidth = 1.1;
       g.beginPath();
@@ -30766,121 +31074,56 @@ void main() {
       g.stroke();
     }
     g.globalAlpha = 1;
-    const eye = (x, tilt) => {
-      shade(x, eyeY + 2, 40, 22, "rgba(42, 24, 16, 0.34)");
-      g.fillStyle = "#f4f0ea";
-      g.beginPath();
-      g.moveTo(x - 30, eyeY + 1);
-      g.quadraticCurveTo(x - 6, eyeY - 16, x + 28, eyeY - 1);
-      g.quadraticCurveTo(x + 6, eyeY + 13, x - 30, eyeY + 1);
-      g.fill();
-      g.save();
-      g.beginPath();
-      g.moveTo(x - 24, eyeY + 1);
-      g.quadraticCurveTo(x - 4, eyeY - 12, x + 22, eyeY);
-      g.quadraticCurveTo(x + 4, eyeY + 10, x - 24, eyeY + 1);
-      g.clip();
-      const irisGrad = g.createRadialGradient(x - 1, eyeY - 1, 1, x, eyeY, 11);
-      irisGrad.addColorStop(0, `#${iris.clone().offsetHSL(0, 0.04, 0.08).getHexString()}`);
-      irisGrad.addColorStop(0.72, `#${iris.getHexString()}`);
-      irisGrad.addColorStop(1, "#1a120c");
-      g.fillStyle = irisGrad;
-      g.beginPath();
-      g.arc(x, eyeY + 0.4, 11.4, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "#120e0c";
-      g.beginPath();
-      g.arc(x, eyeY + 0.4, 5.2, 0, Math.PI * 2);
-      g.fill();
-      g.restore();
-      g.fillStyle = "rgba(255,255,255,0.88)";
-      g.beginPath();
-      g.arc(x - 2.6, eyeY - 2.2, 1.7, 0, Math.PI * 2);
-      g.fill();
-      g.strokeStyle = "rgba(36, 20, 14, 0.9)";
-      g.lineWidth = 2.2;
-      g.beginPath();
-      g.moveTo(x - 26, eyeY + 1);
-      g.quadraticCurveTo(x - 4, eyeY - 13, x + 24, eyeY);
-      g.stroke();
-      g.strokeStyle = "rgba(92, 54, 38, 0.42)";
-      g.lineWidth = 1.4;
-      g.beginPath();
-      g.moveTo(x - 18, eyeY + 5);
-      g.quadraticCurveTo(x, eyeY + 11, x + 16, eyeY + 4);
-      g.stroke();
-      g.strokeStyle = "rgba(70, 40, 28, 0.3)";
-      g.lineWidth = 1.1;
-      g.beginPath();
-      g.moveTo(x - 20, eyeY - 7);
-      g.quadraticCurveTo(x, eyeY - 14, x + 18, eyeY - 6);
-      g.stroke();
+    const eye = (x) => {
+      shade(x, eyeY + 2, 42, 22, "rgba(42, 24, 16, 0.5)");
+      shade(x, eyeY - 10, 32, 12, "rgba(255, 228, 210, 0.16)");
     };
-    eye(cx - 72, -0.04);
-    eye(cx + 72, 0.04);
-    shade(cx, 248, 12, 34, "rgba(255, 232, 214, 0.55)");
-    shade(cx - 11, 288, 15, 30, "rgba(78, 42, 30, 0.36)");
-    shade(cx + 13, 294, 15, 32, "rgba(62, 32, 22, 0.42)");
-    shade(cx, 316, 13, 9, "rgba(255, 226, 206, 0.34)");
-    g.fillStyle = "rgba(42, 20, 14, 0.78)";
-    g.beginPath();
-    g.ellipse(cx - 8.4, 322, 4.6, 2.6, -0.35, 0, Math.PI * 2);
-    g.ellipse(cx + 8.4, 322, 4.6, 2.6, 0.35, 0, Math.PI * 2);
-    g.fill();
-    shade(cx - 9, 322, 7, 4, "rgba(30, 16, 12, 0.35)");
-    shade(cx + 9, 322, 7, 4, "rgba(30, 16, 12, 0.35)");
-    const lip = skin.clone().offsetHSL(0.01, 0.28, -0.16);
-    const lipDark = lip.clone().offsetHSL(0, 0.06, -0.12);
-    shade(cx, 338, 18, 10, "rgba(70, 36, 26, 0.16)");
+    shade(cx - 58, eyeY + 2, 28, 14, "rgba(42, 24, 16, 0.22)");
+    shade(cx + 58, eyeY + 2, 28, 14, "rgba(42, 24, 16, 0.22)");
+    shade(cx, 250, 10, 36, "rgba(255, 232, 214, 0.28)");
+    shade(cx - 12, 300, 14, 26, "rgba(78, 42, 30, 0.28)");
+    shade(cx + 12, 304, 14, 28, "rgba(62, 32, 22, 0.28)");
+    shade(cx, 322, 18, 14, "rgba(255, 226, 206, 0.22)");
+    const lip = skin.clone().offsetHSL(-0.01, 0.16, -0.1);
+    const lipDark = lip.clone().offsetHSL(0, 0.04, -0.08);
+    shade(cx, 348, 20, 8, "rgba(70, 36, 26, 0.12)");
     g.fillStyle = `#${lip.getHexString()}`;
     g.beginPath();
-    g.moveTo(cx - 42, 350);
-    g.quadraticCurveTo(cx - 18, 334, cx - 5, 342);
-    g.quadraticCurveTo(cx, 337, cx + 5, 342);
-    g.quadraticCurveTo(cx + 18, 334, cx + 42, 350);
-    g.quadraticCurveTo(cx, 362, cx - 42, 350);
+    g.ellipse(cx, 348, 42, 9, 0, Math.PI, Math.PI * 2);
     g.fill();
     g.fillStyle = `#${lipDark.getHexString()}`;
     g.beginPath();
-    g.moveTo(cx - 40, 352);
-    g.quadraticCurveTo(cx, 378, cx + 40, 352);
-    g.quadraticCurveTo(cx, 364, cx - 40, 352);
+    g.ellipse(cx, 360, 40, 11, 0, 0, Math.PI);
     g.fill();
-    g.strokeStyle = "rgba(48, 22, 18, 0.7)";
-    g.lineWidth = 1.6;
+    g.strokeStyle = "rgba(42, 18, 14, 0.95)";
+    g.lineWidth = 2.6;
     g.beginPath();
-    g.moveTo(cx - 34, 352);
-    g.quadraticCurveTo(cx, 356, cx + 34, 352);
+    g.moveTo(cx - 36, 354);
+    g.quadraticCurveTo(cx, 358, cx + 36, 354);
     g.stroke();
-    g.strokeStyle = "rgba(72, 34, 28, 0.55)";
-    g.lineWidth = 1.4;
-    g.beginPath();
-    g.moveTo(cx - 28, 354);
-    g.quadraticCurveTo(cx, 358, cx + 28, 354);
-    g.stroke();
-    shade(cx, 384, 22, 12, "rgba(48, 26, 18, 0.16)");
+    shade(cx, 392, 22, 10, "rgba(48, 26, 18, 0.14)");
     if (hairStyle === "beard") {
       const beard = hair.clone().offsetHSL(0, -0.04, -0.06);
       g.fillStyle = `#${beard.getHexString()}`;
       g.globalAlpha = 0.62;
       for (let i = 0; i < 1800; i++) {
-        const x = cx - 62 + Math.random() * 124;
-        const y = 328 + Math.random() * 78;
-        const jaw = Math.hypot((x - cx) / 62, (y - 372) / 36);
+        const x = cx - 78 + Math.random() * 156;
+        const y = 352 + Math.random() * 86;
+        const jaw = Math.hypot((x - cx) / 78, (y - 404) / 40);
         if (jaw > 1) continue;
-        if (Math.abs(x - cx) < 24 && y < 356) continue;
-        if (y < 338 && Math.abs(x - cx) > 34) continue;
+        if (Math.abs(x - cx) < 36 && y < 408) continue;
+        if (y < 366 && Math.abs(x - cx) > 42) continue;
         g.fillRect(x, y, 1.4, 2.1);
       }
       g.globalAlpha = 0.75;
       g.beginPath();
-      g.ellipse(cx, 334, 24, 4, 0, 0, Math.PI * 2);
+      g.ellipse(cx, 356, 30, 5, 0, 0, Math.PI * 2);
       g.fill();
       g.globalAlpha = 1;
     }
     const tex = new CanvasTexture(c);
     tex.colorSpace = SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = 8;
     return tex;
   }
   function hairTexture(hex) {
@@ -30888,21 +31131,22 @@ void main() {
     c.width = 256;
     c.height = 256;
     const g = c.getContext("2d");
-    const color = new Color(hex);
-    const base = color.clone().offsetHSL(0, 0.02, -0.04);
-    g.fillStyle = `#${base.getHexString()}`;
+    const base = `#${hex.toString(16).padStart(6, "0")}`;
+    g.fillStyle = base;
     g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 3200; i++) {
+    const rgb = [hex >> 16 & 255, hex >> 8 & 255, hex & 255];
+    for (let i = 0; i < 16e3; i++) {
       const lift = Math.random();
-      const shade = color.clone().offsetHSL(0.01, 0.06, lift > 0.5 ? 0.16 : -0.16);
-      g.strokeStyle = `#${shade.getHexString()}`;
+      const delta = lift > 0.58 ? 36 : -28;
+      const shade = rgb.map((v) => Math.max(0, Math.min(255, v + delta)));
+      g.strokeStyle = `rgb(${shade[0]}, ${shade[1]}, ${shade[2]})`;
       g.globalAlpha = 0.55 + Math.random() * 0.4;
-      g.lineWidth = 1.1 + Math.random() * 1.6;
+      g.lineWidth = 0.7 + Math.random() * 1.15;
       const x = Math.random() * 256;
       const y = Math.random() * 256;
       g.beginPath();
       g.moveTo(x, y);
-      g.quadraticCurveTo(x + (Math.random() - 0.5) * 6, y + 14, x + (Math.random() - 0.5) * 4, y + 28 + Math.random() * 16);
+      g.quadraticCurveTo(x + (Math.random() - 0.5) * 2, y + 3, x + (Math.random() - 0.5) * 2.4, y + 5 + Math.random() * 4);
       g.stroke();
     }
     g.globalAlpha = 1;
@@ -30918,41 +31162,41 @@ void main() {
     c.height = 256;
     const g = c.getContext("2d");
     g.clearRect(0, 0, 128, 256);
-    const color = new Color(hex);
-    g.fillStyle = `#${color.clone().offsetHSL(0, 0.02, -0.02).getHexString()}`;
+    const rgb = [hex >> 16 & 255, hex >> 8 & 255, hex & 255].map((v) => Math.max(0, v - 18));
+    g.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
     g.beginPath();
-    g.moveTo(28, 8);
-    g.quadraticCurveTo(18, 90, 34, 168);
-    g.quadraticCurveTo(48, 236, 64, 248);
-    g.quadraticCurveTo(82, 236, 96, 168);
-    g.quadraticCurveTo(112, 90, 100, 8);
-    g.quadraticCurveTo(64, 0, 28, 8);
+    g.moveTo(46, 8);
+    g.quadraticCurveTo(28, 120, 40, 248);
+    g.lineTo(88, 248);
+    g.quadraticCurveTo(100, 120, 82, 8);
+    g.closePath();
     g.fill();
     g.lineCap = "round";
-    for (let i = 0; i < 28; i++) {
-      const shade = color.clone().offsetHSL(0.01, 0.04, (Math.random() - 0.35) * 0.16);
-      g.strokeStyle = `#${shade.getHexString()}`;
-      g.globalAlpha = 0.55 + Math.random() * 0.4;
-      g.lineWidth = 2.2 + Math.random() * 2.4;
-      const x = 34 + Math.random() * 60;
+    for (let i = 0; i < 70; i++) {
+      const delta = Math.round((Math.random() - 0.5) * 46);
+      const shade = rgb.map((v) => Math.max(0, Math.min(255, v + delta)));
+      g.strokeStyle = `rgb(${shade[0]}, ${shade[1]}, ${shade[2]})`;
+      g.globalAlpha = 0.7 + Math.random() * 0.3;
+      g.lineWidth = 1.6 + Math.random() * 2.2;
+      const x = 40 + Math.random() * 48;
       g.beginPath();
-      g.moveTo(x, 10 + Math.random() * 16);
-      g.quadraticCurveTo(x + (Math.random() - 0.5) * 10, 120, x + (Math.random() - 0.5) * 8, 236);
+      g.moveTo(x, 10 + Math.random() * 8);
+      g.quadraticCurveTo(x + (Math.random() - 0.5) * 6, 120, x + (Math.random() - 0.5) * 8, 244);
       g.stroke();
     }
     g.globalAlpha = 1;
     const fade = g.createLinearGradient(0, 0, 128, 0);
     fade.addColorStop(0, "rgba(0,0,0,0)");
-    fade.addColorStop(0.16, "rgba(0,0,0,1)");
-    fade.addColorStop(0.84, "rgba(0,0,0,1)");
+    fade.addColorStop(0.18, "rgba(0,0,0,1)");
+    fade.addColorStop(0.82, "rgba(0,0,0,1)");
     fade.addColorStop(1, "rgba(0,0,0,0)");
     g.globalCompositeOperation = "destination-in";
     g.fillStyle = fade;
     g.fillRect(0, 0, 128, 256);
     const tip = g.createLinearGradient(0, 0, 0, 256);
-    tip.addColorStop(0, "rgba(0,0,0,0.2)");
-    tip.addColorStop(0.1, "rgba(0,0,0,1)");
-    tip.addColorStop(0.78, "rgba(0,0,0,0.95)");
+    tip.addColorStop(0, "rgba(0,0,0,0.15)");
+    tip.addColorStop(0.08, "rgba(0,0,0,1)");
+    tip.addColorStop(0.82, "rgba(0,0,0,0.92)");
     tip.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = tip;
     g.fillRect(0, 0, 128, 256);
@@ -31009,34 +31253,78 @@ void main() {
     mesh.receiveShadow = true;
     return mesh;
   }
+  function clothTexture(hex) {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    const g = c.getContext("2d");
+    const color = new Color(hex);
+    g.fillStyle = `#${color.getHexString()}`;
+    g.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 3) {
+      g.fillStyle = `rgba(255,255,255,${0.035 + (y % 6 === 0 ? 0.02 : 0)})`;
+      g.fillRect(0, y, 256, 1);
+    }
+    for (let x = 0; x < 256; x += 3) {
+      g.fillStyle = "rgba(0,0,0,0.045)";
+      g.fillRect(x, 0, 1, 256);
+    }
+    for (let i = 0; i < 18; i++) {
+      const x = Math.random() * 256;
+      const y = Math.random() * 256;
+      const grad = g.createRadialGradient(x, y, 2, x, y, 16 + Math.random() * 22);
+      grad.addColorStop(0, Math.random() > 0.5 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = grad;
+      g.fillRect(x - 28, y - 28, 56, 56);
+    }
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    tex.wrapS = tex.wrapT = RepeatWrapping;
+    tex.repeat.set(2.4, 2.8);
+    tex.anisotropy = 4;
+    return tex;
+  }
   function woodTexture() {
     const c = document.createElement("canvas");
     c.width = 1024;
     c.height = 1024;
     const g = c.getContext("2d");
-    const plank = 64;
+    const plank = 36;
     for (let y = 0; y < 1024; y += plank) {
-      const tone = 196 + y / plank % 3 * 8;
-      g.fillStyle = `rgb(${tone}, ${Math.floor(tone * 0.72)}, ${Math.floor(tone * 0.38)})`;
+      const row = y / plank;
+      const tone = 148 + row % 7 * 7 + row * 5 % 9;
+      g.fillStyle = `rgb(${tone + 22}, ${Math.floor(tone * 0.68)}, ${Math.floor(tone * 0.34)})`;
       g.fillRect(0, y, 1024, plank);
-      for (let x = 0; x < 1024; x += 180 + y / plank % 2 * 40) {
-        g.fillStyle = "rgba(92, 52, 18, 0.18)";
+      const seam = 120 + row * 47 % 180;
+      for (let x = seam; x < 1024; x += 168 + (row + x) % 40) {
+        g.fillStyle = "rgba(72, 38, 12, 0.28)";
         g.fillRect(x, y, 2, plank);
       }
-      g.fillStyle = "rgba(70, 38, 12, 0.28)";
-      g.fillRect(0, y, 1024, 2);
-      for (let i = 0; i < 40; i++) {
-        g.strokeStyle = `rgba(120, 72, 28, ${0.05 + Math.random() * 0.08})`;
+      g.fillStyle = "rgba(58, 30, 10, 0.4)";
+      g.fillRect(0, y, 1024, 1.6);
+      for (let i = 0; i < 90; i++) {
+        const shade = 78 + Math.floor(Math.random() * 55);
+        g.strokeStyle = `rgba(${shade}, ${Math.floor(shade * 0.52)}, 16, ${0.05 + Math.random() * 0.12})`;
+        g.lineWidth = 0.6 + Math.random() * 1.2;
         g.beginPath();
-        const gy = y + 6 + Math.random() * (plank - 10);
+        const gy = y + 3 + Math.random() * (plank - 6);
         g.moveTo(0, gy);
-        g.bezierCurveTo(240, gy + 2, 700, gy - 2, 1024, gy + 1);
+        g.bezierCurveTo(240, gy + (Math.random() - 0.5) * 6, 700, gy + (Math.random() - 0.5) * 5, 1024, gy + 1);
+        g.stroke();
+      }
+      for (let i = 0; i < 10; i++) {
+        g.strokeStyle = "rgba(64, 34, 12, 0.16)";
+        g.beginPath();
+        const kx = Math.random() * 1024;
+        const ky = y + 8 + Math.random() * (plank - 16);
+        g.ellipse(kx, ky, 6 + Math.random() * 9, 2, 0, 0, Math.PI * 2);
         g.stroke();
       }
     }
     const tex = new CanvasTexture(c);
     tex.wrapS = tex.wrapT = RepeatWrapping;
-    tex.repeat.set(3.2, 8.4);
+    tex.repeat.set(3.6, 9.2);
     tex.colorSpace = SRGBColorSpace;
     tex.anisotropy = 8;
     return tex;
@@ -31049,9 +31337,10 @@ void main() {
     const panel = (x) => {
       g.fillStyle = team.colors.primary;
       g.fillRect(x, 0, 256, 256);
+      g.fillStyle = team.colors.secondary;
+      g.fillRect(x, 0, 256, 10);
       g.fillStyle = team.colors.accent;
-      g.fillRect(x, 0, 256, 18);
-      g.fillRect(x, 238, 256, 18);
+      g.fillRect(x, 238, 256, 12);
       g.fillStyle = team.colors.secondary;
       g.fillRect(x + 18, 36, 220, 6);
     };
@@ -31079,8 +31368,15 @@ void main() {
         g.fillText(num, x, 148);
       }
     };
-    stamp(128, (team.jerseyFront || team.name || "").toUpperCase(), player2.num ? String(player2.num) : "");
-    stamp(384, (player2.short || "").toUpperCase(), player2.num ? String(player2.num) : "");
+    const stampMirrored = (cx, label, num) => {
+      g.save();
+      g.translate(cx, 0);
+      g.scale(-1, 1);
+      stamp(0, label, num);
+      g.restore();
+    };
+    stampMirrored(384, (team.jerseyFront || team.name || "").toUpperCase(), player2.num ? String(player2.num) : "");
+    stampMirrored(128, (player2.short || "").toUpperCase(), player2.num ? String(player2.num) : "");
     for (let i = 0; i < 1800; i++) {
       g.fillStyle = i % 2 ? "rgba(255,255,255,0.045)" : "rgba(0,0,0,0.05)";
       g.fillRect(Math.random() * 512, Math.random() * 256, 1.4, 2.2);
@@ -31095,39 +31391,41 @@ void main() {
   function makeHand(material, side, H) {
     const hand = new Group();
     const parts = [
-      placePart(new SphereGeometry(H * 0.03, 10, 8), 0, -H * 8e-3, H * 2e-3, 1.22, 1.05, 0.58),
-      placePart(new SphereGeometry(H * 0.015, 8, 6), 0, -H * 0.034, H * 4e-3, 1.45, 0.66, 0.66)
+      placePart(new CylinderGeometry(H * 0.02, H * 0.023, H * 0.034, 12), 0, H * 0.012, 0, 1.15, 1, 0.86),
+      placePart(new SphereGeometry(H * 0.04, 16, 12), 0, -H * 0.01, H * 6e-3, 1.55, 0.7, 0.92),
+      placePart(new SphereGeometry(H * 0.028, 12, 8), 0, -H * 0.03, H * 0.01, 1.48, 0.62, 0.8)
     ];
-    const lengths = [0.058, 0.07, 0.066, 0.052];
+    const lengths = [0.032, 0.037, 0.034, 0.027];
+    const spreads = [-92e-4, -31e-4, 31e-4, 92e-4];
+    const nail = new Color(15188654);
     for (let i = 0; i < 4; i++) {
-      const x = (i - 1.5) * H * 0.014;
+      const x = spreads[i] * H;
       const len = H * lengths[i];
-      parts.push(placePart(new CylinderGeometry(H * 72e-4, H * 84e-4, len * 0.55, 7), x, -H * 0.03 - len * 0.28, H * 6e-3, 1, 1, 0.86, 0.18, 0, 0));
-      parts.push(placePart(new SphereGeometry(H * 8e-3, 7, 6), x, -H * 0.03 - len * 0.58, H * 0.01, 1, 1.15, 0.9));
-      parts.push(placePart(new CylinderGeometry(H * 62e-4, H * 7e-3, len * 0.42, 7), x, -H * 0.03 - len * 0.78, H * 0.014, 1, 1, 0.82, 0.42, 0, 0));
+      const thick = H * (i === 3 ? 0.0124 : 0.0136);
+      parts.push(placePart(new SphereGeometry(thick * 1.08, 10, 8), x, -H * 0.032, H * 0.01, 1.08, 0.92, 0.9));
+      parts.push(placePart(new CylinderGeometry(thick * 0.94, thick, len * 0.42, 10), x, -H * 0.032 - len * 0.14, H * 0.016, 1, 1, 0.92, 0.72, 0, 0));
+      parts.push(placePart(new SphereGeometry(thick * 0.92, 8, 6), x, -H * 0.026 - len * 0.3, H * 0.026, 1.04, 0.9, 0.88));
+      parts.push(placePart(new CylinderGeometry(thick * 0.8, thick * 0.88, len * 0.28, 10), x, -H * 0.016 - len * 0.36, H * 0.036, 1, 1, 0.9, 1.05, 0, 0));
+      parts.push(placePart(new SphereGeometry(thick * 0.8, 8, 6), x, -H * 6e-3 - len * 0.4, H * 0.042, 1.04, 0.84, 0.88));
+      parts.push(placePart(new CylinderGeometry(thick * 0.68, thick * 0.76, len * 0.18, 8), x, H * 4e-3 - len * 0.42, H * 0.04, 1, 1, 0.88, 1.28, 0, 0));
+      parts.push(placePart(new SphereGeometry(thick * 0.72, 8, 6), x, H * 0.01 - len * 0.44, H * 0.034, 1.06, 0.8, 0.9));
     }
-    parts.push(placePart(
-      new CylinderGeometry(H * 8e-3, H * 9e-3, H * 0.046, 7),
-      side * H * 0.028,
-      -H * 0.016,
-      H * 0.01,
-      1,
-      1,
-      0.9,
-      0.35,
-      0,
-      side * 0.95
-    ));
-    parts.push(placePart(
-      new SphereGeometry(H * 9e-3, 7, 6),
-      side * H * 0.04,
-      -H * 0.034,
-      H * 0.016,
-      1,
-      1.1,
-      0.9
-    ));
-    hand.add(mergedMesh(parts, material));
+    parts.push(placePart(new SphereGeometry(H * 0.014, 10, 8), side * H * 0.028, -H * 6e-3, H * 0.012, 1.15, 0.86, 0.9));
+    parts.push(placePart(new CylinderGeometry(H * 0.01, H * 0.0115, H * 0.028, 10), side * H * 0.036, -H * 0.018, H * 0.02, 1, 1, 0.9, 0.42, 0, side * 0.38));
+    parts.push(placePart(new SphereGeometry(H * 0.01, 8, 6), side * H * 0.038, -H * 0.032, H * 0.03, 1.05, 0.86, 0.84));
+    parts.push(placePart(new CylinderGeometry(H * 82e-4, H * 92e-4, H * 0.02, 8), side * H * 0.034, -H * 0.042, H * 0.038, 1, 1, 0.88, 0.82, 0, side * 0.08));
+    parts.push(placePart(new SphereGeometry(H * 84e-4, 8, 6), side * H * 0.03, -H * 0.048, H * 0.044, 1.06, 0.8, 0.88));
+    const mesh = mergedMesh(parts, material);
+    mesh.scale.setScalar(1.08);
+    hand.add(mesh);
+    const nailMat = new MeshStandardMaterial({ color: nail, roughness: 0.38, metalness: 0 });
+    for (let i = 0; i < 4; i++) {
+      const tip = new Mesh(new SphereGeometry(H * 44e-4, 6, 4), nailMat);
+      tip.scale.set(1.15, 0.42, 0.7);
+      tip.position.set(spreads[i] * H * 1.08, (H * 0.012 - H * lengths[i] * 0.5) * 1.08, H * 0.04);
+      hand.add(tip);
+    }
+    hand.userData.palm = new Vector3(0, -H * 0.02, H * 0.046);
     return hand;
   }
   function ballTexture() {
@@ -31269,8 +31567,10 @@ void main() {
     const front = Math.max(0, z / headR);
     const back = Math.max(0, -z / headR);
     const side = Math.abs(x / headR);
-    const wave = Math.sin(x * 28 + z * 11) * headR * 0.012 + Math.sin(x * 9 - z * 17) * headR * 8e-3;
-    return headR * (crop ? 0.28 : 0.2) + front * headR * 0.22 - back * headR * 0.42 - side * headR * (fade ? 0.18 : 0.1) + wave;
+    const wave = Math.sin(x * 16 + z * 8) * headR * 0.035 + Math.sin(x * 6 - z * 11) * headR * 0.022;
+    const temple = side > 0.48 ? (side - 0.48) * headR * 0.16 : 0;
+    const widow = front > 0.55 && side < 0.18 ? headR * 0.028 : 0;
+    return headR * (crop ? 0.78 : 0.64) + front * headR * 0.01 - back * headR * 0.42 - side * headR * (fade ? 0.22 : 0.12) + temple + widow + wave;
   }
   function hairScalp(headR, style) {
     const crop = style === "crop" || style === "fade";
@@ -31279,7 +31579,7 @@ void main() {
     geo.computeVertexNormals();
     const pos = geo.attributes.position;
     const nrm = geo.attributes.normal;
-    const lift = headR * (crop ? 0.022 : 0.034);
+    const lift = headR * (crop ? 0.055 : 0.078);
     for (let i = 0; i < pos.count; i++) {
       let x = pos.getX(i);
       let y = pos.getY(i);
@@ -31289,8 +31589,8 @@ void main() {
       const ny = nrm.getY(i);
       const nz = nrm.getZ(i);
       if (y >= lineY) {
-        const bump = Math.abs(Math.sin(x * 22 + z * 13)) * headR * 0.028 + Math.abs(Math.cos(y * 17 + x * 6)) * headR * 0.02;
-        const crown = Math.max(0, y / headR) * headR * (crop ? 0.02 : 0.046);
+        const bump = Math.abs(Math.sin(x * 28 + z * 17)) * headR * 0.042 + Math.abs(Math.cos(y * 19 + x * 9)) * headR * 0.03;
+        const crown = Math.max(0, y / headR) * headR * (crop ? 0.045 : 0.07);
         const len = Math.hypot(x, y, z) || 1;
         const push = lift + bump + crown;
         x += x / len * push;
@@ -31307,6 +31607,23 @@ void main() {
       }
       pos.setXYZ(i, x, y, z);
     }
+    const src = geo.index ? Array.from(geo.index.array) : null;
+    const triCount = src ? src.length / 3 : pos.count / 3;
+    const kept = [];
+    for (let t = 0; t < triCount; t++) {
+      const a = src ? src[t * 3] : t * 3;
+      const b = src ? src[t * 3 + 1] : t * 3 + 1;
+      const c = src ? src[t * 3 + 2] : t * 3 + 2;
+      let above = 0;
+      for (const id of [a, b, c]) {
+        const x = pos.getX(id);
+        const y = pos.getY(id);
+        const z = pos.getZ(id);
+        if (y >= hairLine(headR, style, x, z) - headR * 0.06) above += 1;
+      }
+      if (above >= 2) kept.push(a, b, c);
+    }
+    if (kept.length >= 90) geo.setIndex(kept);
     geo.computeVertexNormals();
     return geo;
   }
@@ -31330,59 +31647,24 @@ void main() {
       depthWrite: true
     });
     const root = new Group();
-    root.position.set(0, H * 0.352, 0);
-    root.scale.set(0.92, 0.92, 0.92);
+    root.position.set(0, H * 0.322, 0);
+    root.scale.set(1.02, 1.04, 1.02);
     const scalpMat = mat.clone();
     scalpMat.map = mat.map;
-    scalpMat.transparent = true;
-    scalpMat.alphaTest = 0.04;
-    const cropStyle = look.style === "crop" || look.style === "fade" || bald;
-    scalpMat.onBeforeCompile = (shader) => {
-      shader.uniforms.uHeadR = { value: headR };
-      shader.uniforms.uCrop = { value: cropStyle ? 1 : 0 };
-      shader.uniforms.uFade = { value: look.style === "fade" ? 1 : 0 };
-      shader.uniforms.uBald = { value: bald ? 1 : 0 };
-      shader.vertexShader = `varying vec3 vHairP;
-${shader.vertexShader}`.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\nvHairP = position;"
-      );
-      shader.fragmentShader = `varying vec3 vHairP;
-uniform float uHeadR;
-uniform float uCrop;
-uniform float uFade;
-uniform float uBald;
-${shader.fragmentShader}`.replace(
-        "#include <clipping_planes_fragment>",
-        `#include <clipping_planes_fragment>
-      float front = max(0.0, vHairP.z / max(0.001, uHeadR));
-      float back = max(0.0, -vHairP.z / max(0.001, uHeadR));
-      float side = abs(vHairP.x / max(0.001, uHeadR));
-      float wave = sin(vHairP.x * 26.0 + vHairP.z * 13.0) * uHeadR * 0.012;
-      float line = uHeadR * (uBald > 0.5 ? 0.42 : uCrop > 0.5 ? 0.28 : 0.2) + front * uHeadR * 0.22 - back * uHeadR * 0.42 - side * uHeadR * (uFade > 0.5 ? 0.18 : 0.1) + wave;
-      float edge = smoothstep(line - uHeadR * 0.1, line + uHeadR * 0.015, vHairP.y);
-      if (edge < 0.03) discard;
-      diffuseColor.a *= edge;`
-      );
-    };
-    scalpMat.customProgramCacheKey = () => `scalp-${look.style}`;
+    scalpMat.transparent = false;
+    scalpMat.depthWrite = true;
+    scalpMat.opacity = 1;
+    scalpMat.side = DoubleSide;
+    scalpMat.needsUpdate = true;
     if (bald) {
       hips.add(root);
       return;
     }
+    const crop = look.style === "crop" || look.style === "fade";
     const scalp = new Mesh(hairScalp(headR, look.style), scalpMat);
     scalp.castShadow = false;
     root.add(scalp);
-    const crownCap = new Mesh(
-      new SphereGeometry(headR * 0.94, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.5),
-      new MeshLambertMaterial({ color: 16777215, map: hairTexture(look.color), roughness: 0.9 })
-    );
-    crownCap.scale.set(0.92, 1.22, 1.02);
-    crownCap.position.y = headR * 0.2;
-    crownCap.castShadow = false;
-    root.add(crownCap);
-    const crop = look.style === "crop" || look.style === "fade";
-    const cards = 0;
+    const cards = crop ? 220 : 240;
     let seed = 0;
     for (let i = 0; i < player2.id.length; i++) seed += player2.id.charCodeAt(i) * (i + 3);
     const rand = () => {
@@ -31412,29 +31694,112 @@ ${shader.fragmentShader}`.replace(
       uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
       indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
+    const rows = crop ? 7 : 9;
+    const cols = crop ? 16 : 18;
+    for (let row = 0; row < rows; row++) {
+      const lift = 0.16 + row / Math.max(1, rows - 1) * 0.8;
+      for (let col = 0; col < cols; col++) {
+        const yaw = col / cols * Math.PI * 2 + row % 2 * 0.11 + (rand() - 0.5) * 0.08;
+        const y = Math.sin(lift * Math.PI * 0.5) * headR;
+        const ring = Math.cos(lift * Math.PI * 0.5) * headR;
+        const x = Math.cos(yaw) * ring;
+        const z = Math.sin(yaw) * ring;
+        const lineY = hairLine(headR, look.style, x, z);
+        if (y < lineY + headR * 0.04) continue;
+        const side = Math.abs(x) / headR;
+        const shortSide = look.style === "fade" && side > 0.42;
+        const room = Math.max(headR * 0.035, y - lineY);
+        const len = Math.min(Math.max(room * 1.15, headR * 0.11), headR * (crop ? shortSide ? 0.22 : 0.36 : 0.48) * (0.88 + rand() * 0.22));
+        const wide = headR * (crop ? 0.2 : 0.22) * (0.9 + rand() * 0.16);
+        const normal = new Vector3(x, y * 0.92, z).normalize();
+        const growth = crop ? new Vector3((rand() - 0.5) * 0.45, 0.42, -0.55) : new Vector3((rand() - 0.5) * 0.4, 0.48, -0.5);
+        growth.addScaledVector(normal, -growth.dot(normal));
+        growth.addScaledVector(normal, 0.38);
+        if (growth.lengthSq() < 1e-6) growth.set(0, 0, -1);
+        growth.normalize();
+        const across = new Vector3().crossVectors(growth, normal).normalize();
+        const origin = normal.clone().multiplyScalar(headR * (crop ? 1.14 : 1.18));
+        if (z > headR * 0.28 && y < lineY + headR * 0.08) continue;
+        pushCard(origin, across, growth, normal, wide, len);
+      }
+    }
     for (let i = 0; i < cards; i++) {
       const yaw = rand() * Math.PI * 2;
-      const lift = 0.12 + rand() * 0.82;
+      const lift = 0.42 + rand() * 0.54;
       const y = Math.sin(lift * Math.PI * 0.5) * headR;
       const ring = Math.cos(lift * Math.PI * 0.5) * headR;
       const x = Math.cos(yaw) * ring;
       const z = Math.sin(yaw) * ring;
       const lineY = hairLine(headR, look.style, x, z);
-      if (y < lineY + headR * 0.08) continue;
-      if (z > headR * 0.18 && y < lineY + headR * 0.28) continue;
-      const side = Math.abs(x) / headR;
-      const shortSide = look.style === "fade" && side > 0.42;
-      const room = Math.max(headR * 0.04, y - lineY - headR * 0.01);
-      const len = Math.min(Math.max(room * 0.45, headR * 0.04), headR * (crop ? shortSide ? 0.07 : 0.09 : 0.14) * (0.85 + rand() * 0.2));
-      const wide = headR * (crop ? 0.1 : 0.12) * (0.85 + rand() * 0.2);
+      if (y < lineY) continue;
+      const len = headR * (crop ? 0.24 : 0.32) * (0.85 + rand() * 0.25);
+      const wide = headR * (crop ? 0.16 : 0.18);
       const normal = new Vector3(x, y, z).normalize();
-      const growth = new Vector3(0, -1, -0.15);
+      const growth = crop ? new Vector3((rand() - 0.5) * 0.35, 0.25, -0.7) : new Vector3((rand() - 0.5) * 0.3, 0.28, -0.65);
       growth.addScaledVector(normal, -growth.dot(normal));
-      if (growth.lengthSq() < 1e-6) growth.set(0, 0, -1);
+      growth.addScaledVector(normal, 0.28);
+      if (growth.lengthSq() < 1e-6) growth.set(0, -1, 0);
       growth.normalize();
       const across = new Vector3().crossVectors(growth, normal).normalize();
-      const origin = normal.clone().multiplyScalar(headR * (crop ? 1.02 : 1.035));
-      pushCard(origin, across, growth, normal, wide, len);
+      pushCard(normal.clone().multiplyScalar(headR * 1.15), across, growth, normal, wide, len);
+    }
+    if (!bald) {
+      for (let i = 0; i < 36; i++) {
+        const yaw = -1.15 + i / 35 * 2.3;
+        const x = Math.sin(yaw) * headR * 0.72;
+        const z = Math.cos(yaw) * headR * 0.82;
+        const hang = headR * (0.018 + i * 5 % 7 * 6e-3);
+        const y = hairLine(headR, look.style, x, z) + headR * 0.01;
+        const origin = new Vector3(x, y, z);
+        pushCard(
+          origin,
+          new Vector3(Math.cos(yaw), 0, -Math.sin(yaw)),
+          new Vector3(i % 2 ? 0.1 : -0.08, -0.92, 0.08).normalize(),
+          new Vector3(x, 0.2, z).normalize(),
+          headR * 0.04,
+          hang + headR * 0.04
+        );
+      }
+    }
+    if (!bald) {
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 7; i++) {
+          const y = headR * (0.2 - i * 0.048);
+          const z = headR * (0.42 - i * 0.016);
+          const origin = new Vector3(side * headR * 0.74, y, z);
+          pushCard(
+            origin,
+            new Vector3(0, 0, 1),
+            new Vector3(0, -1, 0.08).normalize(),
+            new Vector3(side, 0.05, 0.2).normalize(),
+            headR * 0.038,
+            headR * (look.style === "fade" ? 0.05 : 0.07)
+          );
+        }
+      }
+    }
+    if (!bald) {
+      for (let i = 0; i < 18; i++) {
+        const yaw = i / 18 * Math.PI * 2;
+        const y = headR * (crop ? 0.46 : 0.32) + Math.sin(i * 1.7) * headR * 0.04;
+        const x = Math.cos(yaw) * headR * 0.9;
+        const z = Math.sin(yaw) * headR * 0.9;
+        if (z > headR * 0.28) continue;
+        pushCard(
+          new Vector3(x * 1.02, y, z * 1.02),
+          new Vector3(-Math.sin(yaw), 0, Math.cos(yaw)),
+          new Vector3(Math.cos(yaw) * 0.2, 0.08, Math.sin(yaw) * 0.2).normalize(),
+          new Vector3(x, y, z).normalize(),
+          headR * 0.04,
+          headR * (crop ? 0.06 : 0.1)
+        );
+      }
+    }
+    if (!bald) {
+      for (const side of [-1, 1]) {
+        const origin = new Vector3(side * headR * 0.78, headR * 0.02, headR * 0.18);
+        pushCard(origin, new Vector3(0, 0, 1), new Vector3(0, -1, 0), new Vector3(side, 0, 0), headR * 0.06, headR * (crop ? 0.1 : 0.14));
+      }
     }
     if (look.style === "beard") {
       for (let i = 0; i < 10; i++) {
@@ -31460,9 +31825,9 @@ ${shader.fragmentShader}`.replace(
         roughness: 0.92,
         metalness: 0
       });
-      const back = new Mesh(new SphereGeometry(headR * 0.62, 10, 8), massMat);
-      back.scale.set(0.88, 0.52, 0.28);
-      back.position.set(0, -headR * 0.02, -headR * 0.62);
+      const back = new Mesh(new SphereGeometry(headR * 0.5, 10, 8), massMat);
+      back.scale.set(0.82, 0.42, 0.22);
+      back.position.set(0, -headR * 0.04, -headR * 0.7);
       back.castShadow = false;
       root.add(back);
     }
@@ -31470,7 +31835,7 @@ ${shader.fragmentShader}`.replace(
   }
   function sculptJersey(H) {
     const height = H * 0.25;
-    const geo = new CylinderGeometry(1, 1, height, 28, 14, false);
+    const geo = new CylinderGeometry(1, 1, height, 32, 16, false);
     const pos = geo.attributes.position;
     const half = height * 0.5;
     for (let i = 0; i < pos.count; i++) {
@@ -31479,20 +31844,20 @@ ${shader.fragmentShader}`.replace(
       let rx;
       let rz;
       if (t < 0.18) {
-        rx = H * 0.07;
-        rz = H * 0.05;
+        rx = H * 0.066;
+        rz = H * 0.048;
       } else if (t < 0.48) {
         const u = (t - 0.18) / 0.3;
-        rx = H * (0.07 + u * 0.018);
-        rz = H * (0.05 + u * 0.012);
+        rx = H * (0.066 + u * 0.016);
+        rz = H * (0.048 + u * 0.012);
       } else if (t < 0.78) {
         const u = (t - 0.48) / 0.3;
-        rx = H * (0.088 + u * 0.022);
-        rz = H * (0.062 + u * 0.01);
+        rx = H * (0.082 + u * 0.02);
+        rz = H * (0.06 + u * 0.01);
       } else {
         const u = (t - 0.78) / 0.22;
-        rx = H * (0.11 - u * 0.016);
-        rz = H * (0.072 - u * 0.01);
+        rx = H * (0.09 - u * 0.024);
+        rz = H * (0.064 - u * 0.014);
       }
       const x = pos.getX(i);
       const z = pos.getZ(i);
@@ -31501,16 +31866,19 @@ ${shader.fragmentShader}`.replace(
         continue;
       }
       const ang = Math.atan2(x, z);
-      const chest = t > 0.4 && t < 0.8 && Math.cos(ang) > 0.05 ? 1.06 : 1;
+      const side = Math.abs(Math.sin(ang));
+      const chest = t > 0.4 && t < 0.8 && Math.cos(ang) > 0.05 ? 1.05 : 1;
       const back = Math.cos(ang) < -0.2 ? 0.96 : 1;
-      const neckDip = t > 0.86 && Math.cos(ang) > 0.35 ? (t - 0.86) * H * 0.18 * Math.cos(ang) : 0;
-      pos.setXYZ(i, Math.sin(ang) * rx, y - neckDip, Math.cos(ang) * rz * chest * back);
+      const armhole = t > 0.62 && side > 0.55 ? (t - 0.62) * side * H * 0.22 : 0;
+      const neckDip = t > 0.78 && Math.cos(ang) > 0.2 ? (t - 0.78) * H * 0.32 * Math.cos(ang) : 0;
+      const fold = Math.sin(ang * 3 + t * 8) * H * 3e-3;
+      pos.setXYZ(i, Math.sin(ang) * (rx - armhole) + fold, y - neckDip, Math.cos(ang) * rz * chest * back);
     }
     geo.computeVertexNormals();
     return geo;
   }
   function limb(radius, length, material) {
-    const geo = new CylinderGeometry(radius * 0.8, radius, length, 10, 5, false);
+    const geo = new CylinderGeometry(radius * 0.78, radius, length, 16, 10, false);
     const pos = geo.attributes.position;
     const half = length * 0.5;
     for (let i = 0; i < pos.count; i++) {
@@ -31518,15 +31886,16 @@ ${shader.fragmentShader}`.replace(
       let y = pos.getY(i);
       let z = pos.getZ(i);
       const t = MathUtils.clamp((y + half) / Math.max(1e-3, length), 0, 1);
-      const belly = 1 + Math.sin(t * Math.PI) * 0.12;
+      const belly = 1 + Math.sin(t * Math.PI) * 0.16;
+      const muscle = 1 + Math.sin(t * Math.PI) * Math.max(0, z) * 0.08;
       x *= belly;
-      z *= belly * 0.88;
+      z *= belly * 0.9 * muscle;
       const end = Math.min(t, 1 - t);
-      if (end < 0.16) {
-        const round = 1 - (0.16 - end) / 0.16;
+      if (end < 0.18) {
+        const round = 1 - (0.18 - end) / 0.18;
         const cap = Math.sqrt(Math.max(0, 1 - (1 - round) * (1 - round)));
-        x *= 0.78 + cap * 0.22;
-        z *= 0.78 + cap * 0.22;
+        x *= 0.74 + cap * 0.26;
+        z *= 0.74 + cap * 0.26;
       }
       pos.setXYZ(i, x, y, z);
     }
@@ -31539,17 +31908,90 @@ ${shader.fragmentShader}`.replace(
   function sculptShoe(H, upper, sole, accent) {
     const shoe = new Group();
     shoe.add(mergedMesh([
-      placePart(new SphereGeometry(H * 0.026, 8, 6), 0, H * 4e-3, H * 0.03, 0.95, 0.55, 1.95),
-      placePart(new SphereGeometry(H * 0.02, 8, 6), 0, -H * 2e-3, H * 0.062, 1.05, 0.48, 1.15)
+      // Toe box, vamp, and heel. A blob under the sock reads as a slipper.
+      placePart(new SphereGeometry(H * 0.026, 12, 8), 0, H * 8e-3, H * 0.03, 0.98, 0.58, 1.7),
+      placePart(new SphereGeometry(H * 0.02, 10, 8), 0, H * 2e-3, H * 0.062, 1.08, 0.42, 0.95),
+      placePart(new CylinderGeometry(H * 0.02, H * 0.023, H * 0.034, 12), 0, H * 0.02, -H * 6e-3, 1.02, 1, 0.88),
+      placePart(new SphereGeometry(H * 0.016, 8, 6), 0, H * 0.016, -H * 0.02, 1.05, 0.7, 0.7)
     ], upper));
     shoe.add(mergedMesh([
-      placePart(new SphereGeometry(H * 0.02, 8, 6), 0, H * 4e-3, -H * 0.02, 1.02, 0.72, 0.7)
+      placePart(new BoxGeometry(H * 0.03, H * 5e-3, H * 0.028), 0, H * 0.024, H * 0.018, 1, 1, 1),
+      placePart(new BoxGeometry(H * 8e-3, H * 0.012, H * 0.02), H * 0.016, H * 0.012, H * 0.01, 1, 1, 1)
     ], accent));
     const soleMesh = mergedMesh([
-      placePart(new CylinderGeometry(H * 0.024, H * 0.026, H * 0.012, 8), 0, -H * 0.016, H * 0.028, 1.05, 1, 2.35)
+      placePart(new CylinderGeometry(H * 0.024, H * 0.026, H * 0.012, 12), 0, -H * 0.012, H * 0.028, 1.1, 1, 2.15),
+      placePart(new BoxGeometry(H * 0.044, H * 8e-3, H * 0.078), 0, -H * 0.02, H * 0.026, 1, 1, 1),
+      placePart(new BoxGeometry(H * 0.04, H * 0.01, H * 0.02), 0, -H * 0.016, -H * 0.012, 1, 1, 1)
     ], sole);
     shoe.add(soleMesh);
     return shoe;
+  }
+  function sculptNose(headR, material) {
+    return mergedMesh([
+      placePart(new CylinderGeometry(headR * 0.03, headR * 0.05, headR * 0.28, 10), 0, headR * 0.04, headR * 0.03, 0.72, 1, 0.58, 0.16, 0, 0),
+      placePart(new SphereGeometry(headR * 0.05, 12, 8), 0, -headR * 0.12, headR * 0.085, 0.95, 0.66, 0.82),
+      placePart(new SphereGeometry(headR * 0.026, 8, 6), -headR * 0.04, -headR * 0.145, headR * 0.05, 1.05, 0.64, 0.72),
+      placePart(new SphereGeometry(headR * 0.026, 8, 6), headR * 0.04, -headR * 0.145, headR * 0.05, 1.05, 0.64, 0.72)
+    ], material);
+  }
+  function addEyesAndMouth(face, headR, skinMat, irisHex, lipHex, hairHex) {
+    const white = new MeshStandardMaterial({ color: 14209222, roughness: 0.28, metalness: 0 });
+    const irisMat = new MeshStandardMaterial({ color: irisHex, roughness: 0.18, metalness: 0.02 });
+    const pupilMat = new MeshBasicMaterial({ color: 591622 });
+    const glintMat = new MeshBasicMaterial({ color: 16250094 });
+    const lipColor = new Color(lipHex).offsetHSL(0, 0.1, -0.04);
+    const lipMat = new MeshStandardMaterial({ color: lipColor, roughness: 0.36, metalness: 0 });
+    const lineMat = new MeshLambertMaterial({ color: 3808280 });
+    const socketMat = new MeshLambertMaterial({ color: new Color(lipHex).offsetHSL(0, -0.04, -0.16) });
+    const lashMat = new MeshLambertMaterial({ color: 1708558 });
+    for (const side of [-1, 1]) {
+      const eye = new Group();
+      eye.position.set(side * headR * 0.24, headR * 0.05, headR * 0.99);
+      eye.rotation.y = side * -0.06;
+      const socket = new Mesh(new SphereGeometry(headR * 0.07, 12, 8), socketMat);
+      socket.scale.set(1.2, 0.62, 0.28);
+      socket.position.z = -headR * 0.016;
+      const ball = new Mesh(new SphereGeometry(headR * 0.05, 18, 14), white);
+      ball.scale.set(1.22, 0.78, 0.52);
+      const iris = new Mesh(new SphereGeometry(headR * 0.03, 14, 10), irisMat);
+      iris.position.z = headR * 0.03;
+      iris.scale.set(1.02, 1.04, 0.42);
+      const pupil = new Mesh(new SphereGeometry(headR * 0.017, 10, 8), pupilMat);
+      pupil.position.z = headR * 0.04;
+      const glint = new Mesh(new SphereGeometry(headR * 4e-3, 6, 4), glintMat);
+      glint.position.set(-headR * 6e-3, headR * 6e-3, headR * 0.03);
+      const lid = new Mesh(new SphereGeometry(headR * 0.05, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), skinMat);
+      lid.scale.set(1.18, 0.42, 0.4);
+      lid.rotation.x = -0.55;
+      lid.position.set(0, headR * 0.016, headR * 2e-3);
+      const crease = new Mesh(new SphereGeometry(headR * 0.04, 8, 6), socketMat);
+      crease.scale.set(1.3, 0.1, 0.16);
+      crease.position.set(0, headR * 0.03, headR * 8e-3);
+      const lowerLid = new Mesh(new SphereGeometry(headR * 0.04, 10, 8, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.3), skinMat);
+      lowerLid.scale.set(1.12, 0.34, 0.4);
+      lowerLid.position.set(0, -headR * 0.012, headR * 6e-3);
+      const lash = new Mesh(new SphereGeometry(headR * 0.038, 8, 6), lashMat);
+      lash.scale.set(1.28, 0.06, 0.1);
+      lash.position.set(0, headR * 0.016, headR * 0.018);
+      eye.add(socket, ball, iris, pupil, glint, lid, lowerLid, crease, lash);
+      face.add(eye);
+      const browMat = new MeshLambertMaterial({ color: new Color(hairHex || 1708556).offsetHSL(0, -0.02, -0.06) });
+      const brow = new Mesh(new SphereGeometry(headR * 0.052, 10, 6), browMat);
+      brow.scale.set(1.85, 0.18, 0.24);
+      brow.position.set(side * headR * 0.24, headR * 0.128, headR * 0.86);
+      brow.rotation.z = side * -0.12;
+      face.add(brow);
+    }
+    const upper = new Mesh(new SphereGeometry(headR * 0.13, 16, 10), lipMat);
+    upper.scale.set(1.85, 0.58, 0.48);
+    upper.position.set(0, -headR * 0.312, headR * 1.02);
+    const lower2 = new Mesh(new SphereGeometry(headR * 0.12, 16, 10), lipMat);
+    lower2.scale.set(1.78, 0.62, 0.46);
+    lower2.position.set(0, -headR * 0.378, headR * 1);
+    const mouth = new Mesh(new SphereGeometry(headR * 0.1, 12, 6), lineMat);
+    mouth.scale.set(1.85, 0.28, 0.18);
+    mouth.position.set(0, -headR * 0.346, headR * 1.06);
+    face.add(upper, lower2, mouth);
   }
   function sculptHead(radius) {
     const geo = new SphereGeometry(radius, 48, 36);
@@ -31561,38 +32003,57 @@ ${shader.fragmentShader}`.replace(
       const ny = y / radius;
       const nx = x / radius;
       x *= 0.86;
-      z *= 0.98;
+      z *= 0.94;
       y *= 1.16;
       if (ny > 0.42) {
         const crown = Math.min(1, (ny - 0.42) / 0.58);
         x *= 1 - crown * 0.04;
+        y -= crown * radius * 0.04;
         z *= 1 - crown * 0.03;
       }
-      if (ny < 0.08) {
-        const jaw = Math.min(1, (0.08 - ny) / 0.7);
-        x *= 1 - jaw * 0.1;
-        if (z > 0) z += jaw * radius * 0.03;
+      if (ny > 0.16 && ny < 0.4 && Math.abs(nx) < 0.72) {
+        z += radius * 0.09 * (1 - Math.abs(nx) / 0.72);
       }
-      if (ny < -0.62) {
-        const chin = Math.min(1, (-ny - 0.62) / 0.4);
-        x *= 1 - chin * 0.16;
-        y += chin * radius * 0.06;
-        if (z > 0) z += chin * radius * 0.02;
+      if (ny < 0.02 && ny > -0.28 && Math.abs(nx) > 0.28) {
+        const cheek = (1 - Math.abs(Math.abs(nx) - 0.48) / 0.28) * (1 - Math.abs(ny + 0.1) / 0.22);
+        if (cheek > 0 && z > 0) z += cheek * radius * 0.06;
       }
-      if (z < 0) z *= 0.92;
-      if (z > 0 && ny > -0.28 && ny < 0.48 && Math.abs(nx) < 0.72) {
-        z = z * 0.9 + radius * 0.1;
+      if (ny < 0.02) {
+        const jaw = Math.min(1, (0.02 - ny) / 0.62);
+        x *= 1 - jaw * 0.2;
+        if (z > 0) z += jaw * radius * 0.06;
       }
-      if (z > 0 && ny > 0.1 && ny < 0.34 && Math.abs(nx) < 0.58) z += radius * 0.04;
-      if (z > 0 && ny > -0.02 && ny < 0.16 && Math.abs(nx) > 0.12 && Math.abs(nx) < 0.46) z -= radius * 0.05;
-      if (z > 0 && Math.abs(nx) > 0.2 && Math.abs(nx) < 0.58 && ny > -0.24 && ny < 0.06) z += radius * 0.035;
-      if (z > 0 && Math.abs(nx) < 0.11 && ny > -0.2 && ny < 0.18) {
-        const bridge = 1 - Math.abs(nx) / 0.11;
-        const along = 1 - Math.abs(ny - 0) / 0.22;
-        z += Math.max(0, bridge * along) * radius * 0.15;
+      if (ny < -0.08 && ny > -0.34 && Math.abs(nx) > 0.34 && z > 0) {
+        z -= radius * 0.035;
       }
-      if (z > 0 && Math.abs(nx) < 0.08 && ny > -0.28 && ny < -0.08) z += radius * 0.06;
-      if (z > 0 && Math.abs(nx) < 0.18 && ny > -0.4 && ny < -0.24) z += radius * 0.03;
+      if (ny < -0.42) {
+        const chin = Math.min(1, (-ny - 0.42) / 0.58);
+        x *= 1 - chin * 0.08;
+        y += chin * radius * 0.03;
+        if (z > 0) z += chin * radius * 0.05;
+      }
+      if (z < 0) z *= 0.9;
+      if (z > 0 && ny > -0.32 && ny < 0.46 && Math.abs(nx) < 0.7) {
+        z = z * 0.96 + radius * 0.03;
+      }
+      if (z > 0 && ny > 0.08 && ny < 0.32 && Math.abs(nx) < 0.56) z += radius * 0.04;
+      if (z > 0 && ny > -0.04 && ny < 0.16 && Math.abs(nx) > 0.08 && Math.abs(nx) < 0.46) z -= radius * 0.16;
+      if (z > 0 && Math.abs(nx) > 0.18 && Math.abs(nx) < 0.56 && ny > -0.26 && ny < 0.04) z += radius * 0.06;
+      if (z > 0 && Math.abs(nx) < 0.14 && ny > -0.28 && ny < 0.22) {
+        const bridge = 1 - Math.abs(nx) / 0.14;
+        const along = 1 - Math.abs(ny - 0) / 0.28;
+        z += Math.max(0, bridge * along) * radius * 0.16;
+      }
+      if (z > 0 && Math.abs(nx) < 0.1 && ny > -0.36 && ny < -0.06) z += radius * 0.08;
+      if (z > 0 && Math.abs(nx) > 0.06 && Math.abs(nx) < 0.18 && ny > -0.36 && ny < -0.18) z += radius * 0.05;
+      if (z > 0 && Math.abs(nx) < 0.18 && ny > -0.44 && ny < -0.26) z += radius * 0.04;
+      if (z > 0 && Math.abs(nx) < 0.22 && ny > -0.54 && ny < -0.4) z += radius * 0.025;
+      for (const side of [-1, 1]) {
+        const dx = (x - side * radius * 0.26) / (radius * 0.15);
+        const dy = (y - radius * 0.05) / (radius * 0.09);
+        const d = dx * dx + dy * dy;
+        if (d < 1 && z > 0) z -= (1 - d) * radius * 0.1;
+      }
       pos.setXYZ(i, x, y, z);
     }
     geo.computeVertexNormals();
@@ -31602,24 +32063,38 @@ ${shader.fragmentShader}`.replace(
     const group = new Group();
     const H = player2.height * 3.28084;
     const skinTone = skinFor(player2);
-    const skin = new MeshStandardMaterial({
+    const bump = skinBumpTexture();
+    const skin = new MeshPhysicalMaterial({
       color: 16777215,
       map: skinTexture(skinTone),
-      roughness: 0.58,
-      metalness: 0
+      bumpMap: bump,
+      bumpScale: 0.03,
+      roughness: 0.56,
+      metalness: 0,
+      sheen: 0.22,
+      sheenRoughness: 0.62,
+      sheenColor: new Color(skinTone).offsetHSL(0.02, 0.15, 0.08)
     });
     const faceMap = faceTexture(skinTone, (HAIR_LOOK[player2.id] || {}).color || player2.hair || 1840142, faceTune(player2.id).iris, (HAIR_LOOK[player2.id] || {}).style || "short");
-    const faceSkin = new MeshStandardMaterial({
+    const faceSkin = new MeshPhysicalMaterial({
       color: 16777215,
       map: skinTexture(skinTone),
-      roughness: 0.62,
-      metalness: 0
+      bumpMap: bump,
+      bumpScale: 0.05,
+      roughness: 0.54,
+      metalness: 0,
+      sheen: 0.24,
+      sheenRoughness: 0.58,
+      sheenColor: new Color(skinTone).offsetHSL(0.02, 0.18, 0.1)
     });
     const baldHead = ((HAIR_LOOK[player2.id] || {}).style || "short") === "bald";
     faceSkin.onBeforeCompile = (shader) => {
       shader.uniforms.uFace = { value: faceMap };
-      shader.uniforms.uHeadR = { value: H * 0.054 };
+      shader.uniforms.uHeadR = { value: H * 0.051 };
       shader.uniforms.uBald = { value: baldHead ? 1 : 0 };
+      shader.uniforms.uHairOn = { value: baldHead ? 0 : 1 };
+      shader.uniforms.uHairColor = { value: new Color((HAIR_LOOK[player2.id] || {}).color || player2.hair || 1840142) };
+      shader.uniforms.uCropHair = { value: ["crop", "fade"].includes((HAIR_LOOK[player2.id] || {}).style) ? 1 : 0 };
       shader.vertexShader = `varying vec3 vFaceP;
 ${shader.vertexShader}`.replace(
         "#include <begin_vertex>",
@@ -31629,27 +32104,43 @@ ${shader.vertexShader}`.replace(
 uniform sampler2D uFace;
 uniform float uHeadR;
 uniform float uBald;
+uniform float uHairOn;
+uniform vec3 uHairColor;
+uniform float uCropHair;
 ${shader.fragmentShader}`.replace(
         "#include <map_fragment>",
         `#include <map_fragment>
-      float front = smoothstep(-uHeadR * 0.02, uHeadR * 0.16, vFaceP.z);
-      float cheek = 1.0 - smoothstep(uHeadR * 0.62, uHeadR * 0.9, abs(vFaceP.x));
+      float front = smoothstep(-uHeadR * 0.04, uHeadR * 0.1, vFaceP.z);
+      float cheek = 1.0 - smoothstep(uHeadR * 0.78, uHeadR * 1.08, abs(vFaceP.x));
       float faceW = front * cheek;
       if (faceW > 0.02) {
-        vec2 fuv = vec2(0.5 + vFaceP.x / (uHeadR * 2.05), 0.5 + vFaceP.y / (uHeadR * 1.72));
+        vec2 fuv = vec2(0.5 + vFaceP.x / (uHeadR * 1.78), 0.5 + vFaceP.y / (uHeadR * 1.9));
         vec4 face = texture2D(uFace, fuv);
-        diffuseColor.rgb = mix(diffuseColor.rgb, face.rgb, min(1.0, faceW * 1.2));
+        diffuseColor.rgb = mix(diffuseColor.rgb, face.rgb, min(1.0, faceW * 1.7));
       }
       if (uBald > 0.5 && vFaceP.y > uHeadR * 0.18) {
-        float stubble = 0.82 + 0.08 * sin(vFaceP.x * 90.0) * sin(vFaceP.z * 70.0);
-        diffuseColor.rgb *= mix(1.0, stubble, smoothstep(uHeadR * 0.18, uHeadR * 0.55, vFaceP.y));
+        float stubble = 0.74 + 0.14 * sin(vFaceP.x * 110.0) * sin(vFaceP.z * 86.0);
+        diffuseColor.rgb *= mix(1.0, stubble, smoothstep(uHeadR * 0.12, uHeadR * 0.48, vFaceP.y));
+      }
+      if (uHairOn > 0.5) {
+        float hairFront = max(0.0, vFaceP.z / max(0.001, uHeadR));
+        float hairBack = max(0.0, -vFaceP.z / max(0.001, uHeadR));
+        float hairSide = abs(vFaceP.x / max(0.001, uHeadR));
+        float temple = max(0.0, hairSide - 0.48) * uHeadR * 0.22;
+        float line = uHeadR * (uCropHair > 0.5 ? 0.82 : 0.66) + hairFront * uHeadR * 0.02 - hairBack * uHeadR * 0.42 - hairSide * uHeadR * 0.14 + temple;
+        float hairW = smoothstep(line, line + uHeadR * 0.08, vFaceP.y);
+        float strand = 0.7 + 0.3 * sin(vFaceP.x * 64.0 + vFaceP.y * 18.0) * sin(vFaceP.z * 36.0);
+        // A light scalp shadow under the locks. A solid painted cap reads as a helmet.
+        diffuseColor.rgb = mix(diffuseColor.rgb, uHairColor * strand, hairW * (uCropHair > 0.5 ? 0.28 : 0.2));
       }`
       );
     };
-    faceSkin.customProgramCacheKey = () => baldHead ? "face-project-bald" : "face-project";
-    const jerseyMat = new MeshLambertMaterial({ color: team.colors.primary, roughness: 0.62 });
-    const shortsMat = new MeshLambertMaterial({ color: team.colors.secondary, roughness: 0.7 });
-    const trimMat = new MeshLambertMaterial({ color: team.colors.accent, roughness: 0.4 });
+    faceSkin.customProgramCacheKey = () => baldHead ? "face-project-bald" : "face-project-hair";
+    const cloth = clothTexture(team.colors.primary);
+    const shortCloth = clothTexture(team.colors.secondary);
+    const jerseyMat = new MeshStandardMaterial({ color: 16777215, map: cloth, roughness: 0.78, metalness: 0 });
+    const shortsMat = new MeshStandardMaterial({ color: 16777215, map: shortCloth, roughness: 0.82, metalness: 0 });
+    const trimMat = new MeshStandardMaterial({ color: team.colors.accent, roughness: 0.55, metalness: 0 });
     const shoes = SHOE_LOOK[player2.id] || { upper: 16052714, sole: 1710618, accent: team.colors.primary };
     const shoeMat = new MeshLambertMaterial({ color: shoes.upper, roughness: 0.38 });
     const soleMat = new MeshLambertMaterial({ color: shoes.sole, roughness: 0.55 });
@@ -31661,20 +32152,28 @@ ${shader.fragmentShader}`.replace(
     const hips = new Group();
     hips.position.y = hipY;
     group.add(hips);
-    const seat = new Mesh(new CylinderGeometry(H * 0.078, H * 0.086, H * 0.11, 18, 4), shortsMat);
-    seat.position.y = -H * 0.03;
-    seat.scale.set(1.12, 1, 0.86);
+    const seat = new Mesh(new CylinderGeometry(H * 0.052, H * 0.058, H * 0.055, 18, 2), shortsMat);
+    seat.position.y = -H * 8e-3;
+    seat.scale.set(1.04, 1, 0.78);
     seat.castShadow = true;
     hips.add(seat);
-    const waist = new Mesh(new CylinderGeometry(H * 0.078, H * 0.08, H * 0.018, 16), trimMat);
-    waist.scale.set(1.08, 1, 0.82);
-    waist.position.y = H * 0.024;
+    const gusset = new Mesh(new BoxGeometry(H * 0.028, H * 0.036, H * 0.04), shortsMat);
+    gusset.position.set(0, -H * 0.028, H * 4e-3);
+    gusset.castShadow = true;
+    hips.add(gusset);
+    const cord = new Mesh(new TorusGeometry(H * 0.01, H * 28e-4, 6, 10), trimMat);
+    cord.rotation.x = Math.PI / 2;
+    cord.position.set(0, H * 0.022, H * 0.046);
+    hips.add(cord);
+    const waist = new Mesh(new CylinderGeometry(H * 0.062, H * 0.064, H * 0.014, 16), trimMat);
+    waist.scale.set(1.02, 1, 0.8);
+    waist.position.y = H * 0.02;
     hips.add(waist);
     const jerseyMap = playerJerseyTexture(team, player2);
     const jerseyMatMapped = new MeshStandardMaterial({
       map: jerseyMap,
       color: 16777215,
-      roughness: 0.78,
+      roughness: 0.8,
       metalness: 0
     });
     const jersey = new Mesh(sculptJersey(H), jerseyMatMapped);
@@ -31682,36 +32181,47 @@ ${shader.fragmentShader}`.replace(
     jersey.castShadow = true;
     jersey.receiveShadow = true;
     hips.add(jersey);
-    const yoke = new Mesh(new SphereGeometry(H * 0.046, 12, 8), jerseyMat);
-    yoke.scale.set(2.15, 0.42, 0.78);
-    yoke.position.y = H * 0.2;
+    for (const side of [-1, 1]) {
+      const strap = new Mesh(new BoxGeometry(H * 0.062, H * 0.014, H * 0.02), jerseyMat);
+      strap.position.set(side * H * 0.058, H * 0.214, H * 0.01);
+      strap.rotation.z = side * -0.42;
+      strap.castShadow = true;
+      hips.add(strap);
+    }
+    const yoke = new Mesh(new SphereGeometry(H * 0.042, 12, 8), jerseyMat);
+    yoke.scale.set(1.62, 0.32, 0.68);
+    yoke.position.y = H * 0.198;
     yoke.castShadow = true;
     hips.add(yoke);
-    const hem = new Mesh(new CylinderGeometry(H * 0.078, H * 0.08, H * 0.012, 16), trimMat);
+    const collar = new Mesh(new TorusGeometry(H * 0.03, H * 45e-4, 8, 18), trimMat);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = H * 0.228;
+    hips.add(collar);
+    const hem = new Mesh(new CylinderGeometry(H * 0.076, H * 0.078, H * 0.01, 16), jerseyMat);
     hem.scale.set(1.02, 1, 0.8);
     hem.position.y = H * 0.038;
     hips.add(hem);
-    const neck = new Mesh(new CylinderGeometry(H * 0.028, H * 0.04, H * 0.062, 16), skin);
-    neck.position.y = H * 0.248;
+    const neck = new Mesh(new CylinderGeometry(H * 0.022, H * 0.028, H * 0.058, 16), skin);
+    neck.position.y = H * 0.262;
     neck.castShadow = true;
     hips.add(neck);
     const traps = new Mesh(new SphereGeometry(H * 0.046, 12, 8), skin);
-    traps.scale.set(1.85, 0.36, 0.8);
-    traps.position.y = H * 0.228;
+    traps.scale.set(1.7, 0.34, 0.8);
+    traps.position.y = H * 0.222;
     traps.castShadow = false;
     traps.visible = true;
     hips.add(traps);
-    const jaw = new Mesh(new SphereGeometry(H * 0.03, 10, 8), skin);
-    jaw.scale.set(1.05, 0.55, 0.9);
-    jaw.position.y = H * 0.292;
+    const jaw = new Mesh(new SphereGeometry(H * 0.03, 12, 8), skin);
+    jaw.scale.set(1.05, 0.62, 0.88);
+    jaw.position.set(0, H * 0.286, H * 0.01);
     jaw.castShadow = false;
     jaw.visible = false;
     hips.add(jaw);
-    const headR = H * 0.054;
+    const headR = H * 0.051;
     const tune = faceTune(player2.id);
     const head = new Mesh(sculptHead(headR), faceSkin);
-    head.position.y = H * 0.352;
-    head.scale.set(0.92, 0.92, 0.92);
+    head.position.y = H * 0.322;
+    head.scale.set(0.96, 0.98, 0.96);
     head.castShadow = true;
     head.userData.face = true;
     hips.add(head);
@@ -31720,29 +32230,35 @@ ${shader.fragmentShader}`.replace(
     face.scale.copy(head.scale);
     face.userData.skip = true;
     hips.add(face);
-    const eyeWhite = new MeshLambertMaterial({ color: 15986664, roughness: 0.28 });
-    const irisMat = new MeshLambertMaterial({ color: tune.iris, roughness: 0.24 });
-    const eyeMat = new MeshLambertMaterial({ color: 788743, roughness: 0.2 });
-    const lidMat = new MeshLambertMaterial({ color: skinFor(player2), roughness: 0.58 });
-    const browMat = new MeshLambertMaterial({ color: (HAIR_LOOK[player2.id] || {}).color || player2.hair || 1840142, roughness: 0.82 });
-    const lip = new Color(skinFor(player2)).offsetHSL(0.015, 0.22, -0.12);
-    const mouthMat = new MeshLambertMaterial({ color: lip, roughness: 0.48 });
-    const upperLip = new Mesh(new SphereGeometry(headR * 0.16, 12, 8), mouthMat);
-    upperLip.scale.set(1.7, 0.28, 0.32);
-    upperLip.position.set(0, -headR * 0.34, headR * 0.86);
-    const lowerLip = new Mesh(new SphereGeometry(headR * 0.15, 12, 8), mouthMat);
-    lowerLip.scale.set(1.55, 0.32, 0.3);
-    lowerLip.position.set(0, -headR * 0.42, headR * 0.84);
-    face.add(upperLip, lowerLip);
-    const earL = new Mesh(new SphereGeometry(headR * 0.22, 12, 10), skin);
+    const lip = new Color(skinFor(player2)).lerp(new Color(8010292), 0.55);
+    const earL = new Mesh(new SphereGeometry(headR * 0.15, 14, 10), skin);
     const earR = earL.clone();
-    earL.position.set(-headR * 0.9, -headR * 0.04, -headR * 0.02);
-    earR.position.set(headR * 0.9, -headR * 0.04, -headR * 0.02);
-    earL.scale.set(0.38, 1.05, 0.55);
-    earR.scale.set(0.38, 1.05, 0.55);
-    earL.rotation.z = 0.18;
-    earR.rotation.z = -0.18;
-    face.add(earL, earR);
+    earL.position.set(-headR * 0.8, -headR * 0.02, -headR * 0.02);
+    earR.position.set(headR * 0.8, -headR * 0.02, -headR * 0.02);
+    earL.scale.set(0.34, 1.28, 0.7);
+    earR.scale.set(0.34, 1.28, 0.7);
+    earL.rotation.z = 0.22;
+    earR.rotation.z = -0.22;
+    const earHoleL = new Mesh(new SphereGeometry(headR * 0.07, 8, 6), new MeshLambertMaterial({ color: new Color(skinFor(player2)).offsetHSL(0, 0.02, -0.12) }));
+    const earHoleR = earHoleL.clone();
+    earHoleL.scale.set(0.45, 0.7, 0.35);
+    earHoleR.scale.set(0.45, 0.7, 0.35);
+    earHoleL.position.set(-headR * 0.86, -headR * 0.02, headR * 0.01);
+    earHoleR.position.set(headR * 0.86, -headR * 0.02, headR * 0.01);
+    face.add(earL, earR, earHoleL, earHoleR);
+    const nose = sculptNose(headR, skin);
+    nose.position.set(0, -headR * 0.02, headR * 1.02);
+    nose.scale.set(1.02, 1.08, 1.12);
+    face.add(nose);
+    const nostrilMat = new MeshLambertMaterial({ color: new Color(skinFor(player2)).offsetHSL(0, 0.02, -0.16) });
+    const nostrilL = new Mesh(new SphereGeometry(headR * 0.014, 8, 6), nostrilMat);
+    const nostrilR = nostrilL.clone();
+    nostrilL.position.set(-headR * 0.028, -headR * 0.2, headR * 1.08);
+    nostrilR.position.set(headR * 0.028, -headR * 0.2, headR * 1.08);
+    nostrilL.scale.set(1.1, 0.7, 0.6);
+    nostrilR.scale.set(1.1, 0.7, 0.6);
+    face.add(nostrilL, nostrilR);
+    addEyesAndMouth(face, headR, skin, tune.iris, lip.getHex(), (HAIR_LOOK[player2.id] || {}).color || player2.hair || 1840142);
     addHair(hips, player2, headR, H);
     function makeArm(side) {
       const shoulder = new Group();
@@ -31759,15 +32275,16 @@ ${shader.fragmentShader}`.replace(
       sleeve.visible = false;
       const upper = limb(H * 0.04, H * 0.158, skin);
       upper.position.y = -H * 0.1;
-      const jerseySleeve = limb(H * 0.058, H * 0.15, jerseyMat);
-      jerseySleeve.position.set(side * -H * 0.018, -H * 0.03, 0);
-      const delt = new Mesh(new SphereGeometry(H * 0.05, 12, 8), jerseyMat);
-      delt.scale.set(1.18, 0.96, 1.02);
-      delt.position.set(side * -H * 0.028, H * 0.012, 0);
+      const jerseySleeve = limb(H * 0.04, H * 0.1, jerseyMat);
+      jerseySleeve.position.set(side * -H * 4e-3, -H * 0.02, 0);
+      jerseySleeve.visible = Boolean(wearSleeve);
+      const delt = new Mesh(new SphereGeometry(H * 0.03, 14, 10), jerseyMat);
+      delt.scale.set(1.08, 0.52, 0.78);
+      delt.position.set(side * -H * 0.012, -H * 4e-3, 0);
       delt.castShadow = true;
       const elbow = new Group();
       elbow.position.y = -H * 0.168;
-      const forearm = limb(H * 0.028, H * 0.136, skin);
+      const forearm = limb(H * 0.03, H * 0.136, skin);
       forearm.position.y = -H * 0.08;
       if (wearSleeve) {
         const armSleeve = new Mesh(new CylinderGeometry(H * 0.03, H * 0.026, H * 0.12, 12), gearMat);
@@ -31785,27 +32302,33 @@ ${shader.fragmentShader}`.replace(
       }
       const hand = makeHand(skin, side, H);
       hand.position.y = -H * 0.148;
+      hand.rotation.y = side * 0.15;
+      hand.rotation.x = 0.08;
+      hand.rotation.z = side * 0.04;
       elbow.add(forearm, hand);
       shoulder.add(sleeve, delt, upper, jerseySleeve, elbow);
       shoulder.userData.hand = hand;
-      shoulder.rotation.z = side * 0.08;
+      shoulder.rotation.z = side * 0.03;
       shoulder.rotation.x = -0.04;
       shoulder.userData.elbow = elbow;
       return shoulder;
     }
     function makeLeg(side) {
       const hip = new Group();
-      hip.position.set(side * H * 0.046, -H * 0.01, 0);
+      hip.position.set(side * H * 0.07, -H * 0.01, 0);
       const thighLen = H * 0.248;
-      const shortLeg = new Mesh(new CylinderGeometry(H * 0.052, H * 0.05, H * 0.24, 16), shortsMat);
-      shortLeg.position.set(0, -H * 0.12, 0);
-      shortLeg.scale.set(1.08, 1, 0.96);
+      const shortLeg = new Mesh(new CylinderGeometry(H * 0.058, H * 0.066, H * 0.23, 18), shortsMat);
+      shortLeg.position.set(side * H * 6e-3, -H * 0.112, 0);
+      shortLeg.scale.set(1.14, 1, 1.06);
       shortLeg.castShadow = true;
-      const shortHem = new Mesh(new CylinderGeometry(H * 0.054, H * 0.052, H * 0.018, 16), shortsMat);
-      shortHem.scale.set(1.08, 1, 0.96);
-      shortHem.position.set(0, -H * 0.236, 0);
-      hip.add(shortLeg, shortHem);
-      const thigh = limb(H * 0.05, thighLen, skin);
+      const shortHem = new Mesh(new CylinderGeometry(H * 0.063, H * 0.06, H * 0.01, 18), shortsMat);
+      shortHem.scale.set(1.04, 1, 1);
+      shortHem.position.set(side * H * 4e-3, -H * 0.198, 0);
+      const stripe = new Mesh(new BoxGeometry(H * 0.01, H * 0.186, H * 0.014), trimMat);
+      stripe.position.set(side * H * 0.058, -H * 0.098, H * 6e-3);
+      stripe.castShadow = false;
+      hip.add(shortLeg, shortHem, stripe);
+      const thigh = limb(H * 0.054, thighLen, skin);
       thigh.scale.set(1.04, 1, 1.02);
       thigh.position.y = -thighLen * 0.5;
       const knee = new Group();
@@ -31816,7 +32339,7 @@ ${shader.fragmentShader}`.replace(
       kneeCap.castShadow = false;
       knee.add(kneeCap);
       const shinLen = H * 0.228;
-      const shin = limb(H * 0.034, shinLen * 0.7, skin);
+      const shin = limb(H * 0.037, shinLen * 0.7, skin);
       const calf = new Mesh(new SphereGeometry(H * 0.032, 10, 8), skin);
       calf.position.set(0, -shinLen * 0.26, -H * 0.014);
       calf.scale.set(0.92, 1.4, 0.8);
@@ -31839,8 +32362,10 @@ ${shader.fragmentShader}`.replace(
     hips.add(armL, armR, legL, legR);
     const sideStripeL = new Mesh(new BoxGeometry(H * 0.01, H * 0.15, H * 8e-3), trimMat);
     const sideStripeR = sideStripeL.clone();
-    sideStripeL.position.set(-H * 0.1, -H * 0.04, 0);
-    sideStripeR.position.set(H * 0.1, -H * 0.04, 0);
+    sideStripeL.position.set(-H * 0.112, -H * 0.09, 0);
+    sideStripeR.position.set(H * 0.112, -H * 0.09, 0);
+    sideStripeL.scale.y = 1.15;
+    sideStripeR.scale.y = 1.15;
     hips.add(sideStripeL, sideStripeR);
     const blob = new Mesh(
       new CircleGeometry(H * 0.09, 12),
@@ -31894,7 +32419,7 @@ ${shader.fragmentShader}`.replace(
       var _a;
       if (node.isMesh && ((_a = node.geometry) == null ? void 0 : _a.type) === "PlaneGeometry") node.visible = false;
     });
-    group.position.set(zSign * 4.2, 0, zSign * (BASELINE + 1.2));
+    group.position.set(zSign * 22.2, 0, zSign * (BASELINE + 8.2));
     group.userData.tx = group.position.x;
     group.userData.tz = group.position.z;
     group.userData.homeX = group.position.x;
@@ -31916,24 +32441,26 @@ ${shader.fragmentShader}`.replace(
     const steel = new MeshLambertMaterial({ color: 12042440, metalness: 0.72, roughness: 0.28 });
     const darkSteel = new MeshLambertMaterial({ color: 6121586, metalness: 0.64, roughness: 0.32 });
     const padMat = new MeshLambertMaterial({ color: 1720174, roughness: 0.62 });
-    const glass = new MeshLambertMaterial({
-      color: 16055295,
+    const glass = new MeshPhysicalMaterial({
+      color: 14149618,
       transparent: true,
-      opacity: 0.28,
-      roughness: 0.08,
-      metalness: 0.02,
+      opacity: 0.34,
+      roughness: 0.04,
+      metalness: 0.08,
+      transmission: 0.55,
+      thickness: 0.2,
       depthWrite: false
     });
     const frameMat = new MeshLambertMaterial({ color: 16317439, roughness: 0.28, metalness: 0.08 });
     const squareMat = new MeshBasicMaterial({ color: 16777215 });
-    const rimMat = new MeshLambertMaterial({
-      color: 16734738,
-      emissive: 16726784,
-      emissiveIntensity: 0.28,
-      metalness: 0.62,
-      roughness: 0.22
+    const rimMat = new MeshStandardMaterial({
+      color: 16734736,
+      emissive: 16728584,
+      emissiveIntensity: 0.18,
+      metalness: 0.78,
+      roughness: 0.28
     });
-    const netMat = new MeshLambertMaterial({ color: 16250094, roughness: 0.72 });
+    const netMat = new MeshLambertMaterial({ color: 16249834, roughness: 0.7 });
     const stanchionZ = zSign * (BASELINE + 4.6);
     const boardZ = zSign * (BASELINE - 4);
     const rimZ = zSign * HOOP_Z;
@@ -31983,7 +32510,7 @@ ${shader.fragmentShader}`.replace(
     squareEdge.position.set(0, 9.72, boardZ - zSign * 0.035);
     const bottomPad = new Mesh(new BoxGeometry(6.1, 0.28, 0.28), padMat);
     bottomPad.position.set(0, 8.58, boardZ);
-    const rim = new Mesh(new TorusGeometry(0.75, 0.068, 18, 56), rimMat);
+    const rim = new Mesh(new TorusGeometry(0.75, 0.032, 20, 72), rimMat);
     rim.rotation.x = Math.PI / 2;
     rim.position.set(0, 10, rimZ);
     rim.castShadow = true;
@@ -32010,15 +32537,15 @@ ${shader.fragmentShader}`.replace(
     g.add(base, pole, arm, brace, hanger, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
     const net = new Group();
     net.position.set(0, 0, rimZ);
-    const strands = 18;
+    const strands = 36;
     for (let i = 0; i < strands; i++) {
       const a = i / strands * Math.PI * 2;
       const b = (i + 1) / strands * Math.PI * 2;
       const topR = 0.74;
-      const midR = 0.66;
-      const botR = 0.58;
+      const midR = 0.64;
+      const botR = 0.56;
       const cord = (x1, y1, z1, x2, y2, z2) => {
-        const strand = new Mesh(new CylinderGeometry(0.011, 9e-3, 1, 5), netMat);
+        const strand = new Mesh(new CylinderGeometry(9e-3, 7e-3, 1, 6), netMat);
         const dx = x2 - x1;
         const dy = y2 - y1;
         const dz = z2 - z1;
@@ -32028,13 +32555,13 @@ ${shader.fragmentShader}`.replace(
         strand.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(dx, dy, dz).normalize());
         net.add(strand);
       };
-      cord(Math.cos(a) * topR, 9.94, Math.sin(a) * topR, Math.cos(a + 0.16) * midR, 9.22, Math.sin(a + 0.16) * midR);
-      cord(Math.cos(b) * topR, 9.94, Math.sin(b) * topR, Math.cos(a + 0.16) * midR, 9.22, Math.sin(a + 0.16) * midR);
-      cord(Math.cos(a + 0.16) * midR, 9.22, Math.sin(a + 0.16) * midR, Math.cos(a) * botR, 8.42, Math.sin(a) * botR);
+      cord(Math.cos(a) * topR, 9.94, Math.sin(a) * topR, Math.cos(a + 0.14) * midR, 9.18, Math.sin(a + 0.14) * midR);
+      cord(Math.cos(b) * topR, 9.94, Math.sin(b) * topR, Math.cos(a + 0.14) * midR, 9.18, Math.sin(a + 0.14) * midR);
+      cord(Math.cos(a + 0.14) * midR, 9.18, Math.sin(a + 0.14) * midR, Math.cos(a) * botR, 8.28, Math.sin(a) * botR);
     }
-    const netRing = new Mesh(new TorusGeometry(0.58, 0.012, 6, 24), netMat);
+    const netRing = new Mesh(new TorusGeometry(0.56, 8e-3, 6, 28), netMat);
     netRing.rotation.x = Math.PI / 2;
-    netRing.position.set(0, 8.4, 0);
+    netRing.position.set(0, 8.26, 0);
     net.add(netRing);
     g.add(net);
     g.userData.rim = rim;
@@ -32086,7 +32613,13 @@ ${shader.fragmentShader}`.replace(
     for (const zSign of [1, -1]) {
       const paint = new Mesh(
         new PlaneGeometry(16, 19),
-        new MeshLambertMaterial({ color: zSign > 0 ? 9249842 : 1534056, roughness: 0.58 })
+        new MeshPhysicalMaterial({
+          color: zSign > 0 ? 9315378 : 1534054,
+          roughness: 0.34,
+          metalness: 0.02,
+          clearcoat: 0.4,
+          clearcoatRoughness: 0.22
+        })
       );
       paint.rotation.x = -Math.PI / 2;
       paint.position.set(0, 0.018, zSign * (BASELINE - 9.5));
@@ -32205,14 +32738,287 @@ ${shader.fragmentShader}`.replace(
     if (homeTeam) floorMarks.push(addFloorLogo(scene, teamMark(homeTeam), 0, BASELINE - 9.5, 8.5));
     if (awayTeam) floorMarks.push(addFloorLogo(scene, teamMark(awayTeam), 0, -(BASELINE - 9.5), 8.5, Math.PI));
   }
+  function crowdFaceTexture() {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 128;
+    const g = c.getContext("2d");
+    g.fillStyle = "#f0e2d6";
+    g.fillRect(0, 0, 256, 128);
+    const paintFace = (cx) => {
+      g.fillStyle = "rgba(70, 36, 24, 0.28)";
+      g.beginPath();
+      g.ellipse(cx - 16, 50, 12, 7, 0, 0, Math.PI * 2);
+      g.ellipse(cx + 16, 50, 12, 7, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#f4efe8";
+      g.beginPath();
+      g.ellipse(cx - 16, 52, 7.2, 4.2, 0, 0, Math.PI * 2);
+      g.ellipse(cx + 16, 52, 7.2, 4.2, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#2a1c14";
+      g.beginPath();
+      g.arc(cx - 15, 52, 2.4, 0, Math.PI * 2);
+      g.arc(cx + 17, 52, 2.4, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "rgba(48, 26, 18, 0.7)";
+      g.fillRect(cx - 24, 40, 16, 2.4);
+      g.fillRect(cx + 8, 40, 16, 2.4);
+      g.fillStyle = "rgba(120, 64, 46, 0.34)";
+      g.beginPath();
+      g.ellipse(cx, 68, 5, 9, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "rgba(148, 72, 56, 0.28)";
+      g.beginPath();
+      g.ellipse(cx - 18, 74, 9, 5.5, 0, 0, Math.PI * 2);
+      g.ellipse(cx + 18, 74, 9, 5.5, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "rgba(140, 70, 58, 0.72)";
+      g.beginPath();
+      g.ellipse(cx, 88, 10, 3.6, 0, 0, Math.PI * 2);
+      g.fill();
+    };
+    paintFace(64);
+    paintFace(192);
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    return tex;
+  }
+  function crowdHeadGeometry() {
+    const geo = new SphereGeometry(0.118, 18, 14);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i);
+      let y = pos.getY(i);
+      let z = pos.getZ(i);
+      const ny = y / 0.118;
+      x *= 0.78;
+      z *= 0.9;
+      y *= 1.16;
+      if (ny < -0.02) x *= 1 - Math.min(1, (-ny - 0.02) / 0.72) * 0.26;
+      if (ny > 0.16 && ny < 0.4 && Math.abs(x) < 0.07 && z > 0) z += 0.014;
+      if (z > 0 && ny > -0.22 && ny < 0.18 && Math.abs(x) < 0.035) z += 0.02;
+      if (z > 0 && ny > -0.02 && ny < 0.12 && Math.abs(x) > 0.018 && Math.abs(x) < 0.062) z -= 0.016;
+      if (ny < -0.42) y += 8e-3;
+      if (z < 0) z *= 0.92;
+      pos.setXYZ(i, x, y, z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function crowdHairGeometry() {
+    const geo = new SphereGeometry(0.128, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.7);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i);
+      let y = pos.getY(i);
+      let z = pos.getZ(i);
+      x *= 0.9;
+      z *= 0.96;
+      if (z > 0.01 && y < 0.045) y += 0.04;
+      if (z > 0.03) z *= 0.88;
+      if (Math.abs(x) > 0.07 && y < 0.02) y -= 0.01;
+      pos.setXYZ(i, x, y, z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function crowdBowlTexture() {
+    const c = document.createElement("canvas");
+    c.width = 4096;
+    c.height = 1024;
+    const g = c.getContext("2d");
+    g.fillStyle = "#101820";
+    g.fillRect(0, 0, 4096, 1024);
+    const shirts = ["#9d2434", "#1d6f72", "#c4a15a", "#e7e1d6", "#2a4664", "#6d4a32", "#1b3d63", "#7a3048", "#f2efe6", "#2a2a2a", "#3d4a38", "#d8c7a2", "#8a3030", "#24506a", "#d9d3c7", "#4a2030", "#3a5a40", "#6a3a28"];
+    const skins = ["#8d5524", "#c68642", "#e0ac69", "#f1c27d", "#6b3f24", "#4a2e1c", "#d7a574", "#a86b45", "#f0d2b4", "#5c3a28"];
+    const hairs = ["#1a120c", "#3a2818", "#6a4a2c", "#111111", "#5a4030", "#8a6840", "#2a2018", "#c8b48a", "#4a3020"];
+    const pants = ["#1c2430", "#2a3340", "#3a2a22", "#243044", "#1a1a1a", "#3a342c", "#2c3848"];
+    const shadeSkin = (hex, amount) => {
+      const n = parseInt(hex.slice(1), 16);
+      const r = Math.max(0, Math.min(255, (n >> 16 & 255) + amount));
+      const gch = Math.max(0, Math.min(255, (n >> 8 & 255) + amount));
+      const b = Math.max(0, Math.min(255, (n & 255) + amount));
+      return `rgb(${r},${gch},${b})`;
+    };
+    const drawFan = (x, y, scale, col, row) => {
+      const shirt = shirts[(col * 5 + row * 3 + col % 4) % shirts.length];
+      const skin = skins[(col * 3 + row * 2) % skins.length];
+      const hair = hairs[(col + row * 3) % hairs.length];
+      const lean = (col * 3 + row) % 7 - 3;
+      const headW = (16 + (col * 5 + row) % 7) * scale * 0.5;
+      const headH = headW * 1.22;
+      const standing = (col + row * 2) % 4 === 0;
+      const cheer = (col * 2 + row) % 6 === 0;
+      const turned = (col + row) % 3 === 0;
+      const bodyTop = y + (standing ? 14 : 28) + col * 3 % 9;
+      const shoulder = (24 + col % 7) * scale * 0.82;
+      g.fillStyle = "rgba(4, 6, 10, 0.42)";
+      g.beginPath();
+      g.ellipse(x + 5, bodyTop + 86, shoulder * 0.9, 9, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = pants[(col + row) % pants.length];
+      g.beginPath();
+      g.moveTo(x - shoulder * 0.42, bodyTop + 50);
+      g.lineTo(x - shoulder * 0.08, bodyTop + 50);
+      g.lineTo(x - shoulder * 0.12, bodyTop + (standing ? 92 : 74));
+      g.lineTo(x - shoulder * 0.46, bodyTop + (standing ? 92 : 74));
+      g.closePath();
+      g.fill();
+      g.beginPath();
+      g.moveTo(x + shoulder * 0.08, bodyTop + 50);
+      g.lineTo(x + shoulder * 0.42, bodyTop + 50);
+      g.lineTo(x + shoulder * 0.46, bodyTop + (standing ? 92 : 74));
+      g.lineTo(x + shoulder * 0.12, bodyTop + (standing ? 92 : 74));
+      g.closePath();
+      g.fill();
+      g.fillStyle = shirt;
+      g.beginPath();
+      g.moveTo(x - shoulder + lean, bodyTop + 18);
+      g.quadraticCurveTo(x + lean, bodyTop - 8, x + shoulder + lean, bodyTop + 18);
+      g.lineTo(x + shoulder * 0.72 + lean, bodyTop + 56);
+      g.quadraticCurveTo(x + lean, bodyTop + 62, x - shoulder * 0.72 + lean, bodyTop + 56);
+      g.closePath();
+      g.fill();
+      g.fillStyle = "rgba(255,255,255,0.1)";
+      g.beginPath();
+      g.ellipse(x - shoulder * 0.18, bodyTop + 30, shoulder * 0.22, 16, 0.2, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "rgba(0,0,0,0.18)";
+      g.beginPath();
+      g.ellipse(x + shoulder * 0.22, bodyTop + 34, shoulder * 0.2, 15, -0.15, 0, Math.PI * 2);
+      g.fill();
+      const arm = (ax, ay, up) => {
+        g.strokeStyle = shirt;
+        g.lineWidth = 8 * scale * 0.55;
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(ax, bodyTop + 20);
+        g.quadraticCurveTo(ax + (ax < x ? -8 : 8), up ? bodyTop - 8 : bodyTop + 36, ax + (ax < x ? -4 : 4), up ? bodyTop - 28 : bodyTop + 52);
+        g.stroke();
+        g.fillStyle = skin;
+        g.beginPath();
+        g.ellipse(ax + (ax < x ? -4 : 4), up ? bodyTop - 32 : bodyTop + 56, 5.2 * scale * 0.45, 6.2 * scale * 0.45, 0, 0, Math.PI * 2);
+        g.fill();
+      };
+      arm(x - shoulder - 2, bodyTop, cheer);
+      arm(x + shoulder + 2, bodyTop, cheer && col % 2 === 0);
+      const faceX = x + lean * 0.35 + (turned ? 5 : 0);
+      const faceY = bodyTop - 6;
+      g.fillStyle = shadeSkin(skin, -22);
+      g.fillRect(faceX - 4.5, faceY + 4, 9, 16);
+      g.fillStyle = skin;
+      g.beginPath();
+      g.ellipse(faceX, faceY - headH * 0.38, headW * 0.92, headH, turned ? 0.12 : 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = shadeSkin(skin, -30);
+      g.beginPath();
+      g.ellipse(faceX - headW * 0.42, faceY - headH * 0.22, headW * 0.26, headH * 0.4, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = shadeSkin(skin, 18);
+      g.beginPath();
+      g.ellipse(faceX + headW * 0.1, faceY - headH * 0.52, headW * 0.32, headH * 0.2, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = hair;
+      const longHair = (col + row) % 4 === 0;
+      g.beginPath();
+      g.ellipse(faceX, faceY - headH * 0.7, headW * 1.02, headH * (longHair ? 0.72 : 0.48), 0, Math.PI * 0.95, longHair ? Math.PI * 2.1 : Math.PI * 1.95);
+      g.fill();
+      if ((col + row) % 5 === 0) {
+        g.fillStyle = shirts[(col + 4) % shirts.length];
+        g.beginPath();
+        g.ellipse(faceX, faceY - headH * 0.78, headW * 1.05, headH * 0.26, 0, Math.PI, 0);
+        g.fill();
+        g.fillRect(faceX - headW * 0.72, faceY - headH * 0.78, headW * 1.44, headH * 0.14);
+      }
+      g.fillStyle = "rgba(36, 20, 14, 0.78)";
+      g.fillRect(faceX - headW * 0.58, faceY - headH * 0.5, headW * 0.4, 2.4);
+      g.fillRect(faceX + headW * 0.16, faceY - headH * 0.5, headW * 0.4, 2.4);
+      g.fillStyle = "#efe8e0";
+      g.beginPath();
+      g.ellipse(faceX - headW * 0.3, faceY - headH * 0.38, headW * 0.16, headH * 0.08, 0, 0, Math.PI * 2);
+      g.ellipse(faceX + headW * 0.3, faceY - headH * 0.38, headW * 0.16, headH * 0.08, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#1a120e";
+      g.beginPath();
+      g.arc(faceX - headW * 0.28, faceY - headH * 0.38, headW * 0.07, 0, Math.PI * 2);
+      g.arc(faceX + headW * 0.32, faceY - headH * 0.38, headW * 0.07, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = shadeSkin(skin, -34);
+      g.beginPath();
+      g.ellipse(faceX + (turned ? 2 : 0), faceY - headH * 0.2, headW * 0.09, headH * 0.13, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "rgba(128, 62, 50, 0.9)";
+      g.beginPath();
+      g.ellipse(faceX, faceY - headH * 0.06, headW * 0.22, headH * 0.06, 0, 0, Math.PI * 2);
+      g.fill();
+    };
+    for (let row = 0; row < 12; row++) {
+      const y = -48 + row * 88;
+      const scale = 5.15 + (11 - row) * 0.12;
+      g.fillStyle = row % 2 ? "#0e1620" : "#14202c";
+      g.fillRect(0, y + 86, 4096, 8);
+      const count = 22 + row % 3 * 2;
+      for (let col = 0; col < count; col++) {
+        const jitter = (row * 29 + col * 17) % 37 - 18;
+        const x = 8 + col * (4096 / count) + jitter;
+        drawFan(x, y, scale, col, row);
+      }
+      for (let col = 0; col < count - 1; col++) {
+        const x = 8 + (col + 0.5) * (4096 / count);
+        drawFan(x, y + 28, scale * 0.82, col + 3, row + 4);
+      }
+    }
+    const soft = document.createElement("canvas");
+    soft.width = c.width;
+    soft.height = c.height;
+    soft.getContext("2d").drawImage(c, 0, 0);
+    g.filter = "blur(0.35px)";
+    g.drawImage(soft, 0, 0);
+    g.filter = "none";
+    const falloff = g.createLinearGradient(0, 0, 0, 1024);
+    falloff.addColorStop(0, "rgba(8, 12, 18, 0.28)");
+    falloff.addColorStop(0.45, "rgba(8, 12, 18, 0.04)");
+    falloff.addColorStop(1, "rgba(8, 12, 18, 0.16)");
+    g.fillStyle = falloff;
+    g.fillRect(0, 0, 4096, 1024);
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = 8;
+    tex.wrapS = RepeatWrapping;
+    return tex;
+  }
   function buildCrowd(scene) {
+    const bowl = crowdBowlTexture();
+    const bowlMat = new MeshLambertMaterial({ map: bowl, roughness: 0.86 });
+    const placeBowl = (w, h, x, y, z, yaw) => {
+      const mesh = new Mesh(new PlaneGeometry(w, h), bowlMat);
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = yaw;
+      scene.add(mesh);
+    };
+    placeBowl(96, 20, 0, 10.4, BASELINE + 24.2, Math.PI);
+    placeBowl(96, 20, 0, 10.4, -(BASELINE + 24.2), 0);
+    placeBowl(128, 20, COURT_W / 2 + 28.2, 10.4, 0, -Math.PI / 2);
+    placeBowl(128, 20, -(COURT_W / 2 + 28.2), 10.4, 0, Math.PI / 2);
+    placeBowl(88, 11, 0, 6.8, BASELINE + 16.8, Math.PI);
+    placeBowl(88, 11, 0, 6.8, -(BASELINE + 16.8), 0);
+    placeBowl(112, 11, COURT_W / 2 + 20.4, 6.8, 0, -Math.PI / 2);
+    placeBowl(112, 11, -(COURT_W / 2 + 20.4), 6.8, 0, Math.PI / 2);
+    placeBowl(92, 8.5, 0, 4.6, BASELINE + 13.4, Math.PI);
+    placeBowl(92, 8.5, 0, 4.6, -(BASELINE + 13.4), 0);
+    placeBowl(118, 8.5, COURT_W / 2 + 16.2, 4.6, 0, -Math.PI / 2);
+    placeBowl(118, 8.5, -(COURT_W / 2 + 16.2), 4.6, 0, Math.PI / 2);
+    placeBowl(108, 15, 0, 17.4, BASELINE + 35.2, Math.PI);
+    placeBowl(108, 15, 0, 17.4, -(BASELINE + 35.2), 0);
     const seats = [];
     const addSeat = (x, y, z, yaw, row, col) => {
-      if ((col + row) % 3 === 0) return;
-      const jitterX = ((col * 17 + row * 9) % 7 - 3) * 0.16;
-      const jitterZ = ((col * 5 + row * 13) % 7 - 3) * 0.14;
-      const stand = (col + row * 3) % 9 === 0 ? 0.42 : 0;
-      seats.push([x + jitterX, y + stand, z + jitterZ, yaw + ((col + row) % 5 - 2) * 0.08, row, col]);
+      if (row > 5) return;
+      if ((col * 3 + row) % 17 === 0) return;
+      const jitterX = ((col * 17 + row * 9) % 11 - 5) * 0.42;
+      const jitterZ = ((col * 5 + row * 13) % 11 - 5) * 0.36;
+      const stand = (col + row * 3) % 4 === 0 ? 0.85 : (col + row) % 3 === 0 ? 0.28 : 0;
+      seats.push([x + jitterX, y + stand, z + jitterZ, yaw + ((col + row) % 5 - 2) * 0.1, row, col]);
     };
     for (let row = 0; row < 10; row++) {
       const y = 1.55 + row * 1.02;
@@ -32240,51 +33046,159 @@ ${shader.fragmentShader}`.replace(
         addSeat(-(COURT_W / 2 + 25.2 + row * 2.05), y, z, Math.PI / 2, row + 10, i + 4);
       }
     }
-    const torsoGeo = new CapsuleGeometry(0.2, 0.34, 2, 5);
-    const headGeo = new SphereGeometry(0.15, 6, 4);
-    const legGeo = new CapsuleGeometry(0.07, 0.26, 1, 4);
-    const hairGeo = new SphereGeometry(0.16, 5, 3, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    const torsoGeo = new CylinderGeometry(0.2, 0.17, 0.7, 16, 4);
+    const shoulderGeo = new SphereGeometry(0.12, 12, 8);
+    const headGeo = crowdHeadGeometry();
+    const armGeo = new CapsuleGeometry(0.038, 0.34, 4, 8);
+    const legGeo = new CapsuleGeometry(0.052, 0.34, 4, 8);
+    const hairGeo = crowdHairGeometry();
+    const eyeGeo = new SphereGeometry(0.026, 8, 6);
+    const pupilGeo = new SphereGeometry(0.012, 6, 4);
+    const mouthGeo = new SphereGeometry(0.022, 6, 4);
+    const handGeo = new SphereGeometry(0.032, 8, 6);
+    const capGeo = new SphereGeometry(0.16, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.48);
+    const seatGeo = new BoxGeometry(0.78, 0.7, 0.1);
+    const neckGeo = new CylinderGeometry(0.045, 0.055, 0.1, 8);
     const cloth = new MeshLambertMaterial({ roughness: 0.74 });
-    const skinMat = new MeshLambertMaterial({ roughness: 0.62 });
+    const skinMat = new MeshLambertMaterial({ map: crowdFaceTexture(), roughness: 0.62 });
+    const neckMat = new MeshLambertMaterial({ color: 16777215, roughness: 0.62 });
     const hairMat = new MeshLambertMaterial({ roughness: 0.8 });
+    const seatMat = new MeshLambertMaterial({ color: 2901600, roughness: 0.78 });
     const torsos = new InstancedMesh(torsoGeo, cloth, seats.length);
+    const shoulders = new InstancedMesh(shoulderGeo, cloth, seats.length);
     const heads = new InstancedMesh(headGeo, skinMat, seats.length);
+    const arms = new InstancedMesh(armGeo, cloth, seats.length);
+    const armsR = new InstancedMesh(armGeo, cloth, seats.length);
     const legs = new InstancedMesh(legGeo, cloth, seats.length);
+    const legsR = new InstancedMesh(legGeo, cloth, seats.length);
     const hairs = new InstancedMesh(hairGeo, hairMat, seats.length);
+    const caps = new InstancedMesh(capGeo, cloth, seats.length);
+    const necks = new InstancedMesh(neckGeo, neckMat, seats.length);
+    const backs = new InstancedMesh(seatGeo, seatMat, seats.length);
+    const eyeWhite = new MeshLambertMaterial({ color: 16052200, roughness: 0.45 });
+    const eyeDark = new MeshLambertMaterial({ color: 1708556, roughness: 0.4 });
+    const mouthMat = new MeshLambertMaterial({ color: 8011832, roughness: 0.55 });
+    const eyes = new InstancedMesh(eyeGeo, eyeWhite, seats.length * 2);
+    const pupils = new InstancedMesh(pupilGeo, eyeDark, seats.length * 2);
+    const mouths = new InstancedMesh(mouthGeo, mouthMat, seats.length);
+    const hands = new InstancedMesh(handGeo, neckMat, seats.length * 2);
     const dummy = new Object3D();
-    const shirts = [9248557, 1924968, 12886362, 15196630, 2373708, 7162418, 1785187, 4016696, 8007752, 14206882];
+    const shirts = [9248557, 1924968, 12886362, 15196630, 2373708, 7162418, 1785187, 4016696, 8007752, 14206882, 15921126, 2763306];
     const skins = [15782580, 14726282, 13010498, 9262372, 7028516, 4861468, 14132596];
-    const hairsColors = [1708556, 3811352, 6965804, 2760728, 9070656, 1118481];
+    const hairsColors = [1708556, 3811352, 6965804, 2760728, 9070656, 1118481, 5914672];
     seats.forEach((seat, i) => {
       const lean = (seat[4] * 3 + seat[5]) % 5 * 0.03;
-      dummy.position.set(seat[0], seat[1] + 0.62, seat[2]);
-      dummy.rotation.set(lean, seat[3], 0);
-      dummy.scale.set(0.92 + i % 5 * 0.03, 0.94 + i % 4 * 0.04, 0.9);
-      dummy.updateMatrix();
-      torsos.setMatrixAt(i, dummy.matrix);
-      torsos.setColorAt(i, new Color(shirts[(seat[4] * 7 + seat[5] * 3) % shirts.length]));
-      dummy.position.y = seat[1] + 1.08;
+      const shirt = new Color(shirts[(seat[4] * 7 + seat[5] * 3) % shirts.length]);
+      dummy.position.set(seat[0], seat[1] + 0.08, seat[2] - Math.cos(seat[3]) * 0.28);
+      dummy.rotation.set(0, seat[3], 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
+      backs.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(seat[0], seat[1] + 0.68, seat[2]);
+      dummy.rotation.set(lean, seat[3], 0);
+      const front = seat[4] < 2 ? 2.55 : seat[4] < 5 ? 1.95 : 1.45;
+      const build = (0.94 + (seat[4] * 5 + seat[5] * 3) % 13 * 0.03) * front;
+      dummy.scale.set(build * (0.9 + i % 7 * 0.035), build * (0.94 + i % 9 * 0.028), build * (0.84 + i % 6 * 0.035));
+      dummy.updateMatrix();
+      torsos.setMatrixAt(i, dummy.matrix);
+      torsos.setColorAt(i, shirt);
+      dummy.position.y = seat[1] + 0.94;
+      dummy.scale.set(1.85 * build, 0.42 * build, 0.86 * build);
+      dummy.updateMatrix();
+      shoulders.setMatrixAt(i, dummy.matrix);
+      shoulders.setColorAt(i, shirt);
+      dummy.position.y = seat[1] + 1.08 * build;
+      dummy.scale.set(build, build, build);
+      dummy.updateMatrix();
+      necks.setMatrixAt(i, dummy.matrix);
+      necks.setColorAt(i, new Color(skins[(seat[5] * 5 + seat[4]) % skins.length]));
+      dummy.position.y = seat[1] + 1.22 * build;
+      dummy.scale.set(0.92 * build, 1.18 * build, 0.88 * build);
+      dummy.updateMatrix();
       heads.setMatrixAt(i, dummy.matrix);
-      heads.setColorAt(i, new Color(skins[(seat[5] * 5 + seat[4]) % skins.length]));
-      dummy.position.y = seat[1] + 1.16;
+      const skinTone = new Color(skins[(seat[5] * 5 + seat[4]) % skins.length]);
+      heads.setColorAt(i, skinTone);
+      const longHair = (seat[4] + seat[5]) % 4 === 0;
+      dummy.position.y = seat[1] + (longHair ? 1.26 : 1.3) * build;
+      dummy.scale.set((longHair ? 1.02 : 0.94) * build, (longHair ? 0.98 : 0.72) * build, (longHair ? 1 : 0.92) * build);
       dummy.updateMatrix();
       hairs.setMatrixAt(i, dummy.matrix);
       hairs.setColorAt(i, new Color(hairsColors[(seat[4] + seat[5] * 2) % hairsColors.length]));
-      dummy.position.set(seat[0], seat[1] + 0.28, seat[2]);
-      dummy.rotation.set(-1.15, seat[3], 0);
-      dummy.scale.set(1, 1, 1);
+      const faceYaw = seat[3];
+      const faceX = Math.sin(faceYaw);
+      const faceZ = Math.cos(faceYaw);
+      for (const eyeSide of [-1, 1]) {
+        const eyeIndex = i * 2 + (eyeSide < 0 ? 0 : 1);
+        dummy.position.set(
+          seat[0] + faceX * 0.11 * build + Math.cos(faceYaw) * eyeSide * 0.045 * build,
+          seat[1] + 1.24 * build,
+          seat[2] + faceZ * 0.11 * build - Math.sin(faceYaw) * eyeSide * 0.045 * build
+        );
+        dummy.rotation.set(0, faceYaw, 0);
+        dummy.scale.set(build * 0.85, build * 0.62, build * 0.62);
+        dummy.updateMatrix();
+        eyes.setMatrixAt(eyeIndex, dummy.matrix);
+        dummy.position.x += faceX * 0.012 * build;
+        dummy.position.z += faceZ * 0.012 * build;
+        dummy.scale.set(build, build, build);
+        dummy.updateMatrix();
+        pupils.setMatrixAt(eyeIndex, dummy.matrix);
+      }
+      dummy.position.set(seat[0] + faceX * 0.12 * build, seat[1] + 1.14 * build, seat[2] + faceZ * 0.12 * build);
+      dummy.rotation.set(0, faceYaw, 0);
+      dummy.scale.set(build * 1.3, build * 0.45, build * 0.5);
+      dummy.updateMatrix();
+      mouths.setMatrixAt(i, dummy.matrix);
+      const capped = (seat[4] + seat[5] * 3) % 6 === 0;
+      dummy.position.y = seat[1] + (capped ? 1.34 : -4) * build;
+      dummy.scale.set(capped ? 1.02 * build : 1e-3, capped ? 0.7 * build : 1e-3, capped ? 1.02 * build : 1e-3);
+      dummy.updateMatrix();
+      caps.setMatrixAt(i, dummy.matrix);
+      caps.setColorAt(i, new Color(shirts[(seat[5] + seat[4] * 2) % shirts.length]));
+      const side = Math.sin(seat[3]);
+      const fwd = Math.cos(seat[3]);
+      const cheer = (seat[4] + seat[5]) % 5 === 0;
+      const fold = (seat[4] * 2 + seat[5]) % 4 === 0;
+      dummy.position.set(seat[0] + side * 0.3, seat[1] + (cheer ? 0.92 : fold ? 0.62 : 0.7), seat[2] + fwd * 0.3);
+      dummy.rotation.set(cheer ? -2.2 : fold ? -1.35 : -0.55 - i % 4 * 0.08, seat[3], cheer ? 0.12 : fold ? 0.55 : 0.22);
+      dummy.scale.set(build, build * (0.92 + i % 3 * 0.06), build);
+      dummy.updateMatrix();
+      arms.setMatrixAt(i, dummy.matrix);
+      arms.setColorAt(i, shirt);
+      dummy.position.set(seat[0] - side * 0.3, seat[1] + (cheer ? 0.9 : fold ? 0.6 : 0.7), seat[2] - fwd * 0.3);
+      dummy.rotation.set(cheer ? -2.05 : fold ? -1.2 : -0.42 - i % 5 * 0.06, seat[3], cheer ? -0.1 : fold ? -0.5 : -0.2);
+      dummy.updateMatrix();
+      armsR.setMatrixAt(i, dummy.matrix);
+      armsR.setColorAt(i, shirt);
+      const handTone = new Color(skins[(seat[5] * 5 + seat[4]) % skins.length]);
+      dummy.position.set(seat[0] + side * 0.34, seat[1] + (cheer ? 1.18 : fold ? 0.48 : 0.52), seat[2] + fwd * 0.34);
+      dummy.rotation.set(0, seat[3], 0);
+      dummy.scale.set(build, build * 1.15, build * 0.7);
+      dummy.updateMatrix();
+      hands.setMatrixAt(i * 2, dummy.matrix);
+      hands.setColorAt(i * 2, handTone);
+      dummy.position.set(seat[0] - side * 0.34, seat[1] + (cheer ? 1.16 : fold ? 0.46 : 0.52), seat[2] - fwd * 0.34);
+      dummy.updateMatrix();
+      hands.setMatrixAt(i * 2 + 1, dummy.matrix);
+      hands.setColorAt(i * 2 + 1, handTone);
+      dummy.position.set(seat[0] + side * 0.1, seat[1] + 0.28, seat[2] + fwd * 0.12);
+      dummy.rotation.set(-1.15, seat[3], 0.08);
       dummy.updateMatrix();
       legs.setMatrixAt(i, dummy.matrix);
-      legs.setColorAt(i, new Color(1844272));
+      const pants = new Color([1844272, 2765632, 3811874, 2371652, 1710618][(seat[4] + seat[5]) % 5]);
+      legs.setColorAt(i, pants);
+      dummy.position.set(seat[0] - side * 0.1, seat[1] + 0.28, seat[2] - fwd * 0.12);
+      dummy.rotation.set(-1.15, seat[3], -0.08);
+      dummy.updateMatrix();
+      legsR.setMatrixAt(i, dummy.matrix);
+      legsR.setColorAt(i, pants);
     });
-    for (const mesh of [torsos, heads, legs, hairs]) {
-      mesh.instanceColor.needsUpdate = true;
+    for (const mesh of [torsos, shoulders, heads, arms, armsR, legs, legsR, hairs, caps, necks, backs, eyes, pupils, mouths, hands]) {
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.castShadow = false;
       scene.add(mesh);
     }
-    return { torsos, heads, legs, hairs, seats };
+    return { torsos, shoulders, heads, arms, armsR, legs, legsR, hairs, caps, necks, backs, eyes, pupils, mouths, seats };
   }
   function buildBenches(scene) {
     const wood = new MeshLambertMaterial({ color: 7031338, roughness: 0.62 });
@@ -32338,6 +33252,22 @@ ${shader.fragmentShader}`.replace(
     const rail2 = rail.clone();
     rail2.position.x = -(COURT_W / 2 + 5.2);
     scene.add(rail2);
+    const padMat = new MeshLambertMaterial({ color: 1716552, roughness: 0.7 });
+    const padTrim = new MeshLambertMaterial({ color: 12886362, roughness: 0.45 });
+    for (const side of [-1, 1]) {
+      const pad = new Mesh(new BoxGeometry(0.42, 1.05, COURT_L - 8), padMat);
+      pad.position.set(side * (COURT_W / 2 + 1.15), 0.52, 0);
+      pad.castShadow = true;
+      scene.add(pad);
+      const lip = new Mesh(new BoxGeometry(0.46, 0.08, COURT_L - 8), padTrim);
+      lip.position.set(side * (COURT_W / 2 + 1.15), 1.06, 0);
+      scene.add(lip);
+    }
+    for (const end of [-1, 1]) {
+      const pad = new Mesh(new BoxGeometry(18, 1.05, 0.42), padMat);
+      pad.position.set(0, 0.52, end * (BASELINE + 1.35));
+      scene.add(pad);
+    }
     const wallMat = new MeshLambertMaterial({
       color: 4019824,
       roughness: 0.82,
@@ -32382,14 +33312,17 @@ ${shader.fragmentShader}`.replace(
     }
     const fasciaMat = new MeshLambertMaterial({ color: 5073024, roughness: 0.66 });
     const bowlFill = new MeshLambertMaterial({ color: 3428458, roughness: 0.86, side: DoubleSide });
-    const fillBack = new Mesh(new PlaneGeometry(168, 42), bowlFill);
+    const wallCrowd = crowdBowlTexture();
+    wallCrowd.repeat.set(1.15, 1.35);
+    const crowdWall = new MeshLambertMaterial({ map: wallCrowd, roughness: 0.86 });
+    const fillBack = new Mesh(new PlaneGeometry(168, 42), crowdWall);
     fillBack.position.set(0, 20, BASELINE + 35.2);
     scene.add(fillBack);
     const fillBack2 = fillBack.clone();
     fillBack2.position.z = -(BASELINE + 35.2);
     fillBack2.rotation.y = Math.PI;
     scene.add(fillBack2);
-    const fillSide = new Mesh(new PlaneGeometry(188, 42), bowlFill);
+    const fillSide = new Mesh(new PlaneGeometry(188, 42), crowdWall);
     fillSide.position.set(COURT_W / 2 + 37.2, 20, 0);
     fillSide.rotation.y = -Math.PI / 2;
     scene.add(fillSide);
@@ -32466,9 +33399,9 @@ ${shader.fragmentShader}`.replace(
     camera.fov = 34;
     camera.position.set(COURT_W / 2 + 8.6, 6.15, -3.2);
     camera.lookAt(0, 3.4, 0);
-    scene.add(new HemisphereLight(16775406, 12886128, 0.82));
-    scene.add(new AmbientLight(16774890, 0.28));
-    const key = new DirectionalLight(16774368, 1.55);
+    scene.add(new HemisphereLight(16775406, 12886128, 0.7));
+    scene.add(new AmbientLight(16774890, 0.18));
+    const key = new DirectionalLight(16774368, 1.72);
     key.position.set(16, 38, 10);
     key.castShadow = false;
     key.shadow.mapSize.set(512, 512);
@@ -32482,7 +33415,7 @@ ${shader.fragmentShader}`.replace(
     key.shadow.bias = -7e-4;
     key.shadow.normalBias = 0.02;
     scene.add(key);
-    const fill = new DirectionalLight(15200511, 0.72);
+    const fill = new DirectionalLight(15200511, 0.58);
     fill.position.set(-24, 20, -12);
     scene.add(fill);
     const courtGlow = new SpotLight(16774884, 32, 120, Math.PI / 4.2, 0.38, 1.02);
@@ -32492,19 +33425,36 @@ ${shader.fragmentShader}`.replace(
     scene.add(courtGlow.target);
     const floor = new Mesh(
       new PlaneGeometry(COURT_W + 18, COURT_L + 16),
-      new MeshLambertMaterial({ map: woodTexture(), roughness: 0.38, metalness: 0.02 })
+      new MeshPhysicalMaterial({
+        map: woodTexture(),
+        roughness: 0.22,
+        metalness: 0.03,
+        clearcoat: 0.78,
+        clearcoatRoughness: 0.12
+      })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
     const apron = new Mesh(
       new PlaneGeometry(COURT_W + 36, COURT_L + 34),
-      new MeshLambertMaterial({ color: 2372676, roughness: 0.92 })
+      new MeshLambertMaterial({ color: 1845816, roughness: 0.88 })
     );
     apron.rotation.x = -Math.PI / 2;
     apron.position.y = -0.03;
     apron.receiveShadow = true;
     scene.add(apron);
+    const padMat = new MeshLambertMaterial({ color: 1717064, roughness: 0.7 });
+    const padTrim = new MeshLambertMaterial({ color: 12886362, roughness: 0.45 });
+    for (const side of [-1, 1]) {
+      const pad = new Mesh(new BoxGeometry(1.1, 1.35, COURT_L + 2), padMat);
+      pad.position.set(side * (COURT_W / 2 + 2.4), 0.68, 0);
+      pad.castShadow = true;
+      scene.add(pad);
+      const trim = new Mesh(new BoxGeometry(1.16, 0.08, COURT_L + 2.1), padTrim);
+      trim.position.set(side * (COURT_W / 2 + 2.4), 1.38, 0);
+      scene.add(trim);
+    }
     paintCourt(scene);
     paintLogos(scene, null, null);
     buildArena(scene);
@@ -32526,22 +33476,71 @@ ${shader.fragmentShader}`.replace(
       const lift = wave * (crowdKind === "dunk" || crowdKind === "block" ? 0.55 : 0.32);
       crowd.seats.forEach((seat, i) => {
         if (i % 3 === 2 && crowdKind !== "dunk") return;
-        crowdDummy.position.set(seat[0], seat[1] + 0.62 + lift, seat[2]);
+        crowdDummy.position.set(seat[0], seat[1] + 0.68 + lift, seat[2]);
         crowdDummy.rotation.set(0, seat[3], 0);
-        crowdDummy.scale.set(0.96, 1.02 + lift * 0.35, 0.94);
+        const front = seat[4] < 2 ? 2.55 : seat[4] < 5 ? 1.95 : 1.45;
+        const build = (0.94 + (seat[4] * 5 + seat[5] * 3) % 13 * 0.03) * front;
+        crowdDummy.scale.set(build * 0.96, build * (1.02 + lift * 0.35), build * 0.94);
         crowdDummy.updateMatrix();
         crowd.torsos.setMatrixAt(i, crowdDummy.matrix);
-        crowdDummy.position.y = seat[1] + 1.08 + lift;
-        crowdDummy.scale.set(1, 1, 1);
+        if (crowd.shoulders) {
+          crowdDummy.position.y = seat[1] + 0.94 + lift;
+          crowdDummy.scale.set(1.55 * build, 0.42 * build, 0.86 * build);
+          crowdDummy.updateMatrix();
+          crowd.shoulders.setMatrixAt(i, crowdDummy.matrix);
+        }
+        crowdDummy.position.y = seat[1] + 1.22 * build + lift;
+        crowdDummy.scale.set(0.9 * build, 1.08 * build, 0.86 * build);
         crowdDummy.updateMatrix();
         crowd.heads.setMatrixAt(i, crowdDummy.matrix);
-        crowdDummy.position.y = seat[1] + 1.16 + lift;
+        const longHair = (seat[4] + seat[5]) % 4 === 0;
+        crowdDummy.position.y = seat[1] + (longHair ? 1.26 : 1.3) * build + lift;
+        crowdDummy.scale.set((longHair ? 1.06 : 0.98) * build, (longHair ? 1.05 : 0.82) * build, (longHair ? 1.04 : 0.98) * build);
         crowdDummy.updateMatrix();
         crowd.hairs.setMatrixAt(i, crowdDummy.matrix);
+        if (crowd.eyes) {
+          const faceYaw = seat[3];
+          const faceX = Math.sin(faceYaw);
+          const faceZ = Math.cos(faceYaw);
+          for (const eyeSide of [-1, 1]) {
+            const eyeIndex = i * 2 + (eyeSide < 0 ? 0 : 1);
+            crowdDummy.position.set(
+              seat[0] + faceX * 0.11 * build + Math.cos(faceYaw) * eyeSide * 0.045 * build,
+              seat[1] + 1.24 * build + lift,
+              seat[2] + faceZ * 0.11 * build - Math.sin(faceYaw) * eyeSide * 0.045 * build
+            );
+            crowdDummy.rotation.set(0, faceYaw, 0);
+            crowdDummy.scale.set(build, build * 0.72, build * 0.7);
+            crowdDummy.updateMatrix();
+            crowd.eyes.setMatrixAt(eyeIndex, crowdDummy.matrix);
+            crowdDummy.position.x += faceX * 0.012 * build;
+            crowdDummy.position.z += faceZ * 0.012 * build;
+            crowdDummy.scale.set(build, build, build);
+            crowdDummy.updateMatrix();
+            crowd.pupils.setMatrixAt(eyeIndex, crowdDummy.matrix);
+          }
+          crowdDummy.position.set(seat[0] + faceX * 0.12 * build, seat[1] + 1.14 * build + lift, seat[2] + faceZ * 0.12 * build);
+          crowdDummy.scale.set(build * 1.3, build * 0.45, build * 0.5);
+          crowdDummy.updateMatrix();
+          crowd.mouths.setMatrixAt(i, crowdDummy.matrix);
+        }
+        if (crowd.caps && (seat[4] + seat[5] * 3) % 6 === 0) {
+          crowdDummy.position.y = seat[1] + 1.34 + lift;
+          crowdDummy.scale.set(1.02 * build, 0.7 * build, 1.02 * build);
+          crowdDummy.updateMatrix();
+          crowd.caps.setMatrixAt(i, crowdDummy.matrix);
+        }
       });
       crowd.torsos.instanceMatrix.needsUpdate = true;
+      if (crowd.shoulders) crowd.shoulders.instanceMatrix.needsUpdate = true;
       crowd.heads.instanceMatrix.needsUpdate = true;
       crowd.hairs.instanceMatrix.needsUpdate = true;
+      if (crowd.caps) crowd.caps.instanceMatrix.needsUpdate = true;
+      if (crowd.eyes) {
+        crowd.eyes.instanceMatrix.needsUpdate = true;
+        crowd.pupils.instanceMatrix.needsUpdate = true;
+        crowd.mouths.instanceMatrix.needsUpdate = true;
+      }
       void t;
     }
     const ball = new Mesh(
@@ -32591,6 +33590,8 @@ ${shader.fragmentShader}`.replace(
     let inboundHoldAt = 0;
     let inboundPass = null;
     let inboundDone = false;
+    let outletPass = null;
+    let outletHoldAt = 0;
     let ballDriven = false;
     const clock = new Clock();
     let animTime = 0;
@@ -32673,6 +33674,14 @@ ${shader.fragmentShader}`.replace(
       if ((event == null ? void 0 : event.offenseId) && home && event.offenseId === home.id) return 1;
       if ((event == null ? void 0 : event.offenseId) && away && event.offenseId === away.id) return -1;
       return 1;
+    }
+    function ballAttackDir() {
+      const owner = dribbleOwner ? figures.get(dribbleOwner) : null;
+      if (owner && (liveEvent == null ? void 0 : liveEvent.offenseId) && home && away) {
+        const offenseSign = attackSign(liveEvent);
+        return owner.userData.team.id === liveEvent.offenseId ? offenseSign : -offenseSign;
+      }
+      return attackDir;
     }
     function spots(team, offense, sign, event = liveEvent) {
       const hoop = sign * HOOP_Z;
@@ -32870,7 +33879,8 @@ ${shader.fragmentShader}`.replace(
         lookZ = midZ;
       } else {
         if (retrieveSign && !inboundPending) retrieveSign = 0;
-        targetZ = MathUtils.clamp(ball.position.z, -38, 38);
+        const rimPlay = Boolean(liveEvent && (liveEvent.shotType === "dunk" || liveEvent.shotType === "layup") && Math.abs(ball.position.z) > 32);
+        targetZ = MathUtils.clamp(ball.position.z, rimPlay ? -43.5 : -38, rimPlay ? 43.5 : 38);
         lookX = ball.position.x;
         lookY = 4.6;
         lookZ = ball.position.z;
@@ -32931,18 +33941,32 @@ ${shader.fragmentShader}`.replace(
       const pose = data.pose;
       const rate = 14;
       const jumping = (data.jump || 0) > 0.35;
-      const kneeBend = jumping ? 0.72 : moving ? 0.16 + Math.min(0.14, speed * 8e-3) : pose === "dribble" ? 0.16 : 0.12;
-      data.legL.rotation.x = ease(data.legL.rotation.x, swing, dt, rate);
-      data.legR.rotation.x = ease(data.legR.rotation.x, -swing, dt, rate);
-      data.legL.userData.knee.rotation.x = ease(data.legL.userData.knee.rotation.x, kneeBend + Math.max(0, -swing) * 0.95, dt, rate);
-      data.legR.userData.knee.rotation.x = ease(data.legR.userData.knee.rotation.x, kneeBend + Math.max(0, swing) * 0.95, dt, rate);
+      const planted = data.inboundHold || !moving && !jumping;
+      const kneeBend = pose === "dunk" && jumping ? 1.18 : jumping ? 0.72 : moving ? 0.16 + Math.min(0.14, speed * 8e-3) : pose === "dribble" ? 0.16 : 0.12;
+      const legRate = planted ? 22 : rate;
+      if ((data.inboundHold || planted) && (data.moveSpeed || 0) < 0.8) {
+        data.legL.rotation.x = 0.05;
+        data.legR.rotation.x = -0.03;
+        data.legL.userData.knee.rotation.x = 0.12;
+        data.legR.userData.knee.rotation.x = 0.1;
+      } else {
+        data.legL.rotation.x = ease(data.legL.rotation.x, planted ? 0.06 : swing, dt, legRate);
+        data.legR.rotation.x = ease(data.legR.rotation.x, planted ? -0.04 : -swing, dt, legRate);
+        data.legL.userData.knee.rotation.x = ease(data.legL.userData.knee.rotation.x, planted ? 0.14 : kneeBend + Math.max(0, -swing) * 0.95, dt, legRate);
+        data.legR.userData.knee.rotation.x = ease(data.legR.userData.knee.rotation.x, planted ? 0.12 : kneeBend + Math.max(0, swing) * 0.95, dt, legRate);
+      }
       const armRest = moving ? -0.08 : -0.03;
       const elbowBend = moving ? -1.18 : -0.78;
       let armL = armRest - swing * 0.62;
       let armR = armRest + swing * 0.62;
       let elbowL = elbowBend;
       let elbowR = elbowBend;
-      if (pose === "shoot" || pose === "dunk") {
+      if (pose === "dunk") {
+        armL = -2.92;
+        armR = -3.08;
+        elbowL = -0.06;
+        elbowR = -0.02;
+      } else if (pose === "shoot") {
         armL = -2.42;
         armR = -2.62;
         elbowL = -0.28;
@@ -32953,16 +33977,57 @@ ${shader.fragmentShader}`.replace(
         armR = -0.42 + dribble * 0.55;
         elbowL = -0.72;
         elbowR = -0.78 + dribble * 0.28;
+      } else if (data.inboundHold) {
+        armL = -1.02;
+        armR = -1.06;
+        elbowL = -1.42;
+        elbowR = -1.38;
       } else if (pose === "pass") {
         armL = -1.22;
         armR = -1.34;
         elbowL = -0.12;
         elbowR = -0.16;
       }
-      data.armL.rotation.x = ease(data.armL.rotation.x, armL, dt, rate);
-      data.armR.rotation.x = ease(data.armR.rotation.x, armR, dt, rate);
-      data.armL.userData.elbow.rotation.x = ease(data.armL.userData.elbow.rotation.x, elbowL, dt, rate);
-      data.armR.userData.elbow.rotation.x = ease(data.armR.userData.elbow.rotation.x, elbowR, dt, rate);
+      if (data.inboundHold) {
+        data.armL.rotation.x = armL;
+        data.armR.rotation.x = armR;
+        data.armL.rotation.y = 0.42;
+        data.armR.rotation.y = -0.42;
+        data.armL.rotation.z = 0.62;
+        data.armR.rotation.z = -0.62;
+        data.armL.userData.elbow.rotation.x = elbowL;
+        data.armR.userData.elbow.rotation.x = elbowR;
+      } else {
+        data.armL.rotation.x = ease(data.armL.rotation.x, armL, dt, rate);
+        data.armR.rotation.x = ease(data.armR.rotation.x, armR, dt, rate);
+        data.armL.rotation.y = ease(data.armL.rotation.y, 0, dt, rate);
+        data.armR.rotation.y = ease(data.armR.rotation.y, 0, dt, rate);
+        data.armL.rotation.z = ease(data.armL.rotation.z, -0.03, dt, rate);
+        data.armR.rotation.z = ease(data.armR.rotation.z, 0.03, dt, rate);
+        data.armL.userData.elbow.rotation.x = ease(data.armL.userData.elbow.rotation.x, elbowL, dt, rate);
+        data.armR.userData.elbow.rotation.x = ease(data.armR.userData.elbow.rotation.x, elbowR, dt, rate);
+      }
+      const holding = pose === "dribble" || pose === "pass" || pose === "shoot" || pose === "dunk" || data.inboundHold;
+      if (data.handL) {
+        const inbound = Boolean(data.inboundHold);
+        if (inbound) {
+          data.handL.rotation.set(0.35, -0.35, 0.85);
+        } else {
+          data.handL.rotation.x = ease(data.handL.rotation.x, holding ? 1.05 : 0.42, dt, 12);
+          data.handL.rotation.y = ease(data.handL.rotation.y, holding ? -0.55 : -0.18, dt, 12);
+          data.handL.rotation.z = ease(data.handL.rotation.z, holding ? 0.28 : 0.08, dt, 12);
+        }
+      }
+      if (data.handR) {
+        const inbound = Boolean(data.inboundHold);
+        if (inbound) {
+          data.handR.rotation.set(0.35, 0.35, -0.85);
+        } else {
+          data.handR.rotation.x = ease(data.handR.rotation.x, holding ? 1.12 : 0.42, dt, 12);
+          data.handR.rotation.y = ease(data.handR.rotation.y, holding ? 0.55 : 0.18, dt, 12);
+          data.handR.rotation.z = ease(data.handR.rotation.z, holding ? -0.28 : -0.08, dt, 12);
+        }
+      }
       const bob = moving ? Math.abs(Math.sin(data.gait * 2)) * 0.07 : Math.sin(t * 2.2 + fig.position.x) * 0.014;
       fig.position.y = bob + (data.jump || 0);
       const lean = moving ? 0.1 : pose === "dribble" ? 0.07 : pose === "shoot" ? -0.04 : 0;
@@ -32971,7 +34036,7 @@ ${shader.fragmentShader}`.replace(
       if (moving && Math.hypot(data.moveX || 0, data.moveZ || 0) > 4e-4) {
         targetYaw = Math.atan2(data.moveX, data.moveZ);
       } else if (dribbleOwner && data.player.id === dribbleOwner) {
-        targetYaw = Math.atan2(0 - fig.position.x, attackDir * HOOP_Z - fig.position.z);
+        targetYaw = Math.atan2(0 - fig.position.x, ballAttackDir() * HOOP_Z - fig.position.z);
       }
       let yaw = fig.rotation.y;
       let delta = targetYaw - yaw;
@@ -32980,7 +34045,7 @@ ${shader.fragmentShader}`.replace(
       fig.rotation.y = yaw + delta * Math.min(1, dt * 8);
     }
     function tick() {
-      var _a, _b, _c, _d, _e, _f;
+      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m2, _n, _o, _p, _q, _r, _s, _t, _u;
       if (!running) return;
       raf = requestAnimationFrame(tick);
       if (portraitHold) {
@@ -33008,20 +34073,25 @@ ${shader.fragmentShader}`.replace(
           const step = Math.min(dist, 17 * dt);
           const fromX = fig.position.x;
           const fromZ = fig.position.z;
-          if (dist > 0.28) {
+          if (fig.userData.inboundHold) {
+            fig.userData.moveSpeed = 0;
+            fig.userData.stepped = 0;
+          } else if (dist > 0.28) {
             let stepX = dx / dist * step;
             let stepZ = dz / dist * step;
             if (fig.userData.pose === "dribble" && fig.userData.player.id === dribbleOwner) {
-              const targetAhead = (tz - fig.position.z) * attackDir > 0.35;
-              if (targetAhead && stepZ * attackDir < 0) stepZ = 0;
+              const drive = ballAttackDir();
+              if (stepZ * drive < 0) stepZ = 0;
+              if (Math.abs(stepX) > Math.abs(stepZ) * 1.15) stepX *= 0.35;
+              const targetAhead = (tz - fig.position.z) * drive > 0.35;
               if (targetAhead && Math.abs(stepX) > Math.abs(stepZ) && Math.abs(tz - fig.position.z) > 1.2) {
                 stepX *= 0.28;
-                stepZ = attackDir * Math.max(Math.abs(stepZ), step * 0.72);
+                stepZ = drive * Math.max(Math.abs(stepZ), step * 0.72);
               }
               const nextZ = fig.position.z + stepZ;
-              if ((nextZ - attackDir * (BASELINE - 0.8)) * attackDir > 0) {
+              if ((nextZ - drive * (BASELINE - 0.8)) * drive > 0) {
                 stepZ = 0;
-                if ((tz - fig.position.z) * attackDir > 0) stepX = 0;
+                if ((tz - fig.position.z) * drive > 0) stepX = 0;
               }
             }
             fig.position.x += stepX;
@@ -33038,6 +34108,7 @@ ${shader.fragmentShader}`.replace(
             const dx = b.position.x - a.position.x;
             const dz = b.position.z - a.position.z;
             const gap = Math.hypot(dx, dz);
+            if (a.userData.inboundHold || b.userData.inboundHold) continue;
             if (gap < 0.05 || gap >= 2.35) continue;
             const push = (2.35 - gap) * 0.5;
             const nx = dx / gap;
@@ -33103,35 +34174,117 @@ ${shader.fragmentShader}`.replace(
             boy.userData.moveZ = 0;
             boy.userData.moveSpeed = 0;
             boy.userData.travelWindow *= 0.5;
-            if (boy.userData.pose === "run") boy.userData.pose = "idle";
+            if (boy.userData.pose === "run" || boy.userData.pose === "pass") boy.userData.pose = "idle";
+            boy.userData.legL.rotation.x = 0.05;
+            boy.userData.legR.rotation.x = -0.03;
+            boy.userData.legL.userData.knee.rotation.x = 0.12;
+            boy.userData.legR.userData.knee.rotation.x = 0.1;
           }
           animateLimbs(boy, dt, t);
         }
+      } else {
+        const plant = (fig) => {
+          var _a2;
+          if (!((_a2 = fig == null ? void 0 : fig.userData) == null ? void 0 : _a2.legL) || fig.userData.sitting) return;
+          if ((fig.userData.jump || 0) > 0.35) {
+            const bend = fig.userData.pose === "dunk" ? 1.18 : 0.72;
+            fig.userData.legL.rotation.x = 0.18;
+            fig.userData.legR.rotation.x = -0.12;
+            fig.userData.legL.userData.knee.rotation.x = bend;
+            fig.userData.legR.userData.knee.rotation.x = bend;
+            return;
+          }
+          fig.userData.legL.rotation.x = 0.05;
+          fig.userData.legR.rotation.x = -0.03;
+          fig.userData.legL.userData.knee.rotation.x = 0.12;
+          fig.userData.legR.userData.knee.rotation.x = 0.1;
+        };
+        for (const fig of figures.values()) {
+          plant(fig);
+          fig.userData.moveSpeed = 0;
+          fig.userData.stepped = 0;
+          if (fig.userData.pose === "run") fig.userData.pose = "idle";
+          if (fig.userData.inboundHold) animateLimbs(fig, 1, animTime);
+        }
+        for (const boy of [ballBoys[1], ballBoys[-1]]) {
+          plant(boy);
+          boy.userData.moveSpeed = 0;
+          boy.userData.pose = "idle";
+        }
+        if (inboundPending && dribbleOwner === inboundPending.playerId) {
+          const owner = figures.get(inboundPending.playerId);
+          if (owner) {
+            owner.updateMatrixWorld(true);
+            const left = new Vector3();
+            const right = new Vector3();
+            if ((_h = (_g = owner.userData.handL) == null ? void 0 : _g.userData) == null ? void 0 : _h.palm) {
+              left.copy(owner.userData.handL.userData.palm);
+              owner.userData.handL.localToWorld(left);
+            }
+            if ((_j = (_i = owner.userData.handR) == null ? void 0 : _i.userData) == null ? void 0 : _j.palm) {
+              right.copy(owner.userData.handR.userData.palm);
+              owner.userData.handR.localToWorld(right);
+            }
+            const mid = left.add(right).multiplyScalar(0.5);
+            if (mid.lengthSq() > 0.01) ball.position.copy(mid);
+          }
+        }
+      }
+      if (dt > 0) {
         if (ballMode === "dribble" && dribbleOwner) {
           const owner = figures.get(dribbleOwner);
           if (owner) {
             const hand = owner.userData.handR;
             const hold = new Vector3();
-            if (hand) hand.getWorldPosition(hold);
+            if ((_k = hand == null ? void 0 : hand.userData) == null ? void 0 : _k.palm) {
+              hold.copy(hand.userData.palm);
+              hand.localToWorld(hold);
+            } else if (hand) hand.getWorldPosition(hold);
             else hold.set(owner.position.x, 3.2, owner.position.z);
             if (inboundPending && dribbleOwner === inboundPending.playerId) {
-              owner.userData.pose = "idle";
-              const inboundHand = handPoint(owner, 3.9);
-              ball.position.set(owner.position.x + 0.62, Math.max(3.7, inboundHand.y), owner.position.z - (inboundPending.scoredSign || 1) * 0.35);
+              owner.userData.inboundHold = true;
               owner.userData.pose = "pass";
+              const left = new Vector3();
+              const right = new Vector3();
+              if ((_m2 = (_l = owner.userData.handL) == null ? void 0 : _l.userData) == null ? void 0 : _m2.palm) {
+                left.copy(owner.userData.handL.userData.palm);
+                owner.userData.handL.localToWorld(left);
+              } else (_n = owner.userData.handL) == null ? void 0 : _n.getWorldPosition(left);
+              if ((_p = (_o = owner.userData.handR) == null ? void 0 : _o.userData) == null ? void 0 : _p.palm) {
+                right.copy(owner.userData.handR.userData.palm);
+                owner.userData.handR.localToWorld(right);
+              } else (_q = owner.userData.handR) == null ? void 0 : _q.getWorldPosition(right);
+              owner.updateMatrixWorld(true);
+              if ((_s = (_r = owner.userData.handL) == null ? void 0 : _r.userData) == null ? void 0 : _s.palm) {
+                left.copy(owner.userData.handL.userData.palm);
+                owner.userData.handL.localToWorld(left);
+              }
+              if ((_u = (_t = owner.userData.handR) == null ? void 0 : _t.userData) == null ? void 0 : _u.palm) {
+                right.copy(owner.userData.handR.userData.palm);
+                owner.userData.handR.localToWorld(right);
+              }
+              const mid = left.clone().add(right).multiplyScalar(0.5);
+              if (mid.lengthSq() < 0.01) mid.copy(handPoint(owner, 3.9));
+              ball.position.set(mid.x, mid.y, mid.z);
               ballDriven = true;
             } else {
+              owner.userData.inboundHold = false;
               const bounce = Math.abs(Math.sin(t * 8.4));
               const radius = BALL_RADIUS;
               const floor2 = radius;
-              const peak = Math.max(2.7, hold.y - radius);
-              const target = new Vector3(hold.x, floor2 + bounce * (peak - floor2), hold.z);
+              const peak = Math.max(2.7, hold.y - radius * 0.05);
+              const target = bounce > 0.78 ? hold.clone() : new Vector3(hold.x, floor2 + bounce * (peak - floor2), hold.z);
               const gap = ball.position.distanceTo(target);
               if (gap > 1.15) {
-                const reach = 42 * dt;
+                const reach = 48 * dt;
                 if (gap > reach) ball.position.lerp(target, reach / gap);
                 else ball.position.copy(target);
               } else ball.position.copy(target);
+              if (bounce > 0.78) {
+                const touch = hold.clone();
+                touch.y -= radius * 0.15;
+                ball.position.copy(touch);
+              }
             }
           }
         } else if (ballMode === "guide" && ballGuide) {
@@ -33188,7 +34341,8 @@ ${shader.fragmentShader}`.replace(
       const hand = fig.userData.handR || fig.userData.handL;
       if (hand) {
         const point = new Vector3();
-        hand.getWorldPosition(point);
+        if (hand.userData.palm) point.copy(hand.userData.palm);
+        hand.localToWorld(point);
         if (point.y < 1) point.y = y;
         return point;
       }
@@ -33241,18 +34395,63 @@ ${shader.fragmentShader}`.replace(
       livePass = null;
     }
     function holdInbound(fig, scoredSign) {
+      var _a, _b, _c, _d, _e, _f;
       if (!fig) return;
       holdBall(fig);
-      fig.userData.pose = "idle";
+      fig.userData.inboundHold = true;
+      fig.userData.moveSpeed = 0;
+      fig.userData.stepped = 0;
+      fig.userData.legL.rotation.x = 0.05;
+      fig.userData.legR.rotation.x = -0.03;
+      fig.userData.legL.userData.knee.rotation.x = 0.12;
+      fig.userData.legR.userData.knee.rotation.x = 0.1;
       fig.userData.faceYaw = Math.atan2(0, -scoredSign);
+      fig.userData.tx = 7.2;
+      fig.userData.tz = scoredSign * (BASELINE + 2.6);
+      if (Math.hypot(fig.position.x - 7.2, fig.position.z - scoredSign * (BASELINE + 2.6)) < 0.7) {
+        fig.position.x = 7.2;
+        fig.position.z = scoredSign * (BASELINE + 2.6);
+      }
+      fig.userData.moveSpeed = 0;
+      fig.userData.stepped = 0;
+      fig.userData.legL.rotation.x = 0.06;
+      fig.userData.legR.rotation.x = -0.04;
+      fig.userData.legL.userData.knee.rotation.x = 0.14;
+      fig.userData.legR.userData.knee.rotation.x = 0.12;
       ballMode = "dribble";
-      const hand = handPoint(fig, 3.9);
-      ball.position.set(fig.position.x + 0.62, Math.max(3.7, hand.y), fig.position.z - scoredSign * 0.35);
       fig.userData.pose = "pass";
+      animateLimbs(fig, 1, animTime);
+      fig.updateMatrixWorld(true);
+      const left = new Vector3();
+      const right = new Vector3();
+      if ((_b = (_a = fig.userData.handL) == null ? void 0 : _a.userData) == null ? void 0 : _b.palm) {
+        left.copy(fig.userData.handL.userData.palm);
+        fig.userData.handL.localToWorld(left);
+      } else (_c = fig.userData.handL) == null ? void 0 : _c.getWorldPosition(left);
+      if ((_e = (_d = fig.userData.handR) == null ? void 0 : _d.userData) == null ? void 0 : _e.palm) {
+        right.copy(fig.userData.handR.userData.palm);
+        fig.userData.handR.localToWorld(right);
+      } else (_f = fig.userData.handR) == null ? void 0 : _f.getWorldPosition(right);
+      const mid = left.clone().add(right).multiplyScalar(0.5);
+      if (mid.lengthSq() < 0.01) mid.copy(handPoint(fig, 3.9));
+      ball.position.set(mid.x, mid.y, mid.z);
+      fig.userData.pose = "pass";
+    }
+    function boyClearOfInbound(boy, inbounder, scoredSign) {
+      if (!boy || !inbounder) return true;
+      const gap = Math.hypot(boy.position.x - inbounder.position.x, boy.position.z - inbounder.position.z);
+      const inFront = (inbounder.position.z - boy.position.z) * scoredSign > 0.2 && Math.abs(boy.position.x - inbounder.position.x) < 8;
+      const inLane = Math.abs(boy.position.x - inbounder.position.x) < 7 && Math.abs(boy.position.z - inbounder.position.z) < 10;
+      return gap >= 13.5 && !inFront && !inLane;
     }
     function retrieveMadeBall(scoredSign, inboundTeam, stopT, event) {
       retrieveSign = scoredSign;
       const boy = ballBoys[scoredSign > 0 ? 1 : -1];
+      const otherBoy = ballBoys[scoredSign > 0 ? -1 : 1];
+      if (otherBoy) {
+        otherBoy.userData.tx = otherBoy.userData.homeX;
+        otherBoy.userData.tz = otherBoy.userData.homeZ;
+      }
       const inbounder = figures.get(onCourtId(inboundTeam, event, "PG"));
       const hoopZ = scoredSign * HOOP_Z;
       const baseZ = scoredSign * (BASELINE + 2.6);
@@ -33261,6 +34460,15 @@ ${shader.fragmentShader}`.replace(
         boy.userData.carrying = false;
         boy.userData.tx = boy.userData.homeX;
         boy.userData.tz = boy.userData.homeZ;
+        if (!boyClearOfInbound(boy, inbounder, scoredSign) || (boy.position.z - scoredSign * BASELINE) * scoredSign < 1.2) {
+          const side2 = scoredSign >= 0 ? 1 : -1;
+          boy.position.x = side2 * 22.2;
+          boy.position.z = scoredSign * (BASELINE + 8.2);
+          boy.userData.tx = boy.position.x;
+          boy.userData.tz = boy.position.z;
+          boy.userData.pose = "idle";
+          boy.userData.moveSpeed = 0;
+        }
         return;
       }
       ballMode = "free";
@@ -33273,34 +34481,24 @@ ${shader.fragmentShader}`.replace(
         inbounder.userData.pose = inboundGap > 0.45 ? "run" : "idle";
         inbounder.userData.faceYaw = Math.atan2(0, -scoredSign);
       }
-      const ballSpotZ = hoopZ - scoredSign * 0.3;
-      const boyToBall = Math.hypot(boy.position.x - ball.position.x, boy.position.z - ball.position.z);
-      const nearBall = boyToBall < 2.6 && ball.position.y < 2.6;
-      if (!boy.userData.carrying && nearBall) boy.userData.carrying = true;
-      if (!boy.userData.carrying) {
-        boy.userData.tx = ball.position.x;
-        boy.userData.tz = ball.position.y < 2.6 ? ball.position.z : ballSpotZ;
-        boy.userData.pose = boyToBall > 0.45 ? "run" : "idle";
-        if (ball.position.y > BALL_RADIUS + 0.05) guideBall(ball.position.x, BALL_RADIUS, ball.position.z);
-        else guideBall(0.2, BALL_RADIUS, ballSpotZ);
-        return;
+      const side = scoredSign >= 0 ? 1 : -1;
+      boy.userData.carrying = false;
+      boy.userData.tx = side * 22.2;
+      boy.userData.tz = scoredSign * (BASELINE + 8.2);
+      boy.userData.pose = Math.hypot(boy.position.x - boy.userData.tx, boy.position.z - boy.userData.tz) > 0.6 ? "run" : "idle";
+      if ((boy.position.z - scoredSign * BASELINE) * scoredSign < 1.2 || inbounder && Math.hypot(boy.position.x - inbounder.position.x, boy.position.z - inbounder.position.z) < 14) {
+        boy.position.x = side * 22.2;
+        boy.position.z = scoredSign * (BASELINE + 8.2);
+        boy.userData.tx = boy.position.x;
+        boy.userData.tz = boy.position.z;
+        boy.userData.pose = "idle";
       }
       const inboundReady = Boolean(inbounder && Math.abs(inbounder.position.z) >= BASELINE + 1.4);
-      boy.userData.tx = 7.2;
-      boy.userData.tz = baseZ;
-      const nearInbounder = inbounder && Math.hypot(boy.position.x - inbounder.position.x, boy.position.z - inbounder.position.z) < 2.4;
-      if (!inboundReady || !nearInbounder) {
-        boy.userData.pose = Math.hypot(boy.position.x - 7.2, boy.position.z - baseZ) > 0.45 ? "run" : "idle";
-        ballMode = "guide";
-        ballGuide = null;
-        ballDriven = true;
-        ball.position.set(boy.position.x, 1.45, boy.position.z);
+      if (inboundReady) {
+        holdInbound(inbounder, scoredSign);
         return;
       }
-      holdInbound(inbounder, scoredSign);
-      boy.userData.carrying = false;
-      boy.userData.tx = boy.userData.homeX;
-      boy.userData.tz = boy.userData.homeZ;
+      guideBall(7.2, BALL_RADIUS, baseZ);
     }
     function nearestInboundMate(inboundTeam, inbounder, event) {
       const mates = lineupIds(inboundTeam, event).filter((id) => id !== inbounder.userData.player.id).map((id) => figures.get(id)).filter(Boolean);
@@ -33319,14 +34517,16 @@ ${shader.fragmentShader}`.replace(
       if (!inboundPass) retrieveMadeBall(scoredSign, inboundTeam, 0, event);
       const holding = Boolean(inbounder && dribbleOwner === inbounder.userData.player.id && Math.abs(inbounder.position.z) >= BASELINE + 1.2);
       if (holding && inbounder) holdInbound(inbounder, scoredSign);
-      if (holding && !inboundHoldAt) inboundHoldAt = performance.now();
-      if (holding && inboundHoldAt && performance.now() - inboundHoldAt > 700 && !inboundPass && inbounder) {
+      if (holding && !inboundHoldAt) inboundHoldAt = animTime;
+      const boyNow = ballBoys[scoredSign > 0 ? 1 : -1];
+      const boyClear = !inbounder || boyClearOfInbound(boyNow, inbounder, scoredSign);
+      if (holding && inboundHoldAt && animTime - inboundHoldAt > 1.05 && boyClear && !inboundPass && inbounder) {
         const receiver = nearestInboundMate(inboundTeam, inbounder, event);
         if (receiver) {
           inboundPass = {
             from: inbounder,
             to: receiver,
-            at: performance.now(),
+            at: animTime,
             start: ball.position.clone()
           };
           ballMode = "free";
@@ -33336,7 +34536,7 @@ ${shader.fragmentShader}`.replace(
         }
       }
       if ((inboundPass == null ? void 0 : inboundPass.from) && (inboundPass == null ? void 0 : inboundPass.to)) {
-        const u = Math.min(1, (performance.now() - inboundPass.at) / 700);
+        const u = Math.min(1, (animTime - inboundPass.at) / 0.7);
         inboundPass.from.userData.pose = "pass";
         inboundPass.from.userData.faceYaw = Math.atan2(inboundPass.to.position.x - inboundPass.from.position.x, inboundPass.to.position.z - inboundPass.from.position.z);
         inboundPass.to.userData.faceYaw = Math.atan2(inboundPass.from.position.x - inboundPass.to.position.x, inboundPass.from.position.z - inboundPass.to.position.z);
@@ -33344,12 +34544,16 @@ ${shader.fragmentShader}`.replace(
         lerpBall(inboundPass.start, handPoint(inboundPass.to, 4.3), u, 1.7);
         if (u >= 1) {
           holdBall(inboundPass.to);
+          if (inboundPass.from) inboundPass.from.userData.inboundHold = false;
+          inboundPass.to.userData.inboundHold = false;
           livePass = null;
           inboundPending = null;
           retrieveSign = 0;
           inboundPass = null;
           inboundHoldAt = 0;
           inboundDone = true;
+          attackDir = -scoredSign;
+          outletHoldAt = animTime;
           return true;
         }
       }
@@ -33361,6 +34565,87 @@ ${shader.fragmentShader}`.replace(
       while (performance.now() - started < 9e3 && inboundPending) {
         if (!pausedFn() && advanceInbound(scoredSign, inboundTeam, defendTeam, event)) return;
         await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+    }
+    function runOutlet(newOffense, newDefense, newSign, event) {
+      attackDir = newSign;
+      if ((outletPass == null ? void 0 : outletPass.from) && (outletPass == null ? void 0 : outletPass.to)) {
+        const u = Math.min(1, (animTime - outletPass.at) / 0.62);
+        ballMode = "free";
+        dribbleOwner = null;
+        outletPass.from.userData.pose = "pass";
+        outletPass.from.userData.faceYaw = Math.atan2(outletPass.to.position.x - outletPass.from.position.x, outletPass.to.position.z - outletPass.from.position.z);
+        outletPass.to.userData.faceYaw = Math.atan2(outletPass.from.position.x - outletPass.to.position.x, outletPass.from.position.z - outletPass.to.position.z);
+        livePass = { fromId: outletPass.from.userData.player.id, toId: outletPass.to.userData.player.id };
+        lerpBall(outletPass.start, handPoint(outletPass.to, 4.3), u, 2.2);
+        if (u >= 1) {
+          holdBall(outletPass.to);
+          outletPass = null;
+          outletHoldAt = animTime;
+          livePass = null;
+        }
+        return;
+      }
+      const handler = dribbleOwner ? figures.get(dribbleOwner) : null;
+      const offenseIds = lineupIds(newOffense, event);
+      if (handler && offenseIds.includes(handler.userData.player.id)) {
+        handler.userData.inboundHold = false;
+        handler.userData.pose = "dribble";
+        const top = newSign * (HOOP_Z - 26);
+        const ahead = (top - handler.position.z) * newSign > 1.2;
+        handler.userData.tx = ahead ? handler.position.x * 0.4 : handler.position.x;
+        handler.userData.tz = ahead ? handler.position.z + newSign * 8 : handler.position.z + newSign * 1.6;
+        handler.userData.faceYaw = Math.atan2(-handler.position.x * 0.15, newSign * HOOP_Z - handler.position.z);
+        if (!outletHoldAt) outletHoldAt = animTime;
+        if (animTime - outletHoldAt > 0.32) {
+          let mate = null;
+          let best = 1.4;
+          for (const id of offenseIds) {
+            const fig = figures.get(id);
+            if (!fig || fig === handler) continue;
+            const d = Math.hypot(fig.position.x - handler.position.x, fig.position.z - handler.position.z);
+            const aheadMate = (fig.position.z - handler.position.z) * newSign > -2;
+            if (aheadMate && d > best) {
+              best = d;
+              mate = fig;
+            }
+          }
+          if (!mate) {
+            for (const id of offenseIds) {
+              const fig = figures.get(id);
+              if (!fig || fig === handler) continue;
+              const d = Math.hypot(fig.position.x - handler.position.x, fig.position.z - handler.position.z);
+              if (d > best) {
+                best = d;
+                mate = fig;
+              }
+            }
+          }
+          if (!mate) {
+            mate = offenseIds.map((id) => figures.get(id)).find((fig) => fig && fig !== handler) || null;
+          }
+          if (mate) {
+            outletPass = { from: handler, to: mate, at: animTime, start: handPoint(handler, 4.5).clone() };
+            outletHoldAt = 0;
+          }
+        }
+      }
+      for (const id of offenseIds) {
+        const fig = figures.get(id);
+        if (!fig || fig === handler) continue;
+        fig.userData.tx = fig.position.x * 0.82;
+        fig.userData.tz = fig.position.z + newSign * 6.5;
+        if ((fig.userData.tz - newSign * (BASELINE - 3)) * newSign > 0) fig.userData.tz = newSign * (BASELINE - 3);
+        fig.userData.pose = "run";
+        fig.userData.faceYaw = Math.atan2(-fig.position.x * 0.1, newSign * HOOP_Z - fig.position.z);
+      }
+      for (const id of lineupIds(newDefense, event)) {
+        const fig = figures.get(id);
+        if (!fig) continue;
+        fig.userData.tx = fig.position.x * 0.85;
+        fig.userData.tz = fig.position.z + newSign * 5.5;
+        if ((fig.userData.tz - newSign * (BASELINE - 4)) * newSign > 0) fig.userData.tz = newSign * (BASELINE - 4);
+        fig.userData.pose = "run";
       }
     }
     function sendUnit(team, onOffense, sign, t = 0) {
@@ -33426,8 +34711,8 @@ ${shader.fragmentShader}`.replace(
     function noteMake(sign) {
       const y = ball.position.y;
       const inRim = Math.abs(ball.position.x) < 0.85 && Math.abs(ball.position.z - sign * HOOP_Z) < 0.85;
-      const inside = y < 9.72 && y > 2.4;
-      const crossed = rimPrevY != null && rimPrevY >= 9.72 && y < 9.72;
+      const inside = y < 8.15 && y > 2.2;
+      const crossed = rimPrevY != null && rimPrevY >= 9.72 && y < 8.15;
       if (inRim && (inside || crossed)) {
         makeShown = true;
         rimReached = true;
@@ -33442,7 +34727,10 @@ ${shader.fragmentShader}`.replace(
       const held = Math.min(1, t / 0.62);
       const fall = t <= 0.62 ? 0 : (t - 0.62) / 0.38;
       const yIn = 9.12;
-      const y = t <= 0.62 ? 9.78 - held * (9.78 - yIn) : Math.max(BALL_RADIUS, yIn - fall * (yIn - BALL_RADIUS));
+      let y = t <= 0.62 ? 9.78 - held * (9.78 - yIn) : Math.max(BALL_RADIUS, yIn - fall * (yIn - BALL_RADIUS));
+      if (ball.position.y < y - 0.05 && Math.abs(ball.position.x) < 1.1 && Math.abs(ball.position.z - sign * HOOP_Z) < 1.1) {
+        y = Math.max(BALL_RADIUS, ball.position.y - 0.12);
+      }
       ball.position.set(0, y, sign * HOOP_Z);
       ballDriven = true;
       noteMake(sign);
@@ -33451,7 +34739,7 @@ ${shader.fragmentShader}`.replace(
       freezePlay();
     }
     function shotFlightSeconds(event) {
-      if (event.shotType === "dunk") return 0.55;
+      if (event.shotType === "dunk") return 0.92;
       if (event.shotType === "layup") return 0.7;
       if (event.shotType === "three") return 1.05;
       return 0.85;
@@ -33677,17 +34965,32 @@ ${shader.fragmentShader}`.replace(
       const sign = pending.sign || attackDir || 1;
       const shooter = figures.get(pending.shooterId);
       const rim = new Vector3(0, 9.78, sign * HOOP_Z);
+      const alreadyDropping = ball.position.y < 9.35 && Math.abs(ball.position.x) < 1.05 && Math.abs(ball.position.z - sign * HOOP_Z) < 1.05;
+      if (alreadyDropping) {
+        const fromY = ball.position.y;
+        await animate(520, (u) => {
+          ballMode = "free";
+          dribbleOwner = null;
+          ball.position.set(0, Math.max(BALL_RADIUS, fromY - u * (fromY - BALL_RADIUS)), sign * HOOP_Z);
+          noteMake(sign);
+        });
+        return makeShown;
+      }
       if (shooter) {
-        const spotZ = pending.kind === "freethrow" ? sign * (BASELINE - 19.55) : pending.shotType === "dunk" || pending.shotType === "layup" ? sign * (HOOP_Z - 2.6) : shooter.position.z;
-        const spotX = pending.kind === "freethrow" ? 0 : shooter.position.x;
+        const recorded = pending.shotSpot;
+        const spotZ = pending.kind === "freethrow" ? sign * (BASELINE - 19.55) : pending.shotType === "dunk" || pending.shotType === "layup" ? sign * (HOOP_Z - 2.4) : recorded ? sign * (HOOP_Z - recorded.zFromHoop) : shooter.position.z;
+        const spotX = pending.kind === "freethrow" ? 0 : recorded && pending.shotType !== "dunk" && pending.shotType !== "layup" ? recorded.x : pending.shotType === "dunk" || pending.shotType === "layup" ? ((recorded == null ? void 0 : recorded.x) || 0) * 0.35 : shooter.position.x;
         shooter.userData.tx = spotX;
         shooter.userData.tz = spotZ;
         shooter.userData.faceYaw = Math.atan2(0 - shooter.position.x, sign * HOOP_Z - shooter.position.z);
-        const travelMs = Math.min(1800, Math.max(280, Math.hypot(shooter.position.x - spotX, shooter.position.z - spotZ) / 17 * 1e3));
-        if (Math.hypot(shooter.position.x - spotX, shooter.position.z - spotZ) > 1.6) {
+        const travelMs = Math.min(3200, Math.max(280, Math.hypot(shooter.position.x - spotX, shooter.position.z - spotZ) / 17 * 1e3));
+        if (Math.hypot(shooter.position.x - spotX, shooter.position.z - spotZ) > 1.15) {
           shooter.userData.pose = "run";
           await animate(travelMs, () => {
             holdBall(shooter);
+            shooter.userData.pose = "run";
+            shooter.userData.tx = spotX;
+            shooter.userData.tz = spotZ;
           });
         }
         holdBall(shooter);
@@ -33703,13 +35006,33 @@ ${shader.fragmentShader}`.replace(
         }
         const release = ball.position.clone();
         shotReleased = true;
-        const flightMs = pending.shotType === "three" ? 980 : pending.kind === "freethrow" ? 1100 : 760;
-        await animate(flightMs, (u) => {
-          ballMode = "free";
-          dribbleOwner = null;
-          lerpBall(release, rim, u, pending.shotType === "three" ? 5.2 : 3.6);
-          noteMake(sign);
-        });
+        if (pending.shotType === "dunk") {
+          await animate(920, (u) => {
+            ballMode = "free";
+            dribbleOwner = null;
+            shooter.userData.pose = "dunk";
+            shooter.userData.jump = Math.sin(Math.min(1, u * 1.05) * Math.PI) * 3.35;
+            shooter.position.y = shooter.userData.jump;
+            if (u < 0.62) {
+              const rise = handPoint(shooter, 9.6);
+              rise.y = Math.max(rise.y, 9.1 + u * 3.4);
+              ball.position.lerp(rise, 0.5);
+            } else {
+              const drop = (u - 0.62) / 0.38;
+              ball.position.lerp(new Vector3(0, 10.95 - drop * 3.7, sign * HOOP_Z), 0.62);
+              noteMake(sign);
+            }
+          });
+          shooter.userData.jump = 0;
+        } else {
+          const flightMs = pending.shotType === "three" ? 980 : pending.kind === "freethrow" ? 1100 : 760;
+          await animate(flightMs, (u) => {
+            ballMode = "free";
+            dribbleOwner = null;
+            lerpBall(release, rim, u, pending.shotType === "three" ? 5.2 : 3.6);
+            noteMake(sign);
+          });
+        }
       }
       await animate(620, (u) => {
         ballMode = "free";
@@ -33737,6 +35060,8 @@ ${shader.fragmentShader}`.replace(
       inboundHoldAt = 0;
       inboundPass = null;
       inboundDone = false;
+      outletPass = null;
+      outletHoldAt = 0;
       ballDriven = false;
       pendingMake = null;
       if (event.type !== "freethrow") freeThrowSign = 0;
@@ -33754,6 +35079,7 @@ ${shader.fragmentShader}`.replace(
       for (const fig of figures.values()) {
         fig.userData.jump = 0;
         fig.userData.cutToShot = false;
+        fig.userData.inboundHold = false;
       }
       if (event.type === "period") {
         setCamera("sideline");
@@ -33770,7 +35096,33 @@ ${shader.fragmentShader}`.replace(
         const starter = figures.get(onCourtId(offense, event, "PG"));
         if (starter) holdBall(starter);
         playShown = true;
-        await animate(durationMs, () => {
+        let openPass = null;
+        let openHoldUntil = 0.45;
+        let openSwing = 0;
+        await animate(durationMs, (_u, elapsed) => {
+          const t = elapsed / 1e3;
+          if ((openPass == null ? void 0 : openPass.from) && (openPass == null ? void 0 : openPass.to)) {
+            const u = Math.min(1, (t - openPass.at) / 0.62);
+            ballMode = "free";
+            dribbleOwner = null;
+            openPass.from.userData.pose = "pass";
+            openPass.from.userData.faceYaw = Math.atan2(openPass.to.position.x - openPass.from.position.x, openPass.to.position.z - openPass.from.position.z);
+            lerpBall(openPass.start, handPoint(openPass.to, 4.3), u, 2.2);
+            if (u >= 1) {
+              holdBall(openPass.to);
+              openPass = null;
+              openHoldUntil = t + 0.32;
+            }
+            return;
+          }
+          const handler = dribbleOwner ? figures.get(dribbleOwner) : null;
+          if (!handler || t < openHoldUntil) return;
+          const mates = lineupIds(offense, event).map((id) => figures.get(id)).filter((fig) => fig && fig !== handler);
+          if (!mates.length) return;
+          const to = mates[openSwing % mates.length];
+          openSwing += 1;
+          openHoldUntil = t + 0.32;
+          openPass = { from: handler, to, at: t, start: handPoint(handler, 4.5).clone() };
         });
         return;
       }
@@ -33846,6 +35198,7 @@ ${shader.fragmentShader}`.replace(
         guideBall(ball.position.x, BALL_RADIUS, ball.position.z);
         const halftime = event.type === "period_end" && event.period === 2;
         const walk = event.type !== "game_end";
+        const benchSlot = { home: 0, away: 0 };
         for (const fig of figures.values()) {
           fig.userData.jump = 0;
           if (fig.userData.sitting) {
@@ -33854,15 +35207,20 @@ ${shader.fragmentShader}`.replace(
           }
           const homeSide = fig.userData.team.id === home.id;
           if (walk) {
-            fig.userData.tx = halftime ? homeSide ? -16 : 16 : -(COURT_W / 2 + 2.4);
-            fig.userData.tz = halftime ? homeSide ? BASELINE + 4 : -(BASELINE + 4) : homeSide ? -14 : 14;
+            const slot = benchSlot[homeSide ? "home" : "away"]++;
+            fig.userData.tx = halftime ? homeSide ? -16 : 16 : -(COURT_W / 2 - 1.4);
+            fig.userData.tz = halftime ? homeSide ? BASELINE + 2.2 + slot * 2.4 : -(BASELINE + 2.2 + slot * 2.4) : homeSide ? -20 + slot * 3.1 : 6 + slot * 3.1;
             fig.userData.pose = "run";
           }
         }
         await animate(durationMs, (_u, elapsed) => {
-          if (!walk || elapsed >= 4500) freezePlay();
+          if (!walk || elapsed >= 4500) {
+            freezePlay();
+            playShown = true;
+          }
         });
         freezePlay();
+        playShown = true;
         return;
       }
       if (event.type === "substitution") {
@@ -34079,6 +35437,8 @@ ${shader.fragmentShader}`.replace(
       };
       let swingCount = 0;
       let swingHoldUntil = 0;
+      let heldSince = 0;
+      let heldId = null;
       let outletHadBall = false;
       let lastSwingId = null;
       const outlet = passer || shooter;
@@ -34090,18 +35450,24 @@ ${shader.fragmentShader}`.replace(
       };
       const spacedMate = (handler, skipId = null) => {
         let best = null;
-        let bestD = 4.5;
+        let bestD = 1.5;
+        let fallback = null;
+        let fallbackD = 1.5;
         for (const id of lineupIds(offense, event)) {
           const fig = figures.get(id);
           if (!fig || fig === handler) continue;
-          if (skipId && fig.userData.player.id === skipId) continue;
           const d = Math.hypot(fig.position.x - handler.position.x, fig.position.z - handler.position.z);
+          if (d > fallbackD) {
+            fallbackD = d;
+            fallback = fig;
+          }
+          if (skipId && fig.userData.player.id === skipId) continue;
           if (d > bestD) {
             bestD = d;
             best = fig;
           }
         }
-        return best;
+        return best || fallback;
       };
       const runOffense = (t) => {
         var _a, _b, _c;
@@ -34122,6 +35488,19 @@ ${shader.fragmentShader}`.replace(
             guardMan();
             return;
           }
+          if (!chainPass && inbounder && dribbleOwner === inbounder.userData.player.id) {
+            retrieveMadeBall(inboundPending.scoredSign, offense, 4 + t, event);
+            if (!inboundHoldAt) inboundHoldAt = animTime;
+            const boy = ballBoys[inboundPending.scoredSign > 0 ? 1 : -1];
+            const parkSign = inboundPending.scoredSign >= 0 ? 1 : -1;
+            boy.userData.tx = parkSign * 22.2;
+            boy.userData.tz = inboundPending.scoredSign * (BASELINE + 8.2);
+            if (animTime - inboundHoldAt < 1.05 || !boyClearOfInbound(boy, inbounder, inboundPending.scoredSign)) {
+              holdInbound(inbounder, inboundPending.scoredSign);
+              guardMan();
+              return;
+            }
+          }
           if (inbounder && receiver && inbounder !== receiver) {
             if (!chainPass) chainPass = { from: inbounder, to: receiver, at: t, start: handPoint(inbounder, 4.5).clone(), inbound: true };
             const u = Math.min(1, (t - chainPass.at) / 0.9);
@@ -34138,6 +35517,8 @@ ${shader.fragmentShader}`.replace(
               retrieveSign = 0;
               chainPass = null;
               inboundDone = true;
+              attackDir = sign;
+              outletHoldAt = animTime;
               chainAt = Math.max(0, passChain.indexOf(receiver.userData.player.id));
             }
             guardMan();
@@ -34150,7 +35531,7 @@ ${shader.fragmentShader}`.replace(
         const passesLeft = Math.max(0, passChain.length - 1 - chainAt);
         const timeLeft = actionStart - t;
         if (chainPass && chainPass.from && chainPass.to) {
-          const u = Math.min(1, (t - chainPass.at) / 0.92);
+          const u = Math.min(1, (t - chainPass.at) / 0.58);
           ballMode = "free";
           dribbleOwner = null;
           livePass = { fromId: chainPass.from.userData.player.id, toId: chainPass.to.userData.player.id };
@@ -34176,7 +35557,7 @@ ${shader.fragmentShader}`.replace(
           return;
         }
         if (swingPass && swingPass.from && swingPass.to) {
-          const u = Math.min(1, (t - swingPass.at) / 0.92);
+          const u = Math.min(1, (t - swingPass.at) / 0.58);
           ballMode = "free";
           dribbleOwner = null;
           livePass = { fromId: swingPass.from.userData.player.id, toId: swingPass.to.userData.player.id };
@@ -34198,12 +35579,30 @@ ${shader.fragmentShader}`.replace(
         const handlerSpot = handler ? offSpots.find((spot) => spot.id === handler.userData.player.id) : null;
         const settled = Boolean(handler && (Math.hypot(handler.position.x - initiation(handler).x, handler.position.z - initiation(handler).z) < 2.4 || handlerSpot && Math.hypot(handler.position.x - handlerSpot.x, handler.position.z - handlerSpot.z) < 2.6));
         const handlerHasBall = Boolean(handler && dribbleOwner === handler.userData.player.id);
+        if (handlerHasBall && handler.userData.player.id !== heldId) {
+          heldId = handler.userData.player.id;
+          heldSince = t;
+        }
+        if (!handlerHasBall) heldId = null;
         if (handlerHasBall && outlet && handler === outlet) outletHadBall = true;
-        const shotWindow = t >= actionStart - 2.6;
+        const shotWindow = t >= actionStart - 0.85;
+        const shooterAboutToShoot = Boolean(shooter && handler === shooter && shotWindow);
+        if (handlerHasBall && !shooterAboutToShoot && heldId && t - heldSince > 0.28 && !(event.type === "turnover" && event.steal)) {
+          const mate = spacedMate(handler, lastSwingId) || lineupIds(offense, event).map((id) => figures.get(id)).find((fig) => fig && fig !== handler);
+          if (mate) {
+            swingCount += 1;
+            swingHoldUntil = t + 0.1;
+            lastSwingId = handler.userData.player.id;
+            swingPass = { from: handler, to: mate, at: t, start: handPoint(handler, 4.6).clone(), returning: false };
+            heldId = null;
+            guardMan();
+            return;
+          }
+        }
         if (event.type !== "turnover" && handlerHasBall && shooter && handler === shooter && !shotWindow && halfCourt && t > 0.7 && t >= swingHoldUntil) {
           const mate = spacedMate(handler);
           if (mate) {
-            swingHoldUntil = t + 1.35;
+            swingHoldUntil = t + 0.16;
             lastSwingId = handler.userData.player.id;
             swingPass = { from: handler, to: mate, at: t, start: handPoint(handler, 4.6).clone(), returning: false };
             guardMan();
@@ -34217,15 +35616,26 @@ ${shader.fragmentShader}`.replace(
           guardMan();
           return;
         }
-        const readyToPass = settled || t >= swingHoldUntil + 0.4;
-        if (event.type !== "turnover" && handlerHasBall && halfCourt && readyToPass && !shotWindow && swingCount < 6 && timeLeft > 2.4 && t > 0.8 && t >= swingHoldUntil) {
+        const readyToPass = settled || t >= swingHoldUntil + 0.18;
+        if (event.type !== "turnover" && handlerHasBall && halfCourt && readyToPass && !shotWindow && swingCount < 14 && timeLeft > 1.15 && t > 0.35 && t >= swingHoldUntil) {
           const mate = spacedMate(handler);
-          const openMate = mate && mate.userData.player.id !== lastSwingId ? mate : spacedMate(handler);
+          const openMate = mate && mate.userData.player.id !== lastSwingId ? mate : spacedMate(handler, lastSwingId);
           if (openMate) {
             swingCount += 1;
-            swingHoldUntil = t + 0.95;
+            swingHoldUntil = t + 0.14;
             lastSwingId = handler.userData.player.id;
             swingPass = { from: handler, to: openMate, at: t, start: handPoint(handler, 4.6).clone(), returning: false };
+            guardMan();
+            return;
+          }
+        }
+        if (event.type !== "turnover" && handlerHasBall && !shooterAboutToShoot && heldId && t - heldSince > 0.42 && t >= swingHoldUntil) {
+          const mate = spacedMate(handler, lastSwingId);
+          if (mate) {
+            swingCount += 1;
+            swingHoldUntil = t + 0.14;
+            lastSwingId = handler.userData.player.id;
+            swingPass = { from: handler, to: mate, at: t, start: handPoint(handler, 4.6).clone(), returning: false };
             guardMan();
             return;
           }
@@ -34241,6 +35651,9 @@ ${shader.fragmentShader}`.replace(
           } else if ((handler.position.z - dest.z) * sign > 1.2) {
             dest.x = handler.position.x;
             dest.z = handler.position.z;
+          } else if (!shotWindow && Math.hypot(handler.position.x - dest.x, handler.position.z - dest.z) < 1.1) {
+            dest.x = handler.position.x;
+            dest.z = handler.position.z + sign * 2.2;
           }
           if (Math.hypot(dest.x - ((_a = handler.userData.tx) != null ? _a : dest.x), dest.z - ((_b = handler.userData.tz) != null ? _b : dest.z)) > 1.1) {
             handler.userData.tx = dest.x;
@@ -34254,7 +35667,7 @@ ${shader.fragmentShader}`.replace(
         for (const spot of offSpots) {
           const fig = figures.get(spot.id);
           if (!fig || fig === handler) continue;
-          if (fig === shooter && (t >= actionStart - 2.6 || fig.userData.cutToShot)) {
+          if (fig === shooter && (t >= actionStart - 1.15 || fig.userData.cutToShot)) {
             fig.userData.cutToShot = true;
             fig.userData.tx = event.shotType === "dunk" || event.shotType === "layup" ? shotSpot.x * 0.35 : shotSpot.x;
             fig.userData.tz = event.shotType === "dunk" || event.shotType === "layup" ? sign * (HOOP_Z - 2.4) : shotSpot.z;
@@ -34432,9 +35845,9 @@ ${shader.fragmentShader}`.replace(
         const timeForShot = Math.max(1.8, passLen + gatherLen + flightLen + finishLen + 0.35);
         const remain = totalSec - t;
         const shotCommitted = shotAt != null || stealAtBall != null || phase === "gather" || phase === "flight" || phase === "finish" || phase === "steal" || phase === "ftgather" || phase === "ftflight";
-        if (shooter && (event.type === "shot" || event.andOneMade) && (t >= actionStart - 2.6 || remain < timeForShot + 2.4)) {
-          shooter.userData.tx = event.shotType === "dunk" ? shotSpot.x * 0.3 : shotSpot.x;
-          shooter.userData.tz = event.shotType === "dunk" ? sign * (HOOP_Z - 2.2) : shotSpot.z;
+        if (shooter && (event.type === "shot" || event.andOneMade) && (t >= actionStart - 3.4 || remain < timeForShot + 2.4)) {
+          shooter.userData.tx = event.shotType === "dunk" || event.shotType === "layup" ? shotSpot.x * 0.3 : shotSpot.x;
+          shooter.userData.tz = event.shotType === "dunk" || event.shotType === "layup" ? sign * (HOOP_Z - 2.2) : shotSpot.z;
         }
         const passInAir = Boolean(swingPass || chainPass);
         const mustAct = remain <= timeForShot || t >= actionStart;
@@ -34487,9 +35900,31 @@ ${shader.fragmentShader}`.replace(
             passTo(passer, 4.3);
             return;
           }
+          const rimFinish = event.shotType === "dunk" || event.shotType === "layup";
+          const tx = rimFinish ? shotSpot.x * 0.35 : shotSpot.x;
+          const tz = rimFinish ? sign * (HOOP_Z - 2.4) : shotSpot.z;
+          const spotGap = Math.hypot(shooter.position.x - tx, shooter.position.z - tz);
+          shooter.userData.tx = tx;
+          shooter.userData.tz = tz;
+          shooter.userData.pose = spotGap > 0.8 ? "run" : "idle";
+          if (spotGap > (rimFinish ? 1.7 : 1.15)) {
+            guardMan();
+            return;
+          }
           passTo(shooter, 4.4);
           return;
         } else if (shooter && !shooterNow && !shotCommitted && event.type !== "turnover" && event.type !== "foul") {
+          const rimFinish = event.shotType === "dunk" || event.shotType === "layup";
+          const tx = rimFinish ? shotSpot.x * 0.35 : shotSpot.x;
+          const tz = rimFinish ? sign * (HOOP_Z - 2.4) : shotSpot.z;
+          const spotGap = Math.hypot(shooter.position.x - tx, shooter.position.z - tz);
+          shooter.userData.tx = tx;
+          shooter.userData.tz = tz;
+          if (spotGap > (rimFinish ? 1.7 : 1.15)) {
+            shooter.userData.pose = "run";
+            guardMan();
+            return;
+          }
           passTo(shooter, 4.3);
           return;
         }
@@ -34575,11 +36010,43 @@ ${shader.fragmentShader}`.replace(
           playShown = true;
           return;
         }
+        if (shooter && (event.type === "shot" || event.andOneMade) && dribbleOwner === shooter.userData.player.id) {
+          const rimFinish = event.shotType === "dunk" || event.shotType === "layup";
+          const tx = rimFinish ? shotSpot.x * 0.35 : shotSpot.x;
+          const tz = rimFinish ? sign * (HOOP_Z - 2.4) : shotSpot.z;
+          shooter.userData.tx = tx;
+          shooter.userData.tz = tz;
+          shooter.userData.faceYaw = Math.atan2(0 - shooter.position.x, sign * HOOP_Z - shooter.position.z);
+          const spotGap = Math.hypot(shooter.position.x - tx, shooter.position.z - tz);
+          const arrive = rimFinish ? 1.7 : 1.15;
+          if (spotGap > arrive) {
+            holdBall(shooter);
+            shooter.userData.pose = "run";
+            shooter.userData.tx = tx;
+            shooter.userData.tz = tz;
+            guardMan();
+            return;
+          }
+        }
         if (shotAt == null) shotAt = t;
         const gatherAt = shotAt;
         const flightAt = gatherAt + gatherLen;
         const finishAt = flightAt + flightLen;
         if (shooter && dribbleOwner !== shooter.userData.player.id && phase !== "gather" && phase !== "flight" && phase !== "finish") {
+          const rimFinish = event.shotType === "dunk" || event.shotType === "layup";
+          const tx = rimFinish ? shotSpot.x * 0.35 : shotSpot.x;
+          const tz = rimFinish ? sign * (HOOP_Z - 2.4) : shotSpot.z;
+          const spotGap = Math.hypot(shooter.position.x - tx, shooter.position.z - tz);
+          shooter.userData.tx = tx;
+          shooter.userData.tz = tz;
+          shooter.userData.pose = spotGap > 0.8 ? "run" : "idle";
+          shooter.userData.faceYaw = Math.atan2(0 - shooter.position.x, sign * HOOP_Z - shooter.position.z);
+          if (spotGap > (rimFinish ? 1.7 : 1.15)) {
+            const holder2 = dribbleOwner ? figures.get(dribbleOwner) : null;
+            if (holder2 && holder2 !== shooter) holder2.userData.pose = "dribble";
+            guardMan();
+            return;
+          }
           passTo(shooter, 4.3);
           return;
         } else if (t < flightAt) {
@@ -34595,28 +36062,30 @@ ${shader.fragmentShader}`.replace(
           if (shooter) shooter.userData.pose = event.shotType === "dunk" ? "dunk" : "shoot";
           const shotU = Math.min(1, (t - flightAt) / Math.max(0.08, flightLen));
           shotReleased = true;
-          pendingMake = { sign, shooterId: event.shooterId, shotType: event.shotType, kind: "shot" };
+          pendingMake = { sign, shooterId: event.shooterId, shotType: event.shotType, kind: "shot", shotSpot: event.shotSpot || null };
           if (event.shotType === "dunk" && shooter) {
-            shooter.userData.tx = shotSpot.x * (1 - shotU) * 0.25;
-            shooter.userData.tz = sign * (HOOP_Z - 1.05);
-            shooter.userData.jump = Math.sin(Math.min(1, shotU * 1.05) * Math.PI) * 2.15;
+            shooter.userData.tx = shotSpot.x * 0.2;
+            shooter.userData.tz = sign * (HOOP_Z - 1.35);
+            shooter.userData.jump = Math.sin(Math.min(1, shotU * 1.05) * Math.PI) * 3.35;
+            shooter.position.y = shooter.userData.jump;
             shooter.userData.pose = "dunk";
             if (defender) {
               defender.userData.tx = shooter.position.x * 0.4;
-              defender.userData.tz = sign * (HOOP_Z - 3.2);
-              defender.userData.pose = "run";
+              defender.userData.tz = sign * (HOOP_Z - 2.6);
+              defender.userData.pose = "shoot";
+              defender.userData.jump = Math.sin(Math.min(1, shotU) * Math.PI) * 1.15;
             }
-            if (shotU < 0.58) {
-              const hand = handPoint(shooter, 9.2);
-              hand.y = Math.max(hand.y, 8.4 + shotU * 3.4);
-              ball.position.lerp(hand, 0.45);
+            if (shotU < 0.62) {
+              const hand = handPoint(shooter, 9.6);
+              hand.y = Math.max(hand.y, 9.1 + shotU * 3.6);
+              ball.position.lerp(hand, 0.5);
             } else if (event.made && !event.blocked) {
-              const drop = (shotU - 0.58) / 0.42;
-              const through = new Vector3(0, 10.85 - drop * 3.5, sign * HOOP_Z);
-              ball.position.lerp(through, 0.55);
+              const drop = (shotU - 0.62) / 0.38;
+              const through = new Vector3(0, 10.95 - drop * 3.7, sign * HOOP_Z);
+              ball.position.lerp(through, 0.62);
               noteMake(sign);
             } else {
-              const drop = (shotU - 0.58) / 0.42;
+              const drop = (shotU - 0.62) / 0.38;
               const away2 = new Vector3(missSide * (0.7 + drop * 1.4), 10.15 - drop * 2.2, sign * (HOOP_Z - 0.3 - drop * 1.6));
               ball.position.lerp(away2, 0.55);
             }
@@ -34652,11 +36121,15 @@ ${shader.fragmentShader}`.replace(
           }
         } else if (t < finishAt + finishLen) {
           enter("finish");
-          if (shooter) shooter.userData.jump = 0;
+          const endU = Math.min(1, (t - finishAt) / Math.max(0.08, finishLen));
+          if (event.shotType === "dunk" && shooter && endU < 0.32) {
+            shooter.userData.pose = "dunk";
+            shooter.userData.jump = (1 - endU / 0.32) * 1.55;
+            shooter.position.y = shooter.userData.jump;
+          } else if (shooter) shooter.userData.jump = 0;
           if (defender) defender.userData.jump = 0;
           const finishBlocker = event.blockerId ? figures.get(event.blockerId) : null;
           if (finishBlocker) finishBlocker.userData.jump = 0;
-          const endU = Math.min(1, (t - finishAt) / Math.max(0.08, finishLen));
           if (event.made && !event.blocked) {
             noteMake(sign);
             const deepMake = event.shotType === "three" && event.shotSpot && Math.hypot(event.shotSpot.x, event.shotSpot.zFromHoop) >= 28;
@@ -34675,15 +36148,44 @@ ${shader.fragmentShader}`.replace(
             lerpBall(phaseFrom, end, (endU - 0.42) / 0.58, 1.1);
           }
         } else if (!shotReleased || (event.made || event.andOneMade) && !event.blocked && !makeShown) {
+          const rimFinish = event.shotType === "dunk" || event.shotType === "layup";
+          const tx = rimFinish ? shotSpot.x * 0.35 : shotSpot.x;
+          const tz = rimFinish ? sign * (HOOP_Z - 2.4) : shotSpot.z;
+          const spotGap = shooter ? Math.hypot(shooter.position.x - tx, shooter.position.z - tz) : 0;
+          if (!shotReleased && shooter && spotGap > (rimFinish ? 1.7 : 1.15)) {
+            holdBall(shooter);
+            shooter.userData.pose = "run";
+            shooter.userData.tx = tx;
+            shooter.userData.tz = tz;
+            return;
+          }
           if (shooter) shooter.userData.pose = event.shotType === "dunk" ? "dunk" : "shoot";
           if (!shotReleased) {
             shotReleased = true;
-            pendingMake = { sign, shooterId: event.shooterId, shotType: event.shotType, kind: "shot" };
+            pendingMake = { sign, shooterId: event.shooterId, shotType: event.shotType, kind: "shot", shotSpot: event.shotSpot || null };
           }
           const lateU = Math.min(1, (t - finishAt) / 0.7);
-          lerpBall(phaseFrom, event.made && !event.blocked ? rim : miss, lateU, event.shotType === "three" ? 5.2 : 3.4);
-          if (event.made && !event.blocked) noteMake(sign);
-          else if (lateU > 0.92) playShown = true;
+          if (event.shotType === "dunk" && shooter) {
+            shooter.userData.pose = "dunk";
+            shooter.userData.jump = Math.sin(Math.min(1, lateU * 1.05) * Math.PI) * 3.35;
+            shooter.position.y = shooter.userData.jump;
+            if (lateU < 0.62) {
+              const hand = handPoint(shooter, 9.6);
+              hand.y = Math.max(hand.y, 9.1 + lateU * 3.6);
+              ball.position.lerp(hand, 0.5);
+            } else if (event.made && !event.blocked) {
+              const drop = (lateU - 0.62) / 0.38;
+              ball.position.lerp(new Vector3(0, 10.95 - drop * 3.7, sign * HOOP_Z), 0.62);
+              noteMake(sign);
+            } else {
+              lerpBall(phaseFrom, miss, lateU, 1.2);
+              if (lateU > 0.92) playShown = true;
+            }
+          } else {
+            lerpBall(phaseFrom, event.made && !event.blocked ? rim : miss, lateU, event.shotType === "three" ? 5.2 : 3.4);
+            if (event.made && !event.blocked) noteMake(sign);
+            else if (lateU > 0.92) playShown = true;
+          }
         } else if (periodIsOver(event, nextEvent)) {
           freezePlay();
         } else {
@@ -34696,20 +36198,32 @@ ${shader.fragmentShader}`.replace(
               if (!inboundDone) {
                 inboundPending = inboundPending || { scoredSign: sign, playerId: onCourtId(defense, event, "PG") };
                 advanceInbound(sign, defense, offense, event);
+              } else {
+                runOutlet(defense, offense, -sign, event);
               }
             } else if (event.made) {
               sendUnit(nextOffense, true, nextSign, t);
               sendUnit(nextDefense, false, nextSign, t);
-              holdBall(shooter);
+              if (shooter) {
+                shooter.userData.tx = 0;
+                shooter.userData.tz = sign * (BASELINE - 19.55);
+                const lineGap = Math.hypot(shooter.position.x, shooter.position.z - shooter.userData.tz);
+                shooter.userData.pose = lineGap > 0.45 ? "run" : "idle";
+                shooter.userData.faceYaw = Math.atan2(-shooter.position.x, sign * HOOP_Z - shooter.position.z);
+                const hand = handPoint(shooter, 3.5);
+                if (ball.position.distanceTo(hand) > 1.6) guideBall(hand.x, Math.max(1.2, hand.y), hand.z);
+                else holdBall(shooter);
+                if (lineGap <= 0.45) shooter.userData.pose = "idle";
+              }
             } else {
-              sendUnit(nextOffense, true, nextSign, t);
-              sendUnit(nextDefense, false, nextSign, t);
-              holdBall(rebounder);
+              attackDir = nextSign;
+              if (rebounder && dribbleOwner !== rebounder.userData.player.id) holdBall(rebounder);
+              runOutlet(nextOffense, nextDefense, nextSign, event);
             }
           } else {
-            holdBall(rebounder || shooter);
-            sendUnit(offense, true, sign, t);
-            sendUnit(defense, false, sign, t);
+            attackDir = sign;
+            if ((rebounder || shooter) && dribbleOwner !== (rebounder || shooter).userData.player.id) holdBall(rebounder || shooter);
+            runOutlet(offense, defense, sign, event);
           }
         }
       });
@@ -34754,7 +36268,7 @@ ${shader.fragmentShader}`.replace(
       }
       shotAnchor = null;
       if ((event.made || event.andOneMade) && !event.blocked && !makeShown) {
-        pendingMake = { sign, shooterId: event.shooterId, shotType: event.shotType, kind: "shot" };
+        pendingMake = { sign, shooterId: event.shooterId, shotType: event.shotType, kind: "shot", shotSpot: event.shotSpot || null };
         await showMadeShot(pendingMake);
       }
       if (event.type === "turnover" && event.steal) {
@@ -34807,7 +36321,7 @@ ${shader.fragmentShader}`.replace(
       },
       async finishMake() {
         if (makeShown) return true;
-        const pending = pendingMake || { sign: attackDir || 1, shooterId: liveEvent == null ? void 0 : liveEvent.shooterId, shotType: liveEvent == null ? void 0 : liveEvent.shotType, kind: (liveEvent == null ? void 0 : liveEvent.type) === "freethrow" ? "freethrow" : "shot" };
+        const pending = pendingMake || { sign: attackDir || 1, shooterId: liveEvent == null ? void 0 : liveEvent.shooterId, shotType: liveEvent == null ? void 0 : liveEvent.shotType, kind: (liveEvent == null ? void 0 : liveEvent.type) === "freethrow" ? "freethrow" : "shot", shotSpot: (liveEvent == null ? void 0 : liveEvent.shotSpot) || null };
         await showMadeShot(pending);
         return makeShown;
       },
@@ -34831,6 +36345,12 @@ ${shader.fragmentShader}`.replace(
       liveLine() {
         var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m2, _n, _o;
         const shooterFig = (liveEvent == null ? void 0 : liveEvent.shooterId) ? figures.get(liveEvent.shooterId) : null;
+        const stopScore = (liveEvent == null ? void 0 : liveEvent.scoreHome) != null ? ` ${liveEvent.scoreHome}-${liveEvent.scoreAway}.` : "";
+        if ((liveEvent == null ? void 0 : liveEvent.type) === "timeout") return `Timeout.${stopScore} The players are stopped.`;
+        if ((liveEvent == null ? void 0 : liveEvent.type) === "period_end") {
+          return liveEvent.period === 2 ? `Halftime.${stopScore} The players are leaving the floor.` : `The quarter is over.${stopScore} The players are stopped.`;
+        }
+        if ((liveEvent == null ? void 0 : liveEvent.type) === "game_end") return "The game is over.";
         if ((stealLive == null ? void 0 : stealLive.stealerId) && (stealLive == null ? void 0 : stealLive.victimId)) {
           const stealer = (_b = (_a = figures.get(stealLive.stealerId)) == null ? void 0 : _a.userData.player) == null ? void 0 : _b.short;
           const victim = (_d = (_c = figures.get(stealLive.victimId)) == null ? void 0 : _c.userData.player) == null ? void 0 : _d.short;
@@ -34904,6 +36424,24 @@ ${shader.fragmentShader}`.replace(
         portraitHold = true;
         for (const other of figures.values()) other.visible = other === fig;
         for (const boy of [ballBoys[1], ballBoys[-1]]) boy.visible = boy === fig;
+        fig.userData.pose = "idle";
+        fig.userData.jump = 0;
+        if (fig.userData.armL && fig.userData.armR) {
+          fig.userData.armL.rotation.x = -0.18;
+          fig.userData.armR.rotation.x = -0.18;
+          fig.userData.armL.userData.elbow.rotation.x = -0.35;
+          fig.userData.armR.userData.elbow.rotation.x = -0.35;
+          if (fig.userData.handL) {
+            fig.userData.handL.rotation.set(0.12, 0.55, 0.18);
+            fig.userData.handR.rotation.set(0.12, -0.55, -0.18);
+          }
+        }
+        if (fig.userData.legL && fig.userData.legR) {
+          fig.userData.legL.rotation.x = 0.04;
+          fig.userData.legR.rotation.x = -0.03;
+          fig.userData.legL.userData.knee.rotation.x = 0.1;
+          fig.userData.legR.userData.knee.rotation.x = 0.1;
+        }
         fig.userData.faceYaw = 0;
         fig.rotation.y = 0;
         fig.updateMatrixWorld(true);
@@ -34922,44 +36460,26 @@ ${shader.fragmentShader}`.replace(
           fig.updateMatrixWorld(true);
           if (faceMesh) faceMesh.getWorldPosition(face);
         }
-        const forward = new Vector3(0, 0, courtSide);
+        const faceDir = new Vector3(0, 0, 1);
+        if (faceMesh) faceMesh.getWorldDirection(faceDir);
+        else faceDir.applyQuaternion(fig.quaternion);
         if (view === "body") {
-          const dist = id === "boy" ? 8.4 : 10.2;
-          camera.position.set(face.x + forward.x * dist, fig.position.y + (fig.userData.heightFt || 6.4) * 0.52, face.z + forward.z * dist);
+          const dist = id === "boy" ? 9.2 : 11.4;
+          camera.position.set(
+            face.x + faceDir.x * dist,
+            fig.position.y + (fig.userData.heightFt || 6.4) * 0.52,
+            face.z + faceDir.z * dist
+          );
           camera.lookAt(fig.position.x, fig.position.y + (fig.userData.heightFt || 6.4) * 0.48, fig.position.z);
         } else {
-          const close = id === "boy" ? 3.3 : 3.7;
-          camera.position.set(face.x, face.y + 0.02, face.z + forward.z * close);
-          camera.lookAt(face.x, face.y - 0.02, face.z);
+          const close = id === "boy" ? 2.35 : 2.7;
+          camera.position.set(face.x + faceDir.x * close, face.y + 0.02, face.z + faceDir.z * close);
+          camera.lookAt(face.x, face.y - 0.08, face.z);
         }
-        camera.fov = view === "body" ? 32 : 30;
+        camera.fov = view === "body" ? 32 : 34;
         camera.updateProjectionMatrix();
         renderer.render(scene, camera);
-        let hairCards = 0;
-        let hairBox = null;
-        let headBox = null;
-        fig.traverse((node) => {
-          var _a, _b, _c, _d, _e;
-          if (node.isMesh && ((_a = node.material) == null ? void 0 : _a.alphaTest) > 0.1) {
-            hairCards += ((_d = (_c = (_b = node.geometry) == null ? void 0 : _b.attributes) == null ? void 0 : _c.position) == null ? void 0 : _d.count) || 0;
-            node.geometry.computeBoundingBox();
-            hairBox = node.geometry.boundingBox;
-          }
-          if ((_e = node.userData) == null ? void 0 : _e.face) {
-            node.geometry.computeBoundingBox();
-            headBox = node.geometry.boundingBox;
-          }
-        });
-        const hairInfo = [];
-        fig.traverse((node) => {
-          var _a, _b;
-          if (node.isMesh && ((_a = node.material) == null ? void 0 : _a.alphaTest) > 0.1) {
-            const world = new Vector3();
-            node.getWorldPosition(world);
-            hairInfo.push({ visible: node.visible, parentVisible: (_b = node.parent) == null ? void 0 : _b.visible, world: world.toArray(), alphaTest: node.material.alphaTest });
-          }
-        });
-        return { id, hairCards, hairInfo, headR: (fig.userData.heightFt || 6.6) * 0.058 };
+        return { id, view };
       },
       releasePortrait() {
         portraitHold = false;
@@ -34967,6 +36487,7 @@ ${shader.fragmentShader}`.replace(
         for (const boy of [ballBoys[1], ballBoys[-1]]) boy.visible = true;
       },
       debugMotion() {
+        var _a, _b, _c, _d, _e, _f, _g;
         const players = [];
         for (const fig of figures.values()) {
           if (fig.userData.sitting) continue;
@@ -34975,6 +36496,27 @@ ${shader.fragmentShader}`.replace(
             x: fig.position.x,
             z: fig.position.z,
             y: fig.position.y,
+            worldY: fig.getWorldPosition(new Vector3()).y,
+            parentName: ((_a = fig.parent) == null ? void 0 : _a.type) || null,
+            jump: fig.userData.jump || 0,
+            shoeY: (() => {
+              var _a2, _b2, _c2, _d2;
+              const knee = (_b2 = (_a2 = fig.userData.legL) == null ? void 0 : _a2.userData) == null ? void 0 : _b2.knee;
+              const shoe = (_c2 = knee == null ? void 0 : knee.children) == null ? void 0 : _c2[knee.children.length - 1];
+              if (!shoe) return null;
+              fig.updateMatrixWorld(true);
+              const world = shoe.getWorldPosition(new Vector3());
+              const projected = world.clone().project(camera);
+              return {
+                y: world.y,
+                x: world.x,
+                z: world.z,
+                sx: projected.x,
+                sy: projected.y,
+                childCount: knee.children.length,
+                shoeType: ((_d2 = shoe.geometry) == null ? void 0 : _d2.type) || shoe.type
+              };
+            })(),
             heightFt: fig.userData.heightFt,
             pose: fig.userData.pose,
             speed: fig.userData.moveSpeed || 0,
@@ -34984,7 +36526,14 @@ ${shader.fragmentShader}`.replace(
             travel: fig.userData.travelWindow || 0,
             gait: fig.userData.gait || 0,
             yaw: fig.rotation.y,
-            faceYaw: fig.userData.faceYaw
+            faceYaw: fig.userData.faceYaw,
+            inboundHold: Boolean(fig.userData.inboundHold),
+            legL: ((_b = fig.userData.legL) == null ? void 0 : _b.rotation.x) || 0,
+            legR: ((_c = fig.userData.legR) == null ? void 0 : _c.rotation.x) || 0,
+            handL: fig.userData.handL ? fig.userData.handL.getWorldPosition(new Vector3()).toArray() : null,
+            handR: fig.userData.handR ? fig.userData.handR.getWorldPosition(new Vector3()).toArray() : null,
+            palmL: ((_e = (_d = fig.userData.handL) == null ? void 0 : _d.userData) == null ? void 0 : _e.palm) ? fig.userData.handL.localToWorld(fig.userData.handL.userData.palm.clone()).toArray() : null,
+            palmR: ((_g = (_f = fig.userData.handR) == null ? void 0 : _f.userData) == null ? void 0 : _g.palm) ? fig.userData.handR.localToWorld(fig.userData.handR.userData.palm.clone()).toArray() : null
           });
         }
         let meshes = 0;
@@ -35081,8 +36630,8 @@ ${shader.fragmentShader}`.replace(
     }
     if (event.type === "period_end") {
       return {
-        play: event.period === 2 ? `Halftime. ${score}.` : `That is the horn. End of the period. ${score}.`,
-        color: event.period === 2 ? "Time to reset. The teams head to the tunnel, and we will see who owns the third quarter." : "A short break, then they come right back out."
+        play: event.period === 2 ? `Halftime. ${score}. The players are leaving the floor.` : `That is the horn. End of the period. ${score}.`,
+        color: "The clock is stopped."
       };
     }
     if (event.type === "game_end") {
@@ -35117,6 +36666,9 @@ ${shader.fragmentShader}`.replace(
         play: event.made ? `${shooter} at the line. Good. ${event.attempt} of ${event.fta}.` : `${shooter} misses the free throw. ${event.rebounderName || "The rebound"} comes down with it.`,
         color: event.made ? "Routine, and the defense has to get back." : "A miss at the line gives the other side a chance to run."
       };
+    }
+    if (event.type === "timeout") {
+      return { play: `Timeout. ${score}. The players are stopped.`, color: "The clock is stopped." };
     }
     if (event.type !== "shot") return null;
     const atRim = (event.shotType === "layup" || event.shotType === "dunk") && (!event.shotSpot || event.shotSpot.zFromHoop <= 6);
@@ -35572,7 +37124,7 @@ ${shader.fragmentShader}`.replace(
     renderResult(game, { skipped: true });
   }
   function beginLive() {
-    var _a, _b;
+    var _a, _b, _c, _d, _e, _f;
     const game = state.series.games[state.gameIndex] || prepareGame();
     state.pendingGame = game;
     state.score = { home: 0, away: 0 };
@@ -35584,10 +37136,27 @@ ${shader.fragmentShader}`.replace(
     state.court.setMatchup(game.home, game.away);
     state.paused = false;
     state.playing = true;
+    state.eventIndex = 0;
     show("live");
     renderScoreboard(game);
     document.getElementById("pbp").innerHTML = "";
     renderLiveBox(game);
+    const startAt = Math.max(0, Math.floor(Number(new URLSearchParams(location.search).get("startEvent")) || 0));
+    if (startAt > 0 && startAt < game.events.length) {
+      for (let i = 0; i < startAt; i++) applyEventStats(game, game.events[i]);
+      state.eventIndex = startAt;
+      const prev = game.events[startAt - 1];
+      const ev = game.events[startAt];
+      if ((prev == null ? void 0 : prev.scoreHome) != null) {
+        state.score.home = prev.scoreHome;
+        state.score.away = prev.scoreAway;
+      }
+      state.period = ev.period || state.period;
+      state.clock = (_d = (_c = ev.startClock) != null ? _c : ev.clock) != null ? _d : state.clock;
+      state.shotClock = (_f = (_e = ev.shotClockStart) != null ? _e : ev.shotClock) != null ? _f : state.shotClock;
+      renderScoreboard(game);
+      renderLiveBox(game);
+    }
     const callMode = document.getElementById("callMode");
     if (callMode) callMode.value = state.commentary;
     loopPlayback(game);
