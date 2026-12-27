@@ -31442,12 +31442,12 @@ void main() {
     g.textBaseline = "middle";
     g.lineJoin = "round";
     const label = back ? player2.short.toUpperCase() : (team.jerseyFront || team.name).toUpperCase();
-    g.font = back ? "800 22px sans-serif" : "800 36px sans-serif";
-    g.lineWidth = back ? 3 : 5;
+    g.font = back ? "800 32px sans-serif" : "800 36px sans-serif";
+    g.lineWidth = back ? 4 : 5;
     g.strokeStyle = team.colors.secondary;
     g.fillStyle = team.colors.ink;
-    const labelY = back ? 98 : 42;
-    const labelW = back ? 148 : 228;
+    const labelY = back ? 100 : 42;
+    const labelW = back ? 164 : 228;
     g.strokeText(label, 128, labelY, labelW);
     g.fillText(label, 128, labelY, labelW);
     g.font = "800 176px sans-serif";
@@ -31464,45 +31464,46 @@ void main() {
   function makeHand(material, side, H) {
     const hand = new Group();
     const palm = mergedMesh([
-      placePart(new SphereGeometry(H * 0.024, 16, 12), 0, -H * 8e-3, 0, 1.42, 0.92, 0.42),
-      placePart(new SphereGeometry(H * 0.016, 12, 8), 0, H * 0.014, -H * 2e-3, 1.22, 0.78, 0.38),
-      placePart(new SphereGeometry(H * 0.012, 12, 8), side * H * 0.016, -H * 2e-3, H * 2e-3, 1.05, 0.7, 0.46),
-      placePart(new SphereGeometry(H * 0.011, 10, 8), -side * H * 0.013, -H * 4e-3, 0, 0.92, 0.62, 0.36)
+      placePart(new SphereGeometry(H * 0.022, 16, 12), 0, -H * 0.01, 0, 1.55, 1.15, 0.62),
+      placePart(new SphereGeometry(H * 0.016, 12, 8), 0, H * 0.012, -H * 1e-3, 1.2, 0.7, 0.55),
+      placePart(new SphereGeometry(H * 0.013, 12, 8), side * H * 0.016, -H * 6e-3, H * 3e-3, 1.05, 0.9, 0.62),
+      placePart(new SphereGeometry(H * 0.011, 10, 8), -side * H * 0.014, -H * 4e-3, 0, 0.88, 0.8, 0.52),
+      placePart(new SphereGeometry(H * 0.012, 10, 8), 0, -H * 0.022, H * 2e-3, 1.35, 0.55, 0.58)
     ], material);
     hand.add(palm);
-    const lengths = [0.062, 0.072, 0.066, 0.052];
-    const spreads = [-0.024, -8e-3, 8e-3, 0.024];
+    const lengths = [0.064, 0.074, 0.068, 0.054];
+    const spreads = [-0.02, -7e-3, 7e-3, 0.02];
     const nailMat = new MeshStandardMaterial({ color: 15256504, roughness: 0.38, metalness: 0 });
     const fingers = [];
     for (let i = 0; i < 4; i++) {
       const finger = new Group();
       const len = H * lengths[i];
-      const thick = H * (i === 3 ? 78e-4 : 86e-4);
-      finger.position.set(spreads[i] * H, -H * 0.03, H * 4e-3);
-      finger.rotation.z = (i - 1.5) * -0.08;
-      const knuckle = new Mesh(new SphereGeometry(thick * 1.15, 10, 8), material);
-      knuckle.scale.set(1.02, 0.78, 0.82);
-      const prox = new Mesh(new CapsuleGeometry(thick * 0.92, len * 0.28, 4, 10), material);
+      const thick = H * (i === 3 ? 84e-4 : 94e-4);
+      finger.position.set(spreads[i] * H, -H * 0.028, H * 6e-3);
+      finger.rotation.z = (i - 1.5) * -0.045;
+      const knuckle = new Mesh(new SphereGeometry(thick * 1.08, 10, 8), material);
+      knuckle.scale.set(1.05, 0.86, 0.96);
+      const prox = new Mesh(new CapsuleGeometry(thick * 0.96, len * 0.3, 4, 10), material);
       prox.position.set(0, -len * 0.22, 0);
-      prox.scale.set(1, 1, 0.82);
+      prox.scale.set(1.02, 1, 0.94);
       const midJoint = new Group();
       midJoint.position.set(0, -len * 0.42, 0);
-      const midKnuckle = new Mesh(new SphereGeometry(thick * 0.88, 8, 6), material);
-      midKnuckle.scale.set(1, 0.8, 0.78);
-      const mid = new Mesh(new CapsuleGeometry(thick * 0.78, len * 0.18, 3, 8), material);
+      const midKnuckle = new Mesh(new SphereGeometry(thick * 0.9, 8, 6), material);
+      midKnuckle.scale.set(1.02, 0.86, 0.92);
+      const mid = new Mesh(new CapsuleGeometry(thick * 0.8, len * 0.2, 3, 8), material);
       mid.position.y = -len * 0.14;
-      mid.scale.set(1, 1, 0.8);
+      mid.scale.set(1, 1, 0.92);
       const tipJoint = new Group();
       tipJoint.position.set(0, -len * 0.28, 0);
-      const tip = new Mesh(new CapsuleGeometry(thick * 0.64, len * 0.12, 3, 8), material);
+      const tip = new Mesh(new CapsuleGeometry(thick * 0.66, len * 0.13, 3, 8), material);
       tip.position.y = -len * 0.1;
-      tip.scale.set(1, 1, 0.78);
-      const pad = new Mesh(new SphereGeometry(thick * 0.62, 8, 6), material);
-      pad.scale.set(1.02, 0.72, 0.7);
-      pad.position.set(0, -len * 0.18, thick * 0.12);
-      const nail = new Mesh(new SphereGeometry(thick * 0.46, 8, 6), nailMat);
-      nail.scale.set(1.05, 0.28, 0.62);
-      nail.position.set(0, -len * 0.14, thick * 0.38);
+      tip.scale.set(1, 1, 0.9);
+      const pad = new Mesh(new SphereGeometry(thick * 0.64, 8, 6), material);
+      pad.scale.set(1.04, 0.78, 0.86);
+      pad.position.set(0, -len * 0.18, thick * 0.1);
+      const nail = new Mesh(new SphereGeometry(thick * 0.42, 8, 6), nailMat);
+      nail.scale.set(1.02, 0.26, 0.58);
+      nail.position.set(0, -len * 0.14, thick * 0.34);
       tipJoint.add(tip, pad, nail);
       midJoint.add(midKnuckle, mid, tipJoint);
       finger.add(knuckle, prox, midJoint);
@@ -31512,19 +31513,20 @@ void main() {
       fingers.push(finger);
     }
     const thumb = new Group();
-    thumb.position.set(side * H * 0.022, -H * 2e-3, H * 5e-3);
-    thumb.rotation.z = side * 0.95;
-    thumb.rotation.x = 0.22;
-    const thumbBase = new Mesh(new CapsuleGeometry(H * 0.011, H * 0.026, 3, 8), material);
-    thumbBase.position.y = -H * 0.018;
+    thumb.position.set(side * H * 0.02, -H * 4e-3, H * 8e-3);
+    thumb.rotation.z = side * 0.82;
+    thumb.rotation.x = 0.28;
+    const thumbBase = new Mesh(new CapsuleGeometry(H * 0.012, H * 0.024, 3, 8), material);
+    thumbBase.position.y = -H * 0.016;
+    thumbBase.scale.set(1.05, 1, 0.92);
     const thumbJoint = new Mesh(new SphereGeometry(H * 0.012, 8, 6), material);
-    thumbJoint.position.y = -H * 0.036;
-    const thumbTip = new Mesh(new CapsuleGeometry(H * 9e-3, H * 0.02, 3, 8), material);
-    thumbTip.position.set(side * H * 2e-3, -H * 0.05, H * 4e-3);
-    thumbTip.rotation.x = 0.35;
+    thumbJoint.position.y = -H * 0.034;
+    const thumbTip = new Mesh(new CapsuleGeometry(H * 95e-4, H * 0.018, 3, 8), material);
+    thumbTip.position.set(side * H * 2e-3, -H * 0.048, H * 5e-3);
+    thumbTip.rotation.x = 0.42;
     const thumbPad = new Mesh(new SphereGeometry(H * 0.01, 8, 6), material);
-    thumbPad.scale.set(1, 0.7, 0.75);
-    thumbPad.position.set(side * H * 2e-3, -H * 0.054, H * 8e-3);
+    thumbPad.scale.set(1.02, 0.74, 0.82);
+    thumbPad.position.set(side * H * 2e-3, -H * 0.052, H * 8e-3);
     thumb.add(thumbBase, thumbJoint, thumbTip, thumbPad);
     hand.add(thumb);
     hand.userData.fingers = fingers;
@@ -31999,6 +32001,77 @@ void main() {
     }
     hips.add(root);
   }
+  function sculptShortSeat(H) {
+    const height = H * 0.132;
+    const geo = new CylinderGeometry(1, 1, height, 40, 16, false);
+    const pos = geo.attributes.position;
+    const half = height * 0.5;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i);
+      const t = MathUtils.clamp((y + half) / height, 0, 1);
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const radial = Math.hypot(x, z);
+      const cap = Math.abs(Math.abs(y) - half) < height * 2e-3;
+      const ang = radial < 1e-3 ? 0 : Math.atan2(x, z);
+      const back = Math.max(0, -Math.cos(ang));
+      const side = Math.abs(Math.sin(ang));
+      const waist = t > 0.74 ? 0.9 + (1 - t) * 0.28 : 1;
+      const hip = 0.96 + Math.sin(Math.min(1, Math.max(0, (t - 0.18) / 0.62)) * Math.PI) * 0.1;
+      const under = t < 0.28 ? 0.9 + t * 0.3 : 1;
+      const rx = H * 0.073 * waist * hip * under;
+      const rz = H * (0.054 * waist * hip * under + back * 0.014);
+      if (cap || radial < 1e-3) {
+        pos.setXYZ(i, x * rx, y, z * rz);
+        continue;
+      }
+      const fold = Math.sin(ang * 3 + t * 6) * H * 4e-3 * (0.5 + (1 - t) * 0.5);
+      const hang = t < 0.3 ? (0.3 - t) / 0.3 * back * H * 0.016 : 0;
+      const sideLift = t < 0.18 ? side * H * 8e-3 * (1 - t / 0.18) : 0;
+      pos.setXYZ(
+        i,
+        Math.sin(ang) * (rx + fold),
+        y - hang + sideLift,
+        Math.cos(ang) * (rz + fold * 0.28)
+      );
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function sculptShortLeg(H, length, side) {
+    const geo = new CylinderGeometry(1, 1, length, 32, 18, false);
+    const pos = geo.attributes.position;
+    const half = length * 0.5;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i);
+      const t = MathUtils.clamp((y + half) / length, 0, 1);
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const radial = Math.hypot(x, z);
+      const cap = Math.abs(Math.abs(y) - half) < length * 2e-3;
+      const ang = radial < 1e-3 ? 0 : Math.atan2(x, z);
+      const hang = 1 - t;
+      const flare = 0.92 + hang * 0.22 + Math.sin(hang * Math.PI) * 0.06;
+      const rx = H * 0.05 * flare;
+      const rz = H * 0.044 * flare;
+      if (cap || radial < 1e-3) {
+        pos.setXYZ(i, x * rx, y, z * rz);
+        continue;
+      }
+      const fold = Math.sin(ang * 3 + t * 6.5) * H * 5e-3 * (0.35 + hang);
+      const wave = t < 0.14 ? (Math.cos(ang * 2) * 0.5 + 0.5) * H * 0.022 * (1 - t / 0.14) : 0;
+      pos.setXYZ(
+        i,
+        Math.sin(ang) * (rx + fold) + side * hang * H * 4e-3,
+        y + wave,
+        Math.cos(ang) * (rz + fold * 0.28)
+      );
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+    return geo;
+  }
   function sculptJersey(H) {
     const height = H * 0.25;
     const geo = new CylinderGeometry(1, 1, height, 32, 16, false);
@@ -32259,27 +32332,17 @@ ${shader.fragmentShader}`.replace(
     const hips = new Group();
     hips.position.y = hipY;
     group.add(hips);
-    const seat = new Mesh(new CylinderGeometry(H * 0.064, H * 0.07, H * 0.1, 22, 2), shortsMat);
-    seat.position.y = -H * 0.02;
-    seat.scale.set(1.05, 1, 0.9);
+    const seat = new Mesh(sculptShortSeat(H), shortsMat);
+    seat.position.y = -H * 0.012;
     seat.castShadow = true;
     hips.add(seat);
-    const seatBack = new Mesh(new SphereGeometry(H * 0.048, 16, 12), shortsMat);
-    seatBack.scale.set(1.18, 0.58, 0.4);
-    seatBack.position.set(0, -H * 0.03, -H * 0.03);
-    seatBack.castShadow = true;
-    hips.add(seatBack);
-    const gusset = new Mesh(new BoxGeometry(H * 0.03, H * 0.046, H * 0.048), shortsMat);
-    gusset.position.set(0, -H * 0.038, H * 2e-3);
-    gusset.castShadow = true;
-    hips.add(gusset);
     const cord = new Mesh(new TorusGeometry(H * 0.01, H * 28e-4, 6, 10), trimMat);
     cord.rotation.x = Math.PI / 2;
-    cord.position.set(0, H * 0.022, H * 0.046);
+    cord.position.set(0, H * 0.022, H * 0.042);
     hips.add(cord);
-    const waist = new Mesh(new CylinderGeometry(H * 0.074, H * 0.076, H * 0.016, 18), trimMat);
-    waist.scale.set(1.04, 1, 0.9);
-    waist.position.y = H * 0.028;
+    const waist = new Mesh(new CylinderGeometry(H * 0.058, H * 0.062, H * 0.01, 24), trimMat);
+    waist.scale.set(1, 1, 0.84);
+    waist.position.y = H * 0.034;
     hips.add(waist);
     const jerseyMap = playerJerseyTexture(team, player2);
     const jerseyMatMapped = new MeshStandardMaterial({
@@ -32411,11 +32474,11 @@ ${shader.fragmentShader}`.replace(
         elbow.add(band);
       }
       const hand = makeHand(skin, side, H);
-      hand.scale.setScalar(1.22);
+      hand.scale.setScalar(1.28);
       hand.position.y = -H * 0.156;
       hand.rotation.y = side * (Math.PI / 2);
-      hand.rotation.x = 0.08;
-      hand.rotation.z = side * 0.02;
+      hand.rotation.x = 0.16;
+      hand.rotation.z = side * 0.06;
       elbow.add(forearm, hand);
       shoulder.add(sleeve, delt, upper, jerseySleeve, elbow);
       shoulder.userData.hand = hand;
@@ -32429,23 +32492,19 @@ ${shader.fragmentShader}`.replace(
       hip.position.set(side * H * 0.048, -H * 0.01, 0);
       const thighLen = H * 0.255;
       const shortLen = thighLen * (0.99 + (player2.num || 0) % 3 * 0.012);
-      const shortLeg = new Mesh(new CylinderGeometry(H * 0.048, H * 0.056, shortLen, 18), shortsMat);
-      shortLeg.position.set(side * H * 8e-3, -shortLen * 0.5, 0);
-      shortLeg.scale.set(1.04, 1, 1.02);
+      const shortLeg = new Mesh(sculptShortLeg(H, shortLen, side), shortsMat);
+      shortLeg.position.set(side * H * 4e-3, -shortLen * 0.46, 0);
       shortLeg.castShadow = true;
-      const shortHem = new Mesh(new CylinderGeometry(H * 0.058, H * 0.056, H * 0.012, 18), shortsMat);
-      shortHem.scale.set(1.04, 1, 1);
-      shortHem.position.set(side * H * 8e-3, -shortLen * 0.98, 0);
-      const stripeW = H * (8e-3 + (player2.num || 0) % 4 * 3e-3);
-      const stripe = new Mesh(new BoxGeometry(stripeW, shortLen * 0.92, H * 0.012), trimMat);
-      stripe.position.set(side * H * 0.054, -shortLen * 0.5, H * 4e-3);
+      const stripeW = H * (6e-3 + (player2.num || 0) % 4 * 2e-3);
+      const stripe = new Mesh(new BoxGeometry(stripeW, shortLen * 0.78, H * 6e-3), trimMat);
+      stripe.position.set(side * H * 0.05, -shortLen * 0.46, H * 2e-3);
       if ((player2.num || 0) % 2 === 0) {
         const second = stripe.clone();
-        second.position.x = side * H * 0.048;
+        second.position.x = side * H * 0.044;
         hip.add(second);
       }
       stripe.castShadow = false;
-      hip.add(shortLeg, shortHem, stripe);
+      hip.add(shortLeg, stripe);
       const thigh = limb(H * 0.03, thighLen, skin);
       thigh.scale.set(0.92, 1, 0.88);
       thigh.position.y = -thighLen * 0.5;
@@ -32503,12 +32562,12 @@ ${shader.fragmentShader}`.replace(
       pad.position.y = H * 0.01;
       (player2.num % 2 === 0 ? legL : legR).userData.knee.add(pad);
     }
-    const sideStripeL = new Mesh(new BoxGeometry(H * 0.01, H * 0.2, H * 8e-3), trimMat);
+    const sideStripeL = new Mesh(new BoxGeometry(H * 6e-3, H * 0.08, H * 4e-3), trimMat);
     const sideStripeR = sideStripeL.clone();
-    sideStripeL.position.set(-H * 0.078, -H * 0.1, 0);
-    sideStripeR.position.set(H * 0.078, -H * 0.1, 0);
-    sideStripeL.scale.y = 1.15;
-    sideStripeR.scale.y = 1.15;
+    sideStripeL.position.set(-H * 0.07, -H * 0.07, 0);
+    sideStripeR.position.set(H * 0.07, -H * 0.07, 0);
+    sideStripeL.visible = false;
+    sideStripeR.visible = false;
     hips.add(sideStripeL, sideStripeR);
     const blob = new Mesh(
       new CircleGeometry(H * 0.09, 12),
@@ -34234,15 +34293,15 @@ ${shader.fragmentShader}`.replace(
           held.userData.armL.userData.elbow.rotation.set(0.12, 0, 0);
           held.userData.armR.userData.elbow.rotation.set(0.12, 0, 0);
           if (held.userData.handL) {
-            held.userData.handL.rotation.set(0.04, 1.15, 0.04);
-            held.userData.handR.rotation.set(0.04, -1.15, -0.04);
-            curlHand(held.userData.handL, 0.12);
-            curlHand(held.userData.handR, 0.12);
+            held.userData.handL.rotation.set(0.16, 1.02, 0.14);
+            held.userData.handR.rotation.set(0.16, -1.02, -0.14);
+            curlHand(held.userData.handL, 0.4);
+            curlHand(held.userData.handR, 0.4);
             (_b = held.userData.handL.userData.fingers) == null ? void 0 : _b.forEach((finger, i) => {
-              finger.rotation.z = (i - 1.5) * -0.1;
+              finger.rotation.z = (i - 1.5) * -0.04;
             });
             (_c = held.userData.handR.userData.fingers) == null ? void 0 : _c.forEach((finger, i) => {
-              finger.rotation.z = (i - 1.5) * -0.1;
+              finger.rotation.z = (i - 1.5) * -0.04;
             });
           }
         }
@@ -36890,15 +36949,15 @@ ${shader.fragmentShader}`.replace(
           fig.userData.armL.userData.elbow.rotation.set(0.12, 0, 0);
           fig.userData.armR.userData.elbow.rotation.set(0.12, 0, 0);
           if (fig.userData.handL) {
-            fig.userData.handL.rotation.set(0.04, 1.15, 0.04);
-            fig.userData.handR.rotation.set(0.04, -1.15, -0.04);
-            curlHand(fig.userData.handL, 0.12);
-            curlHand(fig.userData.handR, 0.12);
+            fig.userData.handL.rotation.set(0.16, 1.02, 0.14);
+            fig.userData.handR.rotation.set(0.16, -1.02, -0.14);
+            curlHand(fig.userData.handL, 0.4);
+            curlHand(fig.userData.handR, 0.4);
             (_a = fig.userData.handL.userData.fingers) == null ? void 0 : _a.forEach((finger, i) => {
-              finger.rotation.z = (i - 1.5) * -0.1;
+              finger.rotation.z = (i - 1.5) * -0.04;
             });
             (_b = fig.userData.handR.userData.fingers) == null ? void 0 : _b.forEach((finger, i) => {
-              finger.rotation.z = (i - 1.5) * -0.1;
+              finger.rotation.z = (i - 1.5) * -0.04;
             });
           }
         }
