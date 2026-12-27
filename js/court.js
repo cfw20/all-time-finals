@@ -640,19 +640,22 @@ function jerseyDecal(team, player, back) {
   g.textBaseline = "middle";
   g.lineJoin = "round";
   const label = back ? player.short.toUpperCase() : (team.jerseyFront || team.name).toUpperCase();
-  g.font = back ? "800 32px sans-serif" : "800 36px sans-serif";
-  g.lineWidth = back ? 4 : 5;
+  g.font = back ? "800 22px sans-serif" : "800 36px sans-serif";
+  g.lineWidth = back ? 3 : 5;
   g.strokeStyle = team.colors.secondary;
   g.fillStyle = team.colors.ink;
-  // The back name sits on the shirt, above the number. Paint near the top of the decal lands on the neck and collar.
-  const labelY = back ? 100 : 42;
-  g.strokeText(label, 128, labelY, 228);
-  g.fillText(label, 128, labelY, 228);
+  // The back name sits on the shirt, above the number. A wide name runs under the shoulder.
+  const labelY = back ? 98 : 42;
+  const labelW = back ? 148 : 228;
+  g.strokeText(label, 128, labelY, labelW);
+  g.fillText(label, 128, labelY, labelW);
   g.font = "800 176px sans-serif";
   g.lineWidth = 12;
   const num = String(player.num);
-  g.strokeText(num, 128, 190);
-  g.fillText(num, 128, 190);
+  // The back number sits lower so the name can stay on the shirt without covering it.
+  const numY = back ? 214 : 190;
+  g.strokeText(num, 128, numY);
+  g.fillText(num, 128, numY);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -1620,11 +1623,12 @@ function makePlayer(team, player) {
   neck.position.y = H * 0.246;
   neck.castShadow = true;
   hips.add(neck);
+  // The trap shelf sticks out beside the collar as bare skin. The neck and the shirt already meet.
   const traps = new THREE.Mesh(new THREE.SphereGeometry(H * 0.042, 12, 8), skin);
   traps.scale.set(1.7, 0.34, 0.78);
   traps.position.y = H * 0.222;
   traps.castShadow = false;
-  traps.visible = true;
+  traps.visible = false;
   hips.add(traps);
   const jaw = new THREE.Mesh(new THREE.SphereGeometry(H * 0.03, 12, 8), skin);
   jaw.scale.set(1.05, 0.62, 0.88);
