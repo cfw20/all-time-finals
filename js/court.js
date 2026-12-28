@@ -1929,6 +1929,7 @@ function makePlayer(team, player) {
     knee.add(shin, calf, sock, shoe);
     hip.add(thigh, knee);
     hip.userData.knee = knee;
+    hip.userData.shoe = shoe;
     return hip;
   }
 
@@ -2043,6 +2044,69 @@ function strut(from, to, radius, material) {
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
   mesh.castShadow = true;
   return mesh;
+}
+
+function placeCord(mesh, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const dz = b.z - a.z;
+  const len = Math.max(0.001, Math.hypot(dx, dy, dz));
+  mesh.scale.set(1, len, 1);
+  mesh.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / len, dy / len, dz / len));
+}
+
+function netDepth(y) {
+  return THREE.MathUtils.clamp((-y - 0.06) / 1.89, 0, 1);
+}
+
+function deformNetPoint(base, energy, age, out) {
+  const depth = netDepth(base.y);
+  const radial = Math.hypot(base.x, base.z) || 1;
+  const ripple = Math.sin(age * 24 - depth * 2.1);
+  const second = Math.sin(age * 31 - depth * 3.6);
+  const firstPull = Math.exp(-age * 4.2);
+  const outward = 1 + energy * depth * (0.1 * firstPull + 0.045 * ripple + 0.018 * second);
+  const sideways = energy * depth * 0.028 * Math.sin(age * 17 - depth * 1.4);
+  const drop = -energy * depth * (0.3 * firstPull + 0.055 * (1 + ripple) * 0.5);
+  out.set(
+    base.x * outward + (-base.z / radial) * sideways,
+    base.y + drop,
+    base.z * outward + (base.x / radial) * sideways
+  );
+  return out;
+}
+
+function setNetDeformed(netPivot, energy, age) {
+  if (!netPivot?.userData?.cords) return;
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  for (const strand of netPivot.userData.cords) {
+    deformNetPoint(strand.userData.baseA, energy, age, a);
+    deformNetPoint(strand.userData.baseB, energy, age, b);
+    placeCord(strand, a, b);
+  }
+  const ring = netPivot.userData.ring;
+  if (ring) {
+    const ripple = Math.sin(age * 24 - 2.1);
+    const firstPull = Math.exp(-age * 4.2);
+    const wide = 1 + energy * (0.1 * firstPull + 0.045 * ripple);
+    ring.scale.set(wide, wide, 1);
+    ring.position.y = ring.userData.baseY - energy * (0.3 * firstPull + 0.055 * (1 + ripple) * 0.5);
+  }
+}
+
+function resetNet(netPivot) {
+  if (!netPivot?.userData?.cords) return;
+  netPivot.rotation.set(0, 0, 0);
+  netPivot.scale.set(1, 1, 1);
+  for (const strand of netPivot.userData.cords) placeCord(strand, strand.userData.baseA, strand.userData.baseB);
+  const ring = netPivot.userData.ring;
+  if (ring) {
+    ring.position.y = ring.userData.baseY;
+    ring.scale.set(1, 1, 1);
+    ring.rotation.x = Math.PI / 2;
+  }
 }
 
 function makeHoop(zSign) {
@@ -2209,39 +2273,39 @@ function makeHoop(zSign) {
 
   g.add(base, baseCap, baseSkirt, pole, padSleeve, sleeveBand, shotClock, shotFace, arm, armL, armR, brace, braceL, braceR, braceLowL, braceLowR, hanger, hangerDropL, hangerDropR, rearYoke, rearDrop, board, squareEdge, square, bottomPad, rim, neck, spring, sidePadL, sidePadR);
 
-    // Diamond net. The bottom opening stays wider than the ball so a make can drop through.
-  // The net group sits on the rim. A make flares it around the rim, not around center court.
+  // Diamond net in rim-centered coordinates. The top loops never leave the rim;
+  // the lower cords carry the downward ripple when the ball passes through.
   const netPivot = new THREE.Group();
   netPivot.position.set(0, 10, rimZ);
-  const net = new THREE.Group();
-  net.position.set(0, -10, 0);
+  netPivot.userData.cords = [];
   const strands = 28;
+  const addCord = (x1, y1, z1, x2, y2, z2) => {
+    const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 1, 5), netMat);
+    const a = new THREE.Vector3(x1, y1, z1);
+    const b = new THREE.Vector3(x2, y2, z2);
+    strand.userData.baseA = a;
+    strand.userData.baseB = b;
+    strand.castShadow = false;
+    placeCord(strand, a, b);
+    netPivot.add(strand);
+    netPivot.userData.cords.push(strand);
+  };
   for (let i = 0; i < strands; i++) {
     const a = (i / strands) * Math.PI * 2;
     const b = ((i + 1) / strands) * Math.PI * 2;
     const topR = 0.74;
     const midR = 0.58;
     const botR = 0.46;
-    const cord = (x1, y1, z1, x2, y2, z2) => {
-      const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 1, 5), netMat);
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const dz = z2 - z1;
-      const len = Math.hypot(dx, dy, dz);
-      strand.scale.y = len;
-      strand.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
-      strand.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz).normalize());
-      net.add(strand);
-    };
-    cord(Math.cos(a) * topR, 9.94, Math.sin(a) * topR, Math.cos(a + 0.12) * midR, 9.18, Math.sin(a + 0.12) * midR);
-    cord(Math.cos(b) * topR, 9.94, Math.sin(b) * topR, Math.cos(a + 0.12) * midR, 9.18, Math.sin(a + 0.12) * midR);
-    cord(Math.cos(a + 0.12) * midR, 9.18, Math.sin(a + 0.12) * midR, Math.cos(a - 0.04) * botR, 8.05, Math.sin(a - 0.04) * botR);
+    addCord(Math.cos(a) * topR, -0.06, Math.sin(a) * topR, Math.cos(a + 0.12) * midR, -0.82, Math.sin(a + 0.12) * midR);
+    addCord(Math.cos(b) * topR, -0.06, Math.sin(b) * topR, Math.cos(a + 0.12) * midR, -0.82, Math.sin(a + 0.12) * midR);
+    addCord(Math.cos(a + 0.12) * midR, -0.82, Math.sin(a + 0.12) * midR, Math.cos(a - 0.04) * botR, -1.95, Math.sin(a - 0.04) * botR);
   }
   const netRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.016, 8, 36), netMat);
   netRing.rotation.x = Math.PI / 2;
-  netRing.position.set(0, 8.02, 0);
-  net.add(netRing);
-  netPivot.add(net);
+  netRing.position.set(0, -1.98, 0);
+  netRing.userData.baseY = -1.98;
+  netPivot.userData.ring = netRing;
+  netPivot.add(netRing);
   g.add(netPivot);
 
   g.userData.rim = rim;
@@ -3424,6 +3488,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
   let running = true;
   let courtLive = true;
   let netShake = 0;
+  let netAge = 0;
   let cameraOption = "b";
   let cameraMode = "sideline";
   let focus = new THREE.Vector3(0, 4, 0);
@@ -3892,11 +3957,27 @@ export function createCourt(canvas, labelRoot, options = {}) {
     return current + (target - current) * (1 - Math.exp(-dt * rate));
   }
 
+  function updateNetVisuals(dt) {
+    if (netShake > 0 && dt > 0) {
+      netAge += dt;
+      netShake = Math.max(0, netShake - dt / 1.15);
+    }
+    for (const hoop of [hoopPos, hoopNeg]) {
+      if (!hoop?.userData?.net) continue;
+      const sign = hoop === hoopPos ? 1 : -1;
+      if (netShake > 0 && sign === netHoldSign) {
+        setNetDeformed(hoop.userData.net, netShake, netAge);
+        hoop.userData.net.userData.deformed = true;
+      } else if (hoop.userData.net.userData.deformed) {
+        resetNet(hoop.userData.net);
+        hoop.userData.net.userData.deformed = false;
+      }
+    }
+  }
+
   function animateLimbs(fig, dt, t) {
     const data = fig.userData;
-    // Remaining distance to the target is the wrong run signal. Possession spots
-    // drift slowly and the body catches them every frame, so the gap is ~0 while
-    // the player is still translating. Drive the cycle from smoothed floor speed.
+    // Sitting players use a separate bench pose.
     if (data.sitting || data.pose === "sit") {
       data.legL.rotation.x = ease(data.legL.rotation.x, -0.62, dt, 10);
       data.legR.rotation.x = ease(data.legR.rotation.x, -0.62, dt, 10);
@@ -3911,54 +3992,91 @@ export function createCourt(canvas, labelRoot, options = {}) {
       fig.rotation.y = data.faceYaw ?? Math.PI / 2;
       return;
     }
-    if (data.hipY) data.hips.position.y = ease(data.hips.position.y, data.pose === "guard" ? data.hipY - 0.92 : data.hipY, dt, 8);
+    if (data.hipY) data.hips.position.y = ease(data.hips.position.y, data.pose === "guard" ? data.hipY - 0.58 : data.hipY, dt, 8);
     const speed = data.moveSpeed || 0;
-    // A run cycle plays only while the player is actually crossing the floor.
-    // Jitter in one spot can add up travel without leaving that spot.
+    // Drive the cycle from actual floor travel, not from distance to a moving target.
     const trail = data.trail || [];
     const net = trail.length ? Math.hypot(fig.position.x - trail[0].x, fig.position.z - trail[0].z) : 0;
     const moving = (data.stepped || 0) > 0.045 && (data.travelWindow || 0) > 0.28 && speed > 2.6 && net > 1.05;
     const cadence = moving ? Math.min(13.4, Math.max(5.6, 4.6 + speed * 0.5)) : 0;
     const stride = moving ? Math.min(0.7, Math.max(0.36, 0.28 + speed * 0.024)) : 0;
     if (moving) data.gait += dt * cadence;
-    const swing = moving ? Math.sin(data.gait) * stride : 0;
+    const phase = data.gait;
+    const swing = moving ? Math.sin(phase) * stride : 0;
     const pose = data.pose;
     const rate = 14;
-
     const jumping = (data.jump || 0) > 0.35;
     const planted = data.inboundHold || (!moving && !jumping);
-    const kneeBend = pose === "dunk" && jumping ? 1.18 : jumping ? 0.72 : pose === "guard" ? 1.05 : moving ? 0.16 + Math.min(0.14, speed * 0.008) : pose === "dribble" ? 0.16 : 0.12;
-    // A stopped player plants both feet. A leftover stride reads as a kick, especially on an inbound.
-    const legRate = planted ? 22 : rate;
-    if (pose !== "guard" && pose !== "contest" && (data.inboundHold || planted) && (data.moveSpeed || 0) < 0.8) {
-      // Snap the plant. Easing can freeze a half-swung leg if the frame is paused.
-      data.legL.rotation.x = 0.05;
-      data.legR.rotation.x = -0.03;
-      data.legL.userData.knee.rotation.x = 0.12;
-      data.legR.userData.knee.rotation.x = 0.1;
-    } else if (pose === "guard") {
-      // A set defender stays in a bent stance. A straight plant reads as standing around.
-      data.legL.rotation.x = 0.28;
-      data.legR.rotation.x = -0.22;
-      data.legL.userData.knee.rotation.x = 1.05;
-      data.legR.userData.knee.rotation.x = 0.98;
-    } else {
-      data.legL.rotation.x = ease(data.legL.rotation.x, planted ? 0.06 : swing, dt, legRate);
-      data.legR.rotation.x = ease(data.legR.rotation.x, planted ? -0.04 : -swing, dt, legRate);
-      data.legL.userData.knee.rotation.x = ease(data.legL.userData.knee.rotation.x, planted ? 0.14 : kneeBend + Math.max(0, -swing) * 0.95, dt, legRate);
-      data.legR.userData.knee.rotation.x = ease(data.legR.userData.knee.rotation.x, planted ? 0.12 : kneeBend + Math.max(0, swing) * 0.95, dt, legRate);
+    const guarding = pose === "guard";
+    const contesting = pose === "contest";
+
+    // Running is a full leg cycle: thighs alternate, knees lift through the swing,
+    // and the shoe articulates instead of the whole leg sliding as one column.
+    const runFlex = moving ? Math.min(0.62, 0.3 + speed * 0.014) : 0;
+    const kneeBend = pose === "dunk" && jumping ? 1.18 : jumping ? 0.72 : guarding ? 0.9 : moving ? 0.06 : pose === "dribble" ? 0.16 : 0.12;
+    let legLTarget = planted ? 0.05 : swing;
+    let legRTarget = planted ? -0.03 : -swing;
+    let kneeLTarget = planted ? 0.12 : kneeBend + runFlex * Math.max(0, -Math.cos(phase));
+    let kneeRTarget = planted ? 0.1 : kneeBend + runFlex * Math.max(0, Math.cos(phase));
+    let legLZTarget = guarding ? -0.15 : -0.025;
+    let legRZTarget = guarding ? 0.15 : 0.025;
+    if (guarding) {
+      if (moving) {
+        legLTarget = -0.34 + swing * 0.65;
+        legRTarget = -0.3 - swing * 0.65;
+        kneeLTarget = 0.32 + runFlex * 0.85 * Math.max(0, -Math.cos(phase));
+        kneeRTarget = 0.3 + runFlex * 0.85 * Math.max(0, Math.cos(phase));
+      } else {
+        legLTarget = -0.68;
+        legRTarget = -0.56;
+        kneeLTarget = 0.98;
+        kneeRTarget = 0.88;
+      }
+    } else if (jumping) {
+      legLTarget = pose === "dunk" ? 0.3 : 0.18;
+      legRTarget = pose === "dunk" ? -0.18 : -0.1;
+      kneeLTarget = kneeBend;
+      kneeRTarget = kneeBend * 0.95;
     }
 
-    // Positive shoulder and elbow angles swing the arms behind the hips. Keep the
-    // upper arms beside the body and bend the elbows forward, including at rest.
+    const snapPlant = pose !== "guard" && pose !== "contest" && (data.inboundHold || planted) && (data.moveSpeed || 0) < 0.8;
+    const legRate = planted ? 22 : rate;
+    if (snapPlant) {
+      data.legL.rotation.x = legLTarget;
+      data.legR.rotation.x = legRTarget;
+      data.legL.userData.knee.rotation.x = kneeLTarget;
+      data.legR.userData.knee.rotation.x = kneeRTarget;
+    } else {
+      data.legL.rotation.x = ease(data.legL.rotation.x, legLTarget, dt, legRate);
+      data.legR.rotation.x = ease(data.legR.rotation.x, legRTarget, dt, legRate);
+      data.legL.userData.knee.rotation.x = ease(data.legL.userData.knee.rotation.x, kneeLTarget, dt, legRate);
+      data.legR.userData.knee.rotation.x = ease(data.legR.userData.knee.rotation.x, kneeRTarget, dt, legRate);
+    }
+    data.legL.rotation.z = ease(data.legL.rotation.z, legLZTarget, dt, 10);
+    data.legR.rotation.z = ease(data.legR.rotation.z, legRZTarget, dt, 10);
+    if (data.legL.userData.shoe) {
+      const shoeL = moving
+        ? THREE.MathUtils.clamp(-(data.legL.rotation.x + data.legL.userData.knee.rotation.x) * 0.28 + Math.max(0, swing / Math.max(0.001, stride)) * 0.24, -0.42, 0.34)
+        : 0;
+      const shoeR = moving
+        ? THREE.MathUtils.clamp(-(data.legR.rotation.x + data.legR.userData.knee.rotation.x) * 0.28 + Math.max(0, -swing / Math.max(0.001, stride)) * 0.24, -0.42, 0.34)
+        : 0;
+      data.legL.userData.shoe.rotation.x = ease(data.legL.userData.shoe.rotation.x, shoeL, dt, 16);
+      data.legR.userData.shoe.rotation.x = ease(data.legR.userData.shoe.rotation.x, shoeR, dt, 16);
+    }
+
+    // Positive shoulder rotation moves a hanging arm backward. Forward is negative.
     const armRest = moving ? -0.08 : -0.03;
     const elbowBend = moving ? -1.18 : -0.78;
-    let armL = armRest - swing * 0.62;
-    let armR = armRest + swing * 0.62;
+    let armL = armRest - swing * 0.85;
+    let armR = armRest + swing * 0.85;
     let elbowL = elbowBend;
     let elbowR = elbowBend;
+    let armLY = 0;
+    let armRY = 0;
+    let armLZ = -0.04;
+    let armRZ = 0.04;
     if (pose === "dunk") {
-      // Both arms reach the rim. A jump-shot set with bent elbows is not a dunk.
       armL = -2.92;
       armR = -3.08;
       elbowL = -0.06;
@@ -3970,81 +4088,100 @@ export function createCourt(canvas, labelRoot, options = {}) {
       elbowL = form.elbowL;
       elbowR = form.elbowR;
     } else if (pose === "dribble") {
-      const dribble = Math.sin(t * 8.4);
-      armL = -0.04 - swing * 0.24;
-      armR = -0.42 + dribble * 0.55;
+      // The dribbling shoulder and elbow follow the same bounce phase as the ball.
+      const wave = Math.sin(t * 8.4);
+      const push = (1 - wave) * 0.5;
+      armL = -0.1 - swing * 0.38;
+      armR = -0.24 - push * 0.58;
       elbowL = -0.72;
-      elbowR = -0.78 + dribble * 0.28;
+      elbowR = -0.86 + push * 0.6;
+      armRZ = 0.12;
     } else if (data.inboundHold) {
-      // Both hands meet on the ball in front of the chest. Spread arms leave the ball floating between them.
       armL = -1.02;
       armR = -1.06;
       elbowL = -1.42;
       elbowR = -1.38;
-    } else if (pose === "guard") {
-      // A defender in stance: knees bent, arms out, facing the man.
-      armL = -0.18;
-      armR = -0.14;
-      elbowL = -0.62;
-      elbowR = -0.58;
-    } else if (pose === "contest") {
-      // The defender contests with both arms up. The shooter's own form stays on the shooter.
+      armLY = 0.42;
+      armRY = -0.42;
+      armLZ = 0.62;
+      armRZ = -0.62;
+    } else if (guarding) {
+      // Low defensive stance, hands active without becoming a rigid T-pose.
+      const handWave = Math.sin(t * 3.6 + fig.position.z * 0.13) * 0.06;
+      armL = -0.22 - swing * 0.34 + handWave;
+      armR = -0.18 + swing * 0.34 - handWave;
+      elbowL = -0.66;
+      elbowR = -0.62;
+      armLY = 0.58;
+      armRY = -0.58;
+      armLZ = 0.82;
+      armRZ = -0.82;
+    } else if (contesting) {
       armL = -2.35;
       armR = -2.42;
       elbowL = -0.18;
       elbowR = -0.14;
     } else if (pose === "pass") {
-      // Hands push the ball forward. Straight arms overhead read as a volleyball hit.
+      // Chest pass: bent hold, then both forearms extend through the release.
       const kind = data.passKind || "chest";
-      const release = data.passPhase === "release";
+      const progress = data.passProgress ?? (data.passPhase === "release" ? 1 : 0);
+      const extension = THREE.MathUtils.smoothstep(progress, 0.28, 0.55);
       if (kind === "overhead") {
-        armL = release ? -2.05 : -2.35;
-        armR = release ? -2.12 : -2.42;
-        elbowL = release ? -0.12 : -0.55;
-        elbowR = release ? -0.1 : -0.5;
+        armL = THREE.MathUtils.lerp(-2.35, -2.05, extension);
+        armR = THREE.MathUtils.lerp(-2.42, -2.12, extension);
+        elbowL = THREE.MathUtils.lerp(-0.55, -0.12, extension);
+        elbowR = THREE.MathUtils.lerp(-0.5, -0.1, extension);
       } else if (kind === "bounce") {
-        armL = release ? -1.15 : -0.82;
-        armR = release ? -1.22 : -0.88;
-        elbowL = release ? -0.18 : -0.72;
-        elbowR = release ? -0.16 : -0.68;
+        armL = THREE.MathUtils.lerp(-0.82, -1.15, extension);
+        armR = THREE.MathUtils.lerp(-0.88, -1.22, extension);
+        elbowL = THREE.MathUtils.lerp(-0.72, -0.18, extension);
+        elbowR = THREE.MathUtils.lerp(-0.68, -0.16, extension);
       } else {
-        armL = release ? -1.92 : -1.48;
-        armR = release ? -1.96 : -1.52;
-        elbowL = release ? -0.02 : -0.28;
-        elbowR = release ? -0.02 : -0.26;
+        armL = THREE.MathUtils.lerp(-1.48, -1.92, extension);
+        armR = THREE.MathUtils.lerp(-1.52, -1.96, extension);
+        elbowL = THREE.MathUtils.lerp(-0.28, -0.02, extension);
+        elbowR = THREE.MathUtils.lerp(-0.26, -0.02, extension);
       }
+      armLY = THREE.MathUtils.lerp(0.38, 0.08, extension);
+      armRY = THREE.MathUtils.lerp(-0.38, -0.08, extension);
+      armLZ = THREE.MathUtils.lerp(0.28, 0.04, extension);
+      armRZ = THREE.MathUtils.lerp(-0.28, -0.04, extension);
     } else if (pose === "catch") {
       armL = -1.28;
       armR = -1.34;
       elbowL = -0.62;
       elbowR = -0.58;
+      armLY = 0.38;
+      armRY = -0.38;
+      armLZ = 0.22;
+      armRZ = -0.22;
+    } else if (!moving) {
+      // Even a standing player breathes and settles his arms instead of locking them.
+      const idle = Math.sin(t * 1.9 + fig.position.x * 0.31) * 0.025;
+      armL += idle;
+      armR -= idle;
     }
-    if (data.inboundHold || pose === "pass" || pose === "catch" || pose === "shoot" || pose === "guard" || pose === "contest") {
-      // Snap the readable poses. Easing hides a short pass or a shooting form.
+    if (data.inboundHold || pose === "pass" || pose === "catch" || pose === "shoot" || guarding || contesting) {
       data.armL.rotation.x = armL;
       data.armR.rotation.x = armR;
-      const passPush = pose === "pass";
-      const passHold = passPush && data.passPhase !== "release";
-      const guarding = pose === "guard";
-      data.armL.rotation.y = data.inboundHold ? 0.42 : passHold ? 0.38 : passPush ? 0.08 : guarding ? 0.92 : pose === "catch" ? 0.38 : 0;
-      data.armR.rotation.y = data.inboundHold ? -0.42 : passHold ? -0.38 : passPush ? -0.08 : guarding ? -0.92 : pose === "catch" ? -0.38 : 0;
-      data.armL.rotation.z = data.inboundHold ? 0.62 : passHold ? 0.28 : passPush ? 0.04 : guarding ? 1.28 : pose === "catch" ? 0.22 : -0.03;
-      data.armR.rotation.z = data.inboundHold ? -0.62 : passHold ? -0.28 : passPush ? -0.04 : guarding ? -1.28 : pose === "catch" ? -0.22 : 0.03;
+      data.armL.rotation.y = armLY;
+      data.armR.rotation.y = armRY;
+      data.armL.rotation.z = armLZ;
+      data.armR.rotation.z = armRZ;
       data.armL.userData.elbow.rotation.x = elbowL;
       data.armR.userData.elbow.rotation.x = elbowR;
     } else {
       data.armL.rotation.x = ease(data.armL.rotation.x, armL, dt, rate);
       data.armR.rotation.x = ease(data.armR.rotation.x, armR, dt, rate);
-      data.armL.rotation.y = ease(data.armL.rotation.y, 0, dt, rate);
-      data.armR.rotation.y = ease(data.armR.rotation.y, 0, dt, rate);
-      data.armL.rotation.z = ease(data.armL.rotation.z, -0.03, dt, rate);
-      data.armR.rotation.z = ease(data.armR.rotation.z, 0.03, dt, rate);
+      data.armL.rotation.y = ease(data.armL.rotation.y, armLY, dt, rate);
+      data.armR.rotation.y = ease(data.armR.rotation.y, armRY, dt, rate);
+      data.armL.rotation.z = ease(data.armL.rotation.z, armLZ, dt, rate);
+      data.armR.rotation.z = ease(data.armR.rotation.z, armRZ, dt, rate);
       data.armL.userData.elbow.rotation.x = ease(data.armL.userData.elbow.rotation.x, elbowL, dt, rate);
       data.armR.userData.elbow.rotation.x = ease(data.armR.userData.elbow.rotation.x, elbowR, dt, rate);
     }
     const holding = pose === "dribble" || pose === "pass" || pose === "catch" || pose === "shoot" || pose === "dunk" || data.inboundHold;
     if (data.handL) {
-      // Palms turn toward the ball. A palm facing the thigh leaves the ball floating beside the hand.
       const inbound = Boolean(data.inboundHold);
       if (inbound) {
         data.handL.rotation.set(0.35, -0.35, 0.85);
@@ -4068,22 +4205,20 @@ export function createCourt(canvas, labelRoot, options = {}) {
     curlHand(data.handL, curl);
     curlHand(data.handR, curl);
 
-    const bob = moving ? Math.abs(Math.sin(data.gait * 2)) * 0.07 : Math.sin(t * 2.2 + fig.position.x) * 0.014;
+    // One full gait cycle contains two steps, so the body rises once for each foot plant.
+    const bob = moving ? Math.abs(Math.sin(phase)) * Math.min(0.12, 0.045 + speed * 0.003) : Math.sin(t * 2.2 + fig.position.x) * 0.014;
     fig.position.y = bob + (data.jump || 0);
-    const lean = moving ? 0.1 : pose === "dribble" ? 0.07 : pose === "shoot" ? -0.04 : 0;
+    const lean = moving ? (guarding ? 0.05 : 0.12) : pose === "dribble" ? 0.07 : pose === "shoot" ? -0.04 : guarding ? 0.04 : 0;
     data.hips.rotation.x = ease(data.hips.rotation.x, lean, dt, 8);
+    data.hips.rotation.z = ease(data.hips.rotation.z, moving ? Math.sin(phase) * 0.035 : 0, dt, 8);
 
-    // Face the basket, or the direction of travel. Turning every idle player toward the ball
-    // puts a row of backs between a courtside camera and the play.
+    // Face the basket, or the direction of travel. Pose actions keep their chosen yaw.
     let targetYaw = data.faceYaw ?? fig.rotation.y;
-    if (pose === "pass" || pose === "catch" || pose === "shoot" || pose === "guard" || pose === "contest") {
-      // A pass, a shot, and a defensive stance keep facing the play. Turning with a step hides the ball.
+    if (pose === "pass" || pose === "catch" || pose === "shoot" || guarding || contesting) {
       targetYaw = data.faceYaw ?? fig.rotation.y;
     } else if (moving && Math.hypot(data.moveX || 0, data.moveZ || 0) > 0.0004) {
-      // Face the way the player is actually moving, including a dribble.
       targetYaw = Math.atan2(data.moveX, data.moveZ);
     } else if (dribbleOwner && data.player.id === dribbleOwner) {
-      // A stopped dribbler faces the basket he is attacking, not the sideline.
       targetYaw = Math.atan2(0 - fig.position.x, ballAttackDir() * HOOP_Z - fig.position.z);
     }
     let yaw = fig.rotation.y;
@@ -4120,13 +4255,10 @@ export function createCourt(canvas, labelRoot, options = {}) {
       const nearBall = livePass && Math.hypot(fig.position.x - ball.position.x, fig.position.z - ball.position.z) < 3.6;
       const blocks = (livePass && (onCameraSide || nearBall)) || (fig.position.x * camSide > Math.abs(nearX) + 1.4 && Math.abs(fig.position.z - focusZ) < 9);
       if (!blocks) continue;
-      // Step off the sight line. A body on the camera sideline fills the frame with a back.
-      if (livePass && onCameraSide) {
-        fig.position.x = camSide * 2.4;
-        fig.userData.tx = fig.position.x;
-      }
+      // Step off the sight line through the normal movement system. Directly moving
+      // the body here made players slide across each other without a stride.
+      if (livePass && onCameraSide) fig.userData.tx = camSide * 2.4;
       const clearZ = THREE.MathUtils.clamp(fig.position.z + (fig.position.z >= focusZ ? 7.5 : -7.5), -44, 44);
-      fig.position.z = clearZ;
       fig.userData.tz = clearZ;
     }
   }
@@ -4167,15 +4299,14 @@ export function createCourt(canvas, labelRoot, options = {}) {
       }
       defenderFig.userData.tx = nx;
       defenderFig.userData.tz = nz;
-      // Stay on the man. A defender who is still running over is not guarding.
-      defenderFig.position.x = nx;
-      defenderFig.position.z = nz;
       defenderFig.userData.guardId = man.userData.player.id;
       const manGap = Math.hypot(defenderFig.position.x - man.position.x, defenderFig.position.z - man.position.z);
+      // A defender who is still closing runs; once he is on his man he slides in stance.
+      // Snapping him onto the mark made every defensive possession look like skating.
       if (shooting && manGap < 7.2) defenderFig.userData.pose = "contest";
-      else defenderFig.userData.pose = "guard";
+      else if (manGap < 5.4) defenderFig.userData.pose = "guard";
+      else defenderFig.userData.pose = "run";
       defenderFig.userData.faceYaw = Math.atan2(man.position.x - defenderFig.position.x, man.position.z - defenderFig.position.z);
-      defenderFig.rotation.y = defenderFig.userData.faceYaw;
     }
   }
 
@@ -4265,35 +4396,36 @@ export function createCourt(canvas, labelRoot, options = {}) {
         fig.userData.fromX = fromX;
         fig.userData.fromZ = fromZ;
       }
-      // Players do not occupy the same spot. A small push keeps bodies from stacking.
-      // Measure travel after the push so a shove and a step back cannot look like a run.
+      // Players do not occupy the same spot. Two short positional passes keep
+      // shoulders, hips, and feet from interpenetrating without a visible teleport.
       const standing = [...figures.values()].filter((fig) => !fig.userData.sitting);
-      for (let i = 0; i < standing.length; i++) {
-        for (let j = i + 1; j < standing.length; j++) {
-          const a = standing[i];
-          const b = standing[j];
-          const dx = b.position.x - a.position.x;
-          const dz = b.position.z - a.position.z;
-          const gap = Math.hypot(dx, dz);
-          if (a.userData.inboundHold || b.userData.inboundHold) continue;
-          if (gap < 0.05 || gap >= 2.35) continue;
-          const push = (2.35 - gap) * 0.5;
-          const nx = dx / gap;
-          const nz = dz / gap;
-          a.position.x -= nx * push;
-          a.position.z -= nz * push;
-          b.position.x += nx * push;
-          b.position.z += nz * push;
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 0; i < standing.length; i++) {
+          for (let j = i + 1; j < standing.length; j++) {
+            const a = standing[i];
+            const b = standing[j];
+            const dx = b.position.x - a.position.x;
+            const dz = b.position.z - a.position.z;
+            const gap = Math.hypot(dx, dz);
+            if (gap >= 2.55) continue;
+            const angle = (i + 1) * 2.399 + (j + 1) * 1.713;
+            const nx = gap > 0.001 ? dx / gap : Math.cos(angle);
+            const nz = gap > 0.001 ? dz / gap : Math.sin(angle);
+            const push = (2.55 - gap) * 0.5;
+            a.position.x -= nx * push;
+            a.position.z -= nz * push;
+            b.position.x += nx * push;
+            b.position.z += nz * push;
+          }
         }
+      }
+      for (const fig of standing) {
+        fig.position.x = THREE.MathUtils.clamp(fig.position.x, -23.8, 23.8);
+        fig.position.z = THREE.MathUtils.clamp(fig.position.z, -(BASELINE + 3.4), BASELINE + 3.4);
       }
       stickDefense();
       openLane();
       for (const fig of figures.values()) {
-        // A defender is placed on his man after the step. That placement is not a run.
-        if (fig.userData.guardId) {
-          fig.userData.fromX = fig.position.x;
-          fig.userData.fromZ = fig.position.z;
-        }
         const fromX = fig.userData.fromX ?? fig.position.x;
         const fromZ = fig.userData.fromZ ?? fig.position.z;
         const moveX = fig.position.x - fromX;
@@ -4452,38 +4584,41 @@ export function createCourt(canvas, labelRoot, options = {}) {
             // The ball sits in the hands. Lifting it off the palms leaves a gap.
             ball.position.set(mid.x, mid.y, mid.z);
             ballDriven = true;
-          } else if ((owner.userData.moveSpeed || 0) < 1.6) {
-            // A stopped handler holds the ball. A ball parked on the floor reads as a loose ball.
-            owner.userData.inboundHold = false;
-            ball.position.set(hold.x, Math.max(hold.y, 3.35), hold.z);
-            ballDriven = true;
           } else {
             owner.userData.inboundHold = false;
-            const bounce = Math.abs(Math.sin(t * 8.4));
+            const wave = Math.sin(t * 8.4);
+            const bounce = (wave + 1) * 0.5;
             const radius = BALL_RADIUS;
-            // Keep the bounce beside the handler. A ball parked on the floor away from him reads as a loose ball.
-            const floor = Math.max(radius, 1.15);
-            const peak = Math.max(2.85, hold.y - radius * 0.05);
-            const beside = hold.clone();
-            beside.x = owner.position.x + Math.sin(owner.rotation.y) * 0.85 + Math.cos(owner.rotation.y) * 0.55;
-            beside.z = owner.position.z + Math.cos(owner.rotation.y) * 0.85 - Math.sin(owner.rotation.y) * 0.55;
-            const target = bounce > 0.62
-              ? hold.clone()
-              : new THREE.Vector3(beside.x, floor + bounce * (peak - floor), beside.z);
-            // The ball travels to the hand. It does not jump there.
+            // The bottom of the bounce is the floor itself, not a hover height.
+            const floor = radius + 0.015;
+            const speedNow = owner.userData.moveSpeed || 0;
+            const forwardX = Math.sin(owner.rotation.y);
+            const forwardZ = Math.cos(owner.rotation.y);
+            const rightX = Math.cos(owner.rotation.y);
+            const rightZ = -Math.sin(owner.rotation.y);
+            const ahead = speedNow > 1.6 ? 0.78 : 0.34;
+            const beside = new THREE.Vector3(
+              owner.position.x + forwardX * ahead + rightX * 0.58,
+              floor,
+              owner.position.z + forwardZ * ahead + rightZ * 0.58
+            );
+            const peak = THREE.MathUtils.clamp(hold.y - radius * 0.16, floor + 1.15, 3.95);
+            // Horizontal position follows the hand only near the top. At the bottom the
+            // ball is on the floor ahead/right of the dribbler, so the whole motion reads.
+            const blend = bounce * bounce * (3 - 2 * bounce);
+            const target = new THREE.Vector3(
+              THREE.MathUtils.lerp(beside.x, hold.x, blend),
+              floor + bounce * (peak - floor),
+              THREE.MathUtils.lerp(beside.z, hold.z, blend)
+            );
+            // A ball arriving from a pass still travels into the dribble instead of teleporting.
             const gap = ball.position.distanceTo(target);
-            // A ball already with the dribbler stays in the bounce. A ball coming from a pass still travels.
             if (gap > 1.15) {
               const reach = 48 * dt;
               if (gap > reach) ball.position.lerp(target, reach / gap);
               else ball.position.copy(target);
             } else ball.position.copy(target);
-            // At the top of the bounce the hand meets the ball. A gap reads as a floating ball.
-            if (bounce > 0.78) {
-              const touch = hold.clone();
-              touch.y -= radius * 0.15;
-              ball.position.copy(touch);
-            }
+            ballDriven = true;
           }
         }
       } else if (ballMode === "guide" && ballGuide) {
@@ -4495,18 +4630,9 @@ export function createCourt(canvas, labelRoot, options = {}) {
       if (makeShown && animTime < netHoldUntil) {
         ballMode = "free";
         dribbleOwner = null;
-        ball.position.set(0.62, 9.02, netHoldSign * HOOP_Z);
         ballDriven = true;
-        // Keep the rim clear, and leave the nearby players in the frame so the make is a play, not an empty hoop.
-        for (const fig of figures.values()) {
-          if (fig.userData.sitting) continue;
-          const nearRim = Math.hypot(fig.position.x, fig.position.z - netHoldSign * HOOP_Z) < 3.4;
-          if (!nearRim) continue;
-          fig.position.x += fig.position.x >= 0 ? 0.18 : -0.18;
-          fig.userData.tx = fig.position.x;
-        }
       }
-      ball.scale.setScalar(makeShown && animTime < netHoldUntil ? 1.95 : livePass ? 1.15 : 1);
+      ball.scale.setScalar(livePass ? 1.15 : 1);
       if (livePass?.fromId && livePass?.toId) {
         const from = figures.get(livePass.fromId);
         const to = figures.get(livePass.toId);
@@ -4530,45 +4656,14 @@ export function createCourt(canvas, labelRoot, options = {}) {
       ball.rotation.x += dt * 5;
       ball.rotation.z += dt * 2.4;
       updateCrowd(dt, t);
-      if (netShake > 0) {
-        netShake = Math.max(0, netShake - dt * 0.22);
-        const amp = Math.min(1, netShake / 5.2);
-        const wave = Math.sin(animTime * 18) * amp;
-        for (const hoop of [hoopPos, hoopNeg]) {
-          if (!hoop?.userData?.net) continue;
-          // Swing the net around the rim. A rotation around the floor throws the net onto the court.
-          hoop.userData.net.rotation.z = wave * 1.85;
-          hoop.userData.net.rotation.x = wave * 1.4;
-          hoop.userData.net.position.y = 10 - Math.abs(wave) * 0.9;
-          hoop.userData.net.position.x = wave * 0.78;
-          hoop.userData.net.scale.set(1 + Math.abs(wave) * 1.15, 1 + Math.abs(wave) * 0.48, 1 + Math.abs(wave) * 1.15);
-        }
-      } else {
-        for (const hoop of [hoopPos, hoopNeg]) {
-          if (!hoop?.userData?.net) continue;
-          hoop.userData.net.rotation.set(0, 0, 0);
-          hoop.userData.net.position.set(0, 10, hoop.userData.rimZ);
-          hoop.userData.net.scale.set(1, 1, 1);
-        }
-      }
+      updateNetVisuals(dt);
       applyCamera(dt);
     } else {
       stickDefense();
       for (const fig of figures.values()) animateLimbs(fig, 0, animTime);
       // Snap the courtside frame while paused so the held ball stays centered.
-      ball.scale.setScalar(makeShown && animTime < netHoldUntil ? 1.95 : livePass ? 1.15 : 1);
-      if (netShake > 0) {
-        const amp = Math.min(1, netShake / 5.2);
-        const wave = Math.sin(animTime * 18) * amp;
-        for (const hoop of [hoopPos, hoopNeg]) {
-          if (!hoop?.userData?.net) continue;
-          hoop.userData.net.rotation.z = wave * 1.85;
-          hoop.userData.net.rotation.x = wave * 1.4;
-          hoop.userData.net.position.y = 10 - Math.abs(wave) * 0.9;
-          hoop.userData.net.position.x = wave * 0.78;
-          hoop.userData.net.scale.set(1 + Math.abs(wave) * 1.15, 1 + Math.abs(wave) * 0.48, 1 + Math.abs(wave) * 1.15);
-        }
-      }
+      ball.scale.setScalar(livePass ? 1.15 : 1);
+      updateNetVisuals(0);
       applyCamera(0);
     }
     renderer.render(scene, camera);
@@ -4588,7 +4683,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
     ballDriven = true;
     // The first part of a pass stays in the hands so the push is visible. A ball that leaves at once reads as a toss.
     const held = kind === "chest" || kind === "bounce" || kind === "overhead";
-    const travel = held ? Math.max(0, (u - 0.42) / 0.58) : u;
+    const travel = held ? Math.max(0, (u - 0.3) / 0.7) : u;
     ball.position.lerpVectors(from, to, travel);
     if (kind === "bounce") {
       // A bounce pass drops to the floor, then comes up into the hands.
@@ -4600,7 +4695,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
       ball.position.y = from.y + (to.y - from.y) * travel + Math.sin(Math.PI * travel) * Math.max(arc, 1.35);
     } else if (kind === "chest") {
       // A chest pass leaves the hands and travels. A flat line disappears between the bodies.
-      ball.position.y = from.y + (to.y - from.y) * travel + Math.sin(Math.PI * travel) * 2.35;
+      ball.position.y = from.y + (to.y - from.y) * travel + Math.sin(Math.PI * travel) * 0.42;
     } else {
       ball.position.y = from.y + (to.y - from.y) * u + Math.sin(Math.PI * u) * arc;
     }
@@ -4625,7 +4720,8 @@ export function createCourt(canvas, labelRoot, options = {}) {
     const passKind = kind === "bounce" ? "chest" : (kind || "chest");
     from.userData.pose = "pass";
     from.userData.passKind = passKind;
-    from.userData.passPhase = u < 0.42 ? "hold" : "release";
+    from.userData.passPhase = u < 0.3 ? "hold" : "release";
+    from.userData.passProgress = u;
     to.userData.pose = "catch";
     // Turn the passer a little toward the sideline so both hands and the ball stay visible.
     const passYaw = Math.atan2(to.position.x - from.position.x, to.position.z - from.position.z);
@@ -4735,6 +4831,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
     dribbleOwner = fig.userData.player.id;
     fig.userData.pose = "dribble";
     fig.userData.passPhase = null;
+    fig.userData.passProgress = null;
     // A finished pass must not leave the passer frozen in the push.
     for (const other of figures.values()) {
       if (other !== fig && (other.userData.pose === "pass" || other.userData.pose === "catch")) {
@@ -4893,6 +4990,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
     if (holding && inboundHoldAt && animTime - inboundHoldAt > 1.05 && boyClear && !inboundPass && inbounder) {
       const receiver = nearestInboundMate(inboundTeam, inbounder, event);
       if (receiver) {
+        inbounder.userData.inboundHold = false;
         inboundPass = {
           from: inbounder,
           to: receiver,
@@ -4906,7 +5004,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
       }
     }
     if (inboundPass?.from && inboundPass?.to) {
-      const u = Math.min(1, (animTime - inboundPass.at) / 1.35);
+      const u = Math.min(1, (animTime - inboundPass.at) / 1.0);
       const inboundKind = inboundPass.kind || markPass(inboundPass.from, inboundPass.to, event?.index || 0);
       drivePass(inboundPass.from, inboundPass.to, u, inboundKind);
       if (u >= 1) {
@@ -5035,9 +5133,8 @@ export function createCourt(canvas, labelRoot, options = {}) {
       for (const id of lineupIds(team, liveEvent)) {
         const fig = figures.get(id);
         if (!fig || fig.userData.tx == null) continue;
-        fig.position.x = fig.userData.tx;
-        fig.position.z = fig.userData.tz;
-        fig.userData.pose = "guard";
+        const gap = Math.hypot(fig.position.x - fig.userData.tx, fig.position.z - fig.userData.tz);
+        fig.userData.pose = gap > 1.1 ? "run" : "guard";
       }
     }
   }
@@ -5103,11 +5200,14 @@ export function createCourt(canvas, labelRoot, options = {}) {
     const inside = y < 9.72 && y > 8.15;
     const crossed = rimPrevY != null && rimPrevY >= 9.72 && y < 9.72;
     if (inRim && (inside || crossed)) {
+      if (!makeShown) {
+        netShake = 1;
+        netAge = 0;
+        netHoldSign = sign;
+        netHoldUntil = animTime + 0.9;
+      }
       makeShown = true;
       rimReached = true;
-      netShake = 5.2;
-      netHoldSign = sign;
-      if (!netHoldUntil || animTime > netHoldUntil) netHoldUntil = animTime + 3.4;
     }
     rimPrevY = y;
   }
@@ -5125,8 +5225,7 @@ export function createCourt(canvas, labelRoot, options = {}) {
     let y = t <= 0.78
       ? 9.78 - held * (9.78 - yIn)
       : Math.max(BALL_RADIUS, yIn - fall * (yIn - BALL_RADIUS));
-    if (makeShown && animTime < netHoldUntil) y = 9.02;
-    ball.position.set(makeShown && animTime < netHoldUntil ? 0.62 : 0, y, sign * HOOP_Z);
+    ball.position.set(0, y, sign * HOOP_Z);
     ballDriven = true;
     noteMake(sign);
   }
@@ -5303,11 +5402,6 @@ export function createCourt(canvas, labelRoot, options = {}) {
       if (event.made && since < resultLen) {
         const drop = Math.min(1, since / 1.55);
         dropThroughRim(sign, drop);
-        const hoop = sign > 0 ? hoopPos : hoopNeg;
-        if (hoop?.userData?.net) {
-          const flare = 1 + Math.sin(drop * Math.PI) * 0.2;
-          hoop.userData.net.scale.set(flare, 1, flare);
-        }
         reactCrowd("make");
         return;
       }
@@ -5362,12 +5456,6 @@ export function createCourt(canvas, labelRoot, options = {}) {
     });
 
     if (shooter) shooter.userData.jump = 0;
-    const hoop = sign > 0 ? hoopPos : hoopNeg;
-    if (hoop?.userData?.net) {
-      hoop.userData.net.scale.set(1, 1, 1);
-      hoop.userData.net.rotation.set(0, 0, 0);
-      hoop.userData.net.position.y = 10;
-    }
     freeThrowSign = 0;
     if (event.made && !makeShown) {
       // The stoppage ended before the ball was shown in the rim. Show the free throw, then the drop.
@@ -6408,7 +6496,8 @@ export function createCourt(canvas, labelRoot, options = {}) {
         }
         enter("pass");
         livePass = { fromId: finalPass.fromId, toId: target.userData.player.id };
-        const passU = Math.min(1, (t - finalPass.at) / Math.max(1.55, passLen || 1.55));
+        const visualPassLen = THREE.MathUtils.clamp((passLen || 1.55) * 0.55, 0.68, 1.05);
+        const passU = Math.min(1, (t - finalPass.at) / visualPassLen);
         const fromFig = finalPass.fromId ? figures.get(finalPass.fromId) : passer;
         const finalKind = markPass(fromFig, target, event.index || 0);
         if (fromFig && fromFig !== target) drivePass(fromFig, target, passU, finalKind);
@@ -6726,11 +6815,6 @@ export function createCourt(canvas, labelRoot, options = {}) {
           reactCrowd(event.shotType === "dunk" ? "dunk" : deepMake ? "deep" : "make");
           // Straight down through the rim, out the bottom of the net, and onto the floor.
           dropThroughRim(sign, endU);
-          const hoop = sign > 0 ? hoopPos : hoopNeg;
-          if (hoop?.userData?.net) {
-            const flare = 1 + Math.sin(endU * Math.PI) * 0.16;
-            hoop.userData.net.scale.set(flare, 1, flare);
-          }
         } else if (endU < 0.42) {
           const bounce = rimOut
             ? new THREE.Vector3(miss.x + missSide * 1.3, 8.4, miss.z - sign * 1.5)
@@ -7191,6 +7275,12 @@ export function createCourt(canvas, labelRoot, options = {}) {
           inboundHold: Boolean(fig.userData.inboundHold),
           legL: fig.userData.legL?.rotation.x || 0,
           legR: fig.userData.legR?.rotation.x || 0,
+          kneeL: fig.userData.legL?.userData?.knee?.rotation.x || 0,
+          kneeR: fig.userData.legR?.userData?.knee?.rotation.x || 0,
+          armL: fig.userData.armL?.rotation.x || 0,
+          armR: fig.userData.armR?.rotation.x || 0,
+          elbowL: fig.userData.armL?.userData?.elbow?.rotation.x || 0,
+          elbowR: fig.userData.armR?.userData?.elbow?.rotation.x || 0,
           handL: fig.userData.handL ? fig.userData.handL.getWorldPosition(new THREE.Vector3()).toArray() : null,
           handR: fig.userData.handR ? fig.userData.handR.getWorldPosition(new THREE.Vector3()).toArray() : null,
           palmL: fig.userData.handL?.userData?.palm ? fig.userData.handL.localToWorld(fig.userData.handL.userData.palm.clone()).toArray() : null,
@@ -7210,10 +7300,22 @@ export function createCourt(canvas, labelRoot, options = {}) {
           if (node.isMesh) playerMeshes += 1;
         });
       }
+      let minGap = 99;
+      let overlapping = 0;
+      const active = [...figures.values()].filter((fig) => !fig.userData.sitting);
+      for (let i = 0; i < active.length; i++) {
+        for (let j = i + 1; j < active.length; j++) {
+          const gap = Math.hypot(active[i].position.x - active[j].position.x, active[i].position.z - active[j].position.z);
+          minGap = Math.min(minGap, gap);
+          if (gap < 2.05) overlapping += 1;
+        }
+      }
       return {
         meshes,
         visibleMeshes,
         playerMeshes,
+        minGap,
+        overlapping,
         calls: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
         frame: animTime,

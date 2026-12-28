@@ -111,6 +111,12 @@ test("the broadcast page has play and pause and no mid-game skip-to-result contr
   assert.match(court, /finishMake/);
   assert.doesNotMatch(court, /const moving = speed > 0\.12/);
   assert.match(court, /elbowBend = moving \? -1\.18 : -0\.78/);
+  assert.match(court, /setNetDeformed/);
+  assert.match(court, /netShake - dt \/ 1\.15/);
+  assert.doesNotMatch(court, /net\.rotation\.z = wave/);
+  assert.match(court, /gap >= 2\.55/);
+  assert.doesNotMatch(court, /defenderFig\.position\.x = nx/);
+  assert.match(court, /radius \+ 0\.015/);
   assert.doesNotMatch(court, /elbowL = 0\.48/);
   assert.doesNotMatch(main, /Math\.min\(state\.speed, 2\)/);
 });
